@@ -50,7 +50,7 @@ El encabezado del punto dice «solo si usas push o inicio de sesión con Google/
 | Ítem | Estado | Respuesta |
 |---|---|---|
 | App ID con el `bundleId` de la marca | 🔴 | El bundle de la marca es **`com.carolinahotchicken.app`** (`apps/mobile/brands/brand.carolina.json` y `metadata.json`); no encontré ahí el `-test` que se menciona. La plantilla del proyecto iOS trae `app.ventea.template`, que el generador reemplaza al compilar: confirmar que el build de iOS salga con el id correcto. **Disponibilidad en Apple: ❓ no verificable sin entrar a developer.apple.com** (Certificates, Identifiers & Profiles → Identifiers → «+» → App IDs; si está tomado, Apple lo rechaza al registrarlo). Si está tomado, alternativas: `com.carolinahotchicken.ios` o `hn.com.carolinahotchicken.app`, y cambiarlo en la marca antes de subir el primer build (no se puede cambiar después). El mismo id ya está registrado en Play Console, pero son tiendas distintas: no garantiza nada en Apple. |
-| Capacidades del App ID: Push Notifications | 🔴 | **Sí, activar.** Además 🟡: el proyecto iOS de la plantilla **no tiene archivo `.entitlements` ni `aps-environment`**; sin eso el iPhone no registra el token de push. Hay que añadirlo (Capability «Push Notifications» en Xcode) en el generador de marca. |
+| Capacidades del App ID: Push Notifications | 🔴 | **Sí, activar.** Además ✅ (TASK-030, 2026-11-30): la plantilla iOS ya trae `App/App.entitlements` con `aps-environment` (`development` en git; Xcode lo pasa a `production` al exportar con perfil de distribución, verificar en el primer archive), enlazado en Debug y Release. |
 | Sign in with Apple | ✅ No aplica | No hay login con Google/Facebook (guía 4.8 no se activa). |
 | Associated Domains | ✅ No aplica | No se usan universal links. |
 | Clave APNs `.p8` subida a Firebase/servidor | 🔴 | Pendiente: generarla en el portal (Keys → «+» → APNs) y subirla a donde se envían los pushes. Guardar el Key ID y el Team ID. |
@@ -74,8 +74,8 @@ El encabezado del punto dice «solo si usas push o inicio de sesión con Google/
 
 | Ítem | Estado | Respuesta |
 |---|---|---|
-| Agregar `PrivacyInfo.xcprivacy` al target | 🟡 | **No existe en el repo** (busqué en el proyecto iOS). Hay que crearlo y declarar al menos `UserDefaults` con motivo `CA92.1` (lo usa Capacitor/Preferences). Verificar contra los plugins reales y los pods. |
-| Tipos de datos y rastreo (`NSPrivacyTracking`) | 🟡 | `NSPrivacyTracking = false`. Datos recolectados: nombre, email, teléfono (opcional), historial de pedidos, token de dispositivo; todos «App Functionality», vinculados al usuario, sin rastreo. |
+| Agregar `PrivacyInfo.xcprivacy` al target | ✅ | Creado en `apps/mobile/ios/App/App/PrivacyInfo.xcprivacy` y copiado como recurso (TASK-030): `UserDefaults` con `CA92.1`, sin rastreo. Falta verificar contra los pods al compilar en Mac. |
+| Tipos de datos y rastreo (`NSPrivacyTracking`) | ✅ Declarado en el manifest: | `NSPrivacyTracking = false`. Datos recolectados: nombre, email, teléfono (opcional), historial de pedidos, token de dispositivo; todos «App Functionality», vinculados al usuario, sin rastreo. |
 | Manifest/firma de SDK de terceros | ❓ | Capacitor trae el suyo; revisar los pods tras compilar. No hay Firebase Analytics ni Crashlytics en la app. |
 | Generate Privacy Report y comparar con el punto 6 | 🔴 | Se hace en Xcode al archivar (necesita Mac). |
 
@@ -84,7 +84,7 @@ El encabezado del punto dice «solo si usas push o inicio de sesión con Google/
 | Ítem | Estado | Respuesta |
 |---|---|---|
 | Sin crashes en iPhone real; red lenta y sin red | 🔴 | Necesita iPhone y Mac; no probado. |
-| Sin placeholders ni pantallas vacías | 🟡 | **Riesgo real:** en producción las direcciones de las sucursales dicen «To be defined». Apple lo puede leer como placeholder (2.1/2.2). Hay que cargar las direcciones reales antes de enviar. |
+| Sin placeholders ni pantallas vacías | 🟡 | **Riesgo real:** en producción las direcciones de las sucursales dicen «To be defined». Apple lo puede leer como placeholder (2.1/2.2). Hay que cargar las direcciones reales antes de enviar (panel → Sucursales; el dato lo da el restaurante). Mitigación en la app desde TASK-030: el selector de sucursal y el checkout ya no muestran el texto placeholder. |
 | La app aporta más que un sitio empaquetado (4.2) | ✅ | Menú con detalle y nivel de picante, carrito, pedido para retirar, seguimiento en vivo, puntos y push de estado. |
 | El push no es obligatorio | ✅ | Se puede pedir y ver todo sin aceptar notificaciones. Los pushes solo informan el estado del pedido. |
 | Safe areas, modo oscuro, texto dinámico | ❓ | Marca «dark-first»; no verifiqué texto dinámico en un iPhone. |
