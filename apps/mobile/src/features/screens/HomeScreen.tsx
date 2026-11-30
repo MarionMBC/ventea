@@ -11,6 +11,7 @@ import { t } from '../../i18n';
 import { useAppState } from '../appStateContext';
 import { useAddToCart } from '../useAddToCart';
 import { refreshMenu, useMenu } from '../menu/useMenu';
+import { displayAddress } from '../locationAddress';
 import { useLocationChoice } from '../locationChoice';
 import { ScreenShell } from './ScreenShell';
 import { RetryState } from './ScreenStates';
@@ -78,7 +79,7 @@ export const HomeScreen = ({ onOpenCart, onOpenMenu, onSelectProduct }: HomeScre
         header={t('home.chooseLocation')}
         buttons={[
           ...choice.locations.map((item) => ({
-            text: item.address ? `${item.name} · ${item.address}` : item.name,
+            text: displayAddress(item.address) ? `${item.name} · ${displayAddress(item.address)}` : item.name,
             role: item.id === choice.current?.id ? 'selected' : undefined,
             handler: () => pickLocation(item.id),
           })),

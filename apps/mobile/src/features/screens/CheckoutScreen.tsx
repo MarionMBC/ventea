@@ -23,6 +23,7 @@ import { useAppState } from '../appStateContext';
 import { formatDate, t } from '../../i18n';
 import { push } from '../../native/push';
 import { useAuth } from '../auth/authContext';
+import { displayAddress } from '../locationAddress';
 import { buildCartLine, cartSubtotalCents, toOrderLines } from '../cartLine';
 import { fromCents, pointsToRedeem, redemptionDiscountCents } from '../menu/pricing';
 import { invalidateMenu, useMenu } from '../menu/useMenu';
@@ -441,7 +442,9 @@ export const CheckoutScreen = ({
           ) : location ? (
             <div className="vt-stack-1">
               <span className="vt-title">{location.name}</span>
-              <span className="vt-caption">{location.address}</span>
+              {displayAddress(location.address) && (
+                <span className="vt-caption">{displayAddress(location.address)}</span>
+              )}
             </div>
           ) : (
             <InlineAlert tone="warning" title={t('checkout.noLocation')}>
