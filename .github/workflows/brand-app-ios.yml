@@ -76,6 +76,18 @@ jobs:
             exit 1
           fi
 
+      # firebase-ios-sdk 13.x declara swift-tools 6.2: hace falta Xcode 26 o posterior.
+      - name: Seleccionar Xcode 26
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$XCODE" ]; then
+            echo "::error::No hay Xcode 26 en el runner (firebase-ios-sdk 13 necesita swift-tools 6.2)"
+            ls -d /Applications/Xcode*.app || true
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false

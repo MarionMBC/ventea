@@ -16,11 +16,17 @@ const brandFile = path.resolve(
   process.env.VENTEA_BRAND_FILE ?? 'brand.config.json',
 );
 const brand = parseBrandConfig(JSON.parse(readFileSync(brandFile, 'utf8')));
-const appVersion = (
-  JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8')) as {
-    version: string;
-  }
-).version;
+/**
+ * Version shown in the app (Profile): the brand's store version when the brand
+ * generator builds it (`VENTEA_APP_VERSION`), else apps/mobile/package.json.
+ */
+const appVersion =
+  process.env.VENTEA_APP_VERSION ||
+  (
+    JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8')) as {
+      version: string;
+    }
+  ).version;
 
 /**
  * Web preview against any API without CORS: the browser calls `/api` on the

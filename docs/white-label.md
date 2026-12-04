@@ -76,17 +76,23 @@ Inglés y español (`src/i18n`). Gana el idioma del dispositivo si la app lo hab
 ### Push
 
 `@capacitor/push-notifications`, apagado salvo `push.enabled: true` (que el generador pone
-solo si la marca tiene su `google-services.json`): sin ese archivo el plugin de Android
-crashea en `register()`, así que la app ni lo llama. El permiso se pide después del primer
-pedido, nunca al abrir. El token va a `POST /api/devices` con sesión; al cerrar sesión se
-borra con `DELETE /api/devices/:id` antes de limpiar la sesión (con refresh si el token
+solo si la marca tiene su `google-services.json` en Android o su `GoogleService-Info.plist` en
+iOS): sin ese archivo el plugin de Android crashea en `register()`, así que la app ni lo
+llama. El permiso se pide después del primer pedido, nunca al abrir. El token va a
+`POST /api/devices` con sesión; al cerrar sesión se borra con `DELETE /api/devices/:id` antes de limpiar la sesión (con refresh si el token
 venció, máximo ~3 s), se invalida el token en el dispositivo y se quitan las notificaciones
 entregadas. Tocar una notificación con `data.orderId` abre el
 seguimiento de ese pedido.
 
-**No verificado sin un proyecto Firebase real.** En iOS el plugin entrega el token de APNs,
-no el de FCM: para enviar por FCM HTTP v1 a iOS hace falta sumar Firebase Messaging al
-proyecto de Xcode (o enviar por APNs). Pendiente para cuando haya una marca con push.
+En iOS el plugin entrega el token de APNs, no el de FCM. Por eso la plantilla de Xcode trae
+Firebase (`FirebaseCore` y `FirebaseMessaging` por Swift Package Manager, en el target App, no en
+`CapApp-SPM`, que `cap sync` regenera) y `AppDelegate.swift` sigue la guía de Capacitor _Push
+Notifications – Firebase_: configura Firebase solo si el binario trae
+`GoogleService-Info.plist`, le pasa el token de APNs a Firebase Messaging y entrega a Capacitor
+el token de FCM, que es el que se registra en la API. Sin el plist, Firebase queda apagado y la
+app funciona igual, sin push.
+
+**No verificado en un dispositivo real** (ni Android ni iOS) contra el envío de la API.
 
 ### Vista previa web de cualquier marca
 
@@ -173,7 +179,10 @@ verificado contra Firebase real** (no hay proyecto de prueba): los tests usan
    body. Se guardan cifrados (AES-256-GCM con `PUSH_CREDENTIALS_KEY`) solo `project_id`,
    `client_email` y `private_key`; la respuesta dice `{configured: true, projectId}` y nunca
    devuelve la clave. Borrar el JSON local después.
-4. `google-services.json` / `GoogleService-Info.plist` van al build de la app (no al repo).
+4. `google-services.json` (Android) y `GoogleService-Info.plist` (iOS) van al build de la app,
+   nunca al repo: se bajan de _Configuración del proyecto → General → Tus apps_ (la app Android
+   o la app iOS de ese `bundleId`) y se dejan en `~/.ventea/brands/<slug>/` (ver
+   [Push en el build](#push-en-el-build)).
 5. La app registra el token con `POST /api/devices` al iniciar sesión y lo da de baja con
    `DELETE /api/devices/:id` al cerrarla.
 6. Verificar: pedido de prueba → `preparing` desde el panel → notificación en el teléfono. En el
@@ -264,13 +273,25 @@ nuevos. En Carolina queda declarado aunque hoy no migre nada: es inofensivo.
 
 ### Push en el build
 
-Si existe `~/.ventea/brands/<slug>/google-services.json` (o bajo `VENTEA_BRAND_SECRETS_DIR`), se
-copia a la copia de trabajo y el build sale con `push.enabled: true`. En iOS sigue apagado hasta
-sumar Firebase Messaging al proyecto de Xcode (ver [Push](#push)).
+El generador busca la configuración de Firebase de la marca en `~/.ventea/brands/<slug>/` (o
+bajo `VENTEA_BRAND_SECRETS_DIR`), según la plataforma:
+
+| Plataforma | Archivo                    | Dónde queda en la copia de trabajo                 |
+| ---------- | -------------------------- | -------------------------------------------------- |
+| Android    | `google-services.json`     | `android/app/`                                     |
+| iOS        | `GoogleService-Info.plist` | `ios/App/App/`, agregado a _Copy Bundle Resources_ |
+
+Si está, el build sale con `push.enabled: true`; si no, sin push (el generador lo avisa al
+empezar). En iOS, la plantilla no referencia el plist: el generador lo suma al `project.pbxproj`
+de la copia solo cuando existe, porque un recurso que falta rompe el build de las marcas sin
+Firebase. Los dos archivos están en `.gitignore` y nunca se copian desde la plantilla.
+
+El workflow **Brand app (iOS)** no tiene el plist (no está en el runner), así que esos builds
+salen sin push; para publicar con push, generar en una Mac con el archivo en su lugar.
 
 ### iOS
 
-En una Mac (Xcode 16+, Node 22):
+En una Mac (Xcode 26+, que pide Firebase 13 por SPM; Node 22):
 
 ```bash
 npm ci
