@@ -84,3 +84,17 @@ export function keystoreFiles(dir: string, slug: string): { keystore: string; pr
     properties: path.join(dir, `${slug}.properties`),
   };
 }
+
+/**
+ * Configuración de Firebase de la marca para la plataforma: `google-services.json` (Android) o
+ * `GoogleService-Info.plist` (iOS). Si existe, el build sale con push.
+ */
+export function firebaseConfigFile(
+  platform: 'android' | 'ios',
+  slug: string,
+  env = process.env,
+  home = homedir(),
+): string {
+  const name = platform === 'android' ? 'google-services.json' : 'GoogleService-Info.plist';
+  return path.join(brandSecretsDir(slug, env, home), name);
+}

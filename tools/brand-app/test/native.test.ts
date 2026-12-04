@@ -4,7 +4,10 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 import {
+  addGoogleServiceInfoPlist,
   androidStringValue,
+  assertFirebaseConfigFor,
+  firebaseConfigAppIds,
   readSigningFromEnv,
   setAndroidStrings,
   setApplicationId,
@@ -14,6 +17,7 @@ import {
   setPbxproj,
   TemplateDriftError,
 } from '../src/native';
+import { UsageError } from '../src/args';
 import { MOBILE_DIR } from '../src/paths';
 
 const fixture = (name: string) =>
@@ -89,6 +93,103 @@ describe('reemplazos en iOS', () => {
   });
 });
 
+describe('GoogleService-Info.plist en el proyecto de Xcode (push en iOS)', () => {
+  const template = readFileSync(
+    path.join(MOBILE_DIR, 'ios', 'App', 'App.xcodeproj', 'project.pbxproj'),
+    'utf8',
+  );
+
+  test('la plantilla no lo referencia: las marcas sin Firebase compilan sin el archivo', () => {
+    expect(template).not.toContain('GoogleService-Info.plist');
+  });
+
+  test('referencia, grupo App y Copy Bundle Resources, con IDs únicos', () => {
+    const out = addGoogleServiceInfoPlist(template);
+    const name = 'GoogleService-Info\\.plist';
+    expect(out).toMatch(
+      new RegExp(
+        `(\\w{24}) /\\* ${name} in Resources \\*/ = \\{isa = PBXBuildFile; fileRef = (\\w{24}) /\\* ${name} \\*/; \\};`,
+      ),
+    );
+    expect(out).toMatch(
+      new RegExp(
+        `\\w{24} /\\* ${name} \\*/ = \\{isa = PBXFileReference; lastKnownFileType = text\\.plist\\.xml; path = "${name}"; sourceTree = "<group>"; \\};`,
+      ),
+    );
+    // Hijo del grupo App (junto a Info.plist) y entrada de la fase Resources.
+    expect(out).toMatch(
+      new RegExp(`/\\* Info\\.plist \\*/,\\n\\t{4}\\w{24} /\\* ${name} \\*/,\\n`),
+    );
+    expect(out).toMatch(
+      new RegExp(
+        `PrivacyInfo\\.xcprivacy in Resources \\*/,\\n\\t{4}\\w{24} /\\* ${name} in Resources \\*/,\\n`,
+      ),
+    );
+    const ids = [...out.matchAll(/^\t\t([0-9A-F]{24}) /gm)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  test('idempotente', () => {
+    const once = addGoogleServiceInfoPlist(template);
+    expect(addGoogleServiceInfoPlist(once)).toBe(once);
+  });
+
+  test('una plantilla sin grupo App falla en voz alta', () => {
+    expect(() => addGoogleServiceInfoPlist(fixture('project.pbxproj'))).toThrow(TemplateDriftError);
+  });
+});
+
+describe('configuración de Firebase de la marca', () => {
+  const plist = (bundleId: string) =>
+    `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n\t<key>API_KEY</key>\n\t<string>x</string>\n\t<key>BUNDLE_ID</key>\n\t<string>${bundleId}</string>\n</dict>\n</plist>\n`;
+  const json = (...packages: string[]) =>
+    JSON.stringify({
+      project_info: { project_id: 'p' },
+      client: packages.map((package_name) => ({
+        client_info: { android_client_info: { package_name } },
+      })),
+    });
+
+  test('lee BUNDLE_ID del plist y package_name de cada cliente del json', () => {
+    expect(firebaseConfigAppIds('ios', plist('com.ventea.carolina'))).toEqual([
+      'com.ventea.carolina',
+    ]);
+    expect(firebaseConfigAppIds('android', json('com.a', 'com.b'))).toEqual(['com.a', 'com.b']);
+  });
+
+  test('sin identificador o con json inválido no devuelve nada', () => {
+    expect(firebaseConfigAppIds('ios', '<plist><dict></dict></plist>')).toEqual([]);
+    expect(firebaseConfigAppIds('android', '{no es json')).toEqual([]);
+    expect(firebaseConfigAppIds('android', '{}')).toEqual([]);
+  });
+
+  test('acepta la configuración de la marca', () => {
+    expect(() =>
+      assertFirebaseConfigFor('ios', plist('com.ventea.carolina'), 'com.ventea.carolina', 'f'),
+    ).not.toThrow();
+    expect(() =>
+      assertFirebaseConfigFor(
+        'android',
+        json('com.otra', 'com.ventea.carolina'),
+        'com.ventea.carolina',
+        'f',
+      ),
+    ).not.toThrow();
+  });
+
+  test('rechaza la de otra app, o sin identificador, con UsageError', () => {
+    expect(() =>
+      assertFirebaseConfigFor('ios', plist('com.otra.app'), 'com.ventea.carolina', 'f'),
+    ).toThrow(UsageError);
+    expect(() =>
+      assertFirebaseConfigFor('ios', '<plist></plist>', 'com.ventea.carolina', 'f'),
+    ).toThrow(/ninguno/);
+    expect(() =>
+      assertFirebaseConfigFor('android', json('com.otra.app'), 'com.ventea.carolina', 'f'),
+    ).toThrow(UsageError);
+  });
+});
+
 describe('la plantilla real sigue teniendo lo que el generador reemplaza', () => {
   const read = (...parts: string[]) => readFileSync(path.join(MOBILE_DIR, ...parts), 'utf8');
 
@@ -106,6 +207,9 @@ describe('la plantilla real sigue teniendo lo que el generador reemplaza', () =>
   test('ios', () => {
     expect(() =>
       setPbxproj(read('ios', 'App', 'App.xcodeproj', 'project.pbxproj'), 'a.b', '1.0.0', 1),
+    ).not.toThrow();
+    expect(() =>
+      addGoogleServiceInfoPlist(read('ios', 'App', 'App.xcodeproj', 'project.pbxproj')),
     ).not.toThrow();
     expect(() =>
       setInfoPlistDisplayName(read('ios', 'App', 'App', 'Info.plist'), 'X'),

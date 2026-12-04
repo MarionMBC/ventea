@@ -4,6 +4,8 @@
  * (TASK-018) rompe el generador en voz alta en vez de producir un binario con la marca de otro.
  */
 
+import { UsageError } from './args';
+
 export class TemplateDriftError extends Error {
   constructor(file: string, what: string) {
     super(`${file}: no se encontró ${what} (¿cambió la plantilla de apps/mobile?)`);
@@ -174,4 +176,96 @@ export function setInfoPlistDisplayName(plist: string, appName: string): string 
     'Info.plist',
     'CFBundleDisplayName',
   );
+}
+
+const GOOGLE_PLIST_FILE_REF = 'FB0C0DE72FEB00010072D4E8';
+const GOOGLE_PLIST_BUILD_FILE = 'FB0C0DE62FEB00010072D4E8';
+
+/**
+ * `ios/App/App.xcodeproj/project.pbxproj`: `GoogleService-Info.plist` en el grupo App y en
+ * Copy Bundle Resources. Solo para marcas con Firebase: la plantilla no lo referencia, porque
+ * un recurso que falta rompe el build de las marcas sin push. Idempotente.
+ */
+export function addGoogleServiceInfoPlist(pbxproj: string): string {
+  if (pbxproj.includes(GOOGLE_PLIST_FILE_REF)) return pbxproj;
+  const name = 'GoogleService-Info.plist';
+  let out = replaceRequired(
+    pbxproj,
+    /\/\* End PBXBuildFile section \*\//,
+    `\t\t${GOOGLE_PLIST_BUILD_FILE} /* ${name} in Resources */ = {isa = PBXBuildFile; fileRef = ${GOOGLE_PLIST_FILE_REF} /* ${name} */; };\n` +
+      '/* End PBXBuildFile section */',
+    'project.pbxproj',
+    'PBXBuildFile section',
+  );
+  out = replaceRequired(
+    out,
+    /\/\* End PBXFileReference section \*\//,
+    `\t\t${GOOGLE_PLIST_FILE_REF} /* ${name} */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "${name}"; sourceTree = "<group>"; };\n` +
+      '/* End PBXFileReference section */',
+    'project.pbxproj',
+    'PBXFileReference section',
+  );
+  out = insertLineAfter(
+    out,
+    /^(\t+)\S+ \/\* Info\.plist \*\/,$/m,
+    `${GOOGLE_PLIST_FILE_REF} /* ${name} */,`,
+    'Info.plist en el grupo App',
+  );
+  return insertLineAfter(
+    out,
+    /^(\t+)\S+ \/\* PrivacyInfo\.xcprivacy in Resources \*\/,$/m,
+    `${GOOGLE_PLIST_BUILD_FILE} /* ${name} in Resources */,`,
+    'Copy Bundle Resources (PrivacyInfo.xcprivacy)',
+  );
+}
+
+/** Agrega `line` debajo de la línea que encuentra `pattern`, con su misma indentación (grupo 1). */
+function insertLineAfter(pbxproj: string, pattern: RegExp, line: string, what: string): string {
+  const match = pattern.exec(pbxproj);
+  if (!match) throw new TemplateDriftError('project.pbxproj', what);
+  const end = match.index + match[0].length;
+  return `${pbxproj.slice(0, end)}\n${match[1]}${line}${pbxproj.slice(end)}`;
+}
+
+/**
+ * Identificadores de app que declara la configuración de Firebase: `BUNDLE_ID` de
+ * `GoogleService-Info.plist` (iOS) o los `package_name` de `google-services.json` (Android).
+ */
+export function firebaseConfigAppIds(platform: 'android' | 'ios', content: string): string[] {
+  if (platform === 'ios') {
+    const match = /<key>BUNDLE_ID<\/key>\s*<string>([^<]+)<\/string>/.exec(content);
+    return match?.[1] ? [match[1].trim()] : [];
+  }
+  let json: unknown;
+  try {
+    json = JSON.parse(content);
+  } catch {
+    return [];
+  }
+  const clients = (json as { client?: unknown }).client;
+  if (!Array.isArray(clients)) return [];
+  return clients
+    .map(
+      (c) =>
+        (c as { client_info?: { android_client_info?: { package_name?: unknown } } })?.client_info
+          ?.android_client_info?.package_name,
+    )
+    .filter((id): id is string => typeof id === 'string');
+}
+
+/**
+ * Falla si la configuración de Firebase no es de la marca: un plist o json de otra app compila
+ * igual, pero el token FCM queda atado a otro proyecto y el push nunca llega.
+ */
+export function assertFirebaseConfigFor(
+  platform: 'android' | 'ios',
+  content: string,
+  bundleId: string,
+  file: string,
+): void {
+  const ids = firebaseConfigAppIds(platform, content);
+  if (!ids.includes(bundleId)) {
+    const found = ids.length ? ids.join(', ') : 'ninguno';
+    throw new UsageError(`${file} es de ${found}, no de ${bundleId}`);
+  }
 }

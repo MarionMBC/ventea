@@ -1,13 +1,24 @@
 import UIKit
 import Capacitor
+import FirebaseCore
+import FirebaseMessaging
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     var window: UIWindow?
 
+    // Set once at launch; avoids FirebaseApp.app() (which logs I-COR000003 when unconfigured).
+    private var firebaseEnabled = false
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Push on iOS goes through FCM (the API only speaks FCM HTTP v1). The brand
+        // generator copies GoogleService-Info.plist only for brands with Firebase;
+        // without it Firebase stays off and the app runs without push.
+        if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+            FirebaseApp.configure()
+            firebaseEnabled = true
+        }
         return true
     }
 
@@ -33,11 +44,30 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
     }
 
-    // Push (@capacitor/push-notifications): hand the APNs registration result
-    // to Capacitor. Harmless while the brand has push disabled — the app never
+    // Push (@capacitor/push-notifications): hand the registration result to
+    // Capacitor. With Firebase configured, the APNs token is exchanged for an FCM
+    // token, which is what the plugin reports to JS and the API sends to (Capacitor
+    // guide "Push Notifications - Firebase"). Without Firebase the raw APNs token
+    // goes through. Harmless while the brand has push disabled: the app never
     // calls register() then.
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+        guard firebaseEnabled else {
+            NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+            return
+        }
+        Messaging.messaging().apnsToken = deviceToken
+        Messaging.messaging().token { token, error in
+            if let error = error {
+                NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+            } else if let token = token {
+                NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: token)
+            } else {
+                // Never leave JS waiting: report a failure when FCM returns neither.
+                let error = NSError(domain: "FirebaseMessaging", code: -1,
+                                    userInfo: [NSLocalizedDescriptionKey: "FCM returned neither a token nor an error"])
+                NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+            }
+        }
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {

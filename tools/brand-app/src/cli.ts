@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { AppStatus, BuildConfig } from '@ventea/shared';
@@ -37,6 +37,8 @@ import { gitCommit } from './git';
 import { ensureOwnKeystore, externalKeystore, signingEnv, type Signing } from './keystore';
 import { log } from './log';
 import {
+  addGoogleServiceInfoPlist,
+  assertFirebaseConfigFor,
   readSigningFromEnv,
   setAndroidStrings,
   setApplicationId,
@@ -47,8 +49,8 @@ import {
 } from './native';
 import {
   brandPaths,
-  brandSecretsDir,
   DIST_APPS_DIR,
+  firebaseConfigFile,
   keystoreDir,
   MOBILE_DIR,
   REPO_ROOT,
@@ -93,9 +95,8 @@ function withLegacyPrefix(brand: BrandConfig, prefix: string | null): BrandConfi
 }
 
 async function resolveConfig(args: AppArgs): Promise<Resolved> {
-  const googleServices = path.join(brandSecretsDir(args.tenant), 'google-services.json');
-  // iOS: falta sumar Firebase Messaging al proyecto de Xcode (white-label.md, Push).
-  const pushEnabled = args.platform === 'android' && existsSync(googleServices);
+  // Push solo si está la configuración de Firebase de la marca para esta plataforma.
+  const pushEnabled = existsSync(firebaseConfigFile(args.platform, args.tenant));
   const slugDist = path.join(DIST_APPS_DIR, args.tenant);
 
   if (args.configFrom === 'api') {
@@ -182,10 +183,7 @@ async function brandNative(args: AppArgs, resolved: Resolved, paths: BrandPaths)
       setGradleVersions(gradle, buildNumber, version),
     );
     if (resolved.pushEnabled) {
-      copyFileSync(
-        path.join(brandSecretsDir(brand.tenantSlug), 'google-services.json'),
-        path.join(app, 'google-services.json'),
-      );
+      copyFirebaseConfig('android', brand, path.join(app, 'google-services.json'));
     }
   } else {
     const app = path.join(paths.ios, 'App');
@@ -196,14 +194,31 @@ async function brandNative(args: AppArgs, resolved: Resolved, paths: BrandPaths)
     editFile(path.join(app, 'App', 'Info.plist'), (plist) =>
       setInfoPlistDisplayName(plist, brand.appName),
     );
+    if (resolved.pushEnabled) {
+      copyFirebaseConfig('ios', brand, path.join(app, 'App', 'GoogleService-Info.plist'));
+      editFile(path.join(app, 'App.xcodeproj', 'project.pbxproj'), addGoogleServiceInfoPlist);
+    }
   }
   return masters.full;
 }
 
+/** Copia la configuración de Firebase de la marca, después de validar que es de su bundle id. */
+function copyFirebaseConfig(
+  platform: 'android' | 'ios',
+  brand: { tenantSlug: string; bundleId: string },
+  dest: string,
+): void {
+  const source = firebaseConfigFile(platform, brand.tenantSlug);
+  assertFirebaseConfigFor(platform, readFileSync(source, 'utf8'), brand.bundleId, source);
+  copyFileSync(source, dest);
+}
+
 /** Bundle web de la marca, sin `VITE_API_URL` de desarrollo que se cuele al binario. */
-async function buildWeb(paths: BrandPaths): Promise<void> {
+async function buildWeb(paths: BrandPaths, version: string): Promise<void> {
   const env = {
     VENTEA_BRAND_FILE: paths.brandFile,
+    // La versión de la marca (la del binario) en Perfil, no la de apps/mobile/package.json.
+    VENTEA_APP_VERSION: version,
     VITE_API_URL: undefined,
     VITE_DEFAULT_TENANT_SLUG: undefined,
   };
@@ -262,6 +277,11 @@ async function main(): Promise<void> {
   const { brand, version, buildNumber, api, buildConfig } = resolved;
   const paths = brandPaths(DIST_APPS_DIR, args.tenant, version, buildNumber);
   log.ok(`${brand.appName} · ${brand.bundleId} · ${version} (${buildNumber}) · ${args.platform}`);
+  log.info(
+    resolved.pushEnabled
+      ? 'push: sí (configuración de Firebase de la marca)'
+      : `push: no (falta ${firebaseConfigFile(args.platform, args.tenant)})`,
+  );
   if (!args.prepareOnly && args.platform === 'android' && existsSync(paths.out)) {
     throw new UsageError(`Ya existe ${paths.out}: usar otro --build-number`);
   }
@@ -287,7 +307,7 @@ async function main(): Promise<void> {
   }
 
   log.step('Build web');
-  await buildWeb(paths);
+  await buildWeb(paths, version);
   log.step(`cap sync ${args.platform}`);
   await capSync(paths, args.platform);
 

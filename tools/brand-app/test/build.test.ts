@@ -25,6 +25,7 @@ import {
   assertSlug,
   brandPaths,
   brandSecretsDir,
+  firebaseConfigFile,
   keystoreDir,
   keystoreFiles,
   userPath,
@@ -72,6 +73,17 @@ describe('rutas', () => {
       keystore: path.join('/k', 'demo-burgers.jks'),
       properties: path.join('/k', 'demo-burgers.properties'),
     });
+  });
+
+  test('Firebase de la marca por plataforma: con ese archivo el build sale con push', () => {
+    const dir = path.join('/home/u', '.ventea', 'brands', 'demo-burgers');
+    expect(firebaseConfigFile('android', 'demo-burgers', {}, '/home/u')).toBe(
+      path.join(dir, 'google-services.json'),
+    );
+    expect(firebaseConfigFile('ios', 'demo-burgers', {}, '/home/u')).toBe(
+      path.join(dir, 'GoogleService-Info.plist'),
+    );
+    expect(() => firebaseConfigFile('ios', '../x', {}, '/home/u')).toThrow();
   });
 
   test('rutas del usuario relativas a donde llamó npm (INIT_CWD)', () => {
