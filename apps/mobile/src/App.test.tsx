@@ -8,6 +8,7 @@ import { resetMenuCache } from './features/menu/useMenu';
 /* The whole app boots in each test: on a slow CI runner the first screen can
    take well over the default 1 s of findBy*. */
 const BOOT = { timeout: 5000 };
+vi.setConfig({ testTimeout: 15000 });
 
 beforeEach(() => {
   resetMenuCache();
@@ -104,9 +105,11 @@ test('the brand and the menu come from the API: name, colours, photos, no mock c
   window.history.pushState({}, '', '/home');
   render(<App />);
 
-  expect((await screen.findAllByText('House burger')).length).toBeGreaterThan(0);
-  await waitFor(() =>
-    expect(document.documentElement.style.getPropertyValue('--vt-brand-primary')).toBe('#123456'),
+  expect((await screen.findAllByText('House burger', {}, BOOT)).length).toBeGreaterThan(0);
+  await waitFor(
+    () =>
+      expect(document.documentElement.style.getPropertyValue('--vt-brand-primary')).toBe('#123456'),
+    BOOT,
   );
   /* No location yet: the header falls back to the brand name from the API. */
   expect(await screen.findByText('Test Brand', {}, BOOT)).toBeInTheDocument();
