@@ -8,7 +8,7 @@
 
 **Input**: User description: "Carolina Hot Chicken en su propia VPS (api.carolinahotchicken.com y fe.carolinahotchicken.com), con los datos de la instalación anterior, app Android build 13 en prueba interna de Play y distribuida por App Tester; encontrar agujeros."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - El cliente pide desde la app y el pedido llega al local (Priority: P1)
 
@@ -78,7 +78,7 @@ Carolina Hot Chicken aparece en Google Play para cualquier cliente.
 - Se vence el certificado o cambia el DNS de un subdominio.
 - Las credenciales de notificaciones push no coinciden con la clave nueva y los push fallan en silencio.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -105,7 +105,7 @@ Carolina Hot Chicken aparece en Google Play para cualquier cliente.
 - **Versión desplegada**: código, artefacto, fecha, punto de reversión.
 - **Respaldo**: fecha, contenido, ubicación externa, última restauración probada.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

@@ -79,7 +79,9 @@ export const HomeScreen = ({ onOpenCart, onOpenMenu, onSelectProduct }: HomeScre
         header={t('home.chooseLocation')}
         buttons={[
           ...choice.locations.map((item) => ({
-            text: displayAddress(item.address) ? `${item.name} · ${displayAddress(item.address)}` : item.name,
+            text: displayAddress(item.address)
+              ? `${item.name} · ${displayAddress(item.address)}`
+              : item.name,
             role: item.id === choice.current?.id ? 'selected' : undefined,
             handler: () => pickLocation(item.id),
           })),

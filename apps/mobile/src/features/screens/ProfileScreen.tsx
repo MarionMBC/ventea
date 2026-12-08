@@ -34,10 +34,7 @@ export interface ProfileScreenProps {
 }
 
 /** Account deletion (App Store 5.1.1(v)): asked inline, then one call to the API. */
-type DeleteState =
-  | { step: 'idle' }
-  | { step: 'confirm'; error?: string }
-  | { step: 'deleting' };
+type DeleteState = { step: 'idle' } | { step: 'confirm'; error?: string } | { step: 'deleting' };
 
 const LEDGER_PREVIEW = 5;
 
