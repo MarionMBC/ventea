@@ -6,7 +6,7 @@ import { TextField } from '../../components/forms/TextField';
 import { Button } from '../../components/ui/Button';
 import { BackHeader } from '../../components/navigation/AppHeader';
 import { ScreenShell } from '../screens/ScreenShell';
-import { errorMessage } from '../useResource';
+import { errorText } from '../../api/errorText';
 import {
   EMAIL_PATTERN,
   MAX_NAME_LENGTH,
@@ -93,7 +93,7 @@ export const RegisterScreen = ({
       });
       onSignedIn?.();
     } catch (error) {
-      setFailure(errorMessage(error));
+      setFailure(errorText(error));
     } finally {
       setSubmitting(false);
     }

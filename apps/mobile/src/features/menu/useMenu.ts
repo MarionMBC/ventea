@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getMenu } from '../../api/endpoints';
 import { ApiError } from '../../api/client';
+import { errorText } from '../../api/errorText';
 import { getSelectedLocationId, selectLocation, subscribeLocation } from '../locationChoice';
 import type { Product } from '../../types/product';
-import { errorMessage } from '../useResource';
 import type { MenuViewModel } from './mapMenu';
 import { mapMenu } from './mapMenu';
 
@@ -129,7 +129,7 @@ export const useMenu = (): MenuState => {
     if (!cached) {
       fetchMenu().then(
         (result) => setMenu(result),
-        (reason: unknown) => setError(errorMessage(reason)),
+        (reason: unknown) => setError(errorText(reason)),
       );
     }
     return () => {

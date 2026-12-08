@@ -33,6 +33,42 @@ export const en = {
   'error.server': 'The restaurant is having trouble right now. Please try again.',
   'error.requestFailed': 'Request failed ({status}).',
   'error.sessionExpired': 'Your session has expired. Please sign in again.',
+  // Errors the API explains (its sentences are Spanish; see api/errorText.ts)
+  'error.api.invalidCredentials': 'Wrong email or password.',
+  'error.api.emailTaken': 'There is already an account with this email. Sign in instead.',
+  'error.api.sessionInvalid': 'Your session has expired. Please sign in again.',
+  'error.api.forbidden': 'You are not allowed to do this.',
+  'error.api.invalidData': 'Check the details and try again.',
+  'error.api.customerNotFound': 'We could not find your account. Please sign in again.',
+  'error.api.deleteActiveOrder':
+    'You have an order in progress. You can delete your account once it is completed or cancelled.',
+  'error.api.deliveryUnavailable': 'Delivery is not available. Choose pickup instead.',
+  'error.api.locationUnavailable': 'This branch is not available. Choose another one.',
+  'error.api.locationNotAccepting': 'This branch is not taking orders right now.',
+  'error.api.menuChanged':
+    'The menu changed while your order was being sent. Check your cart and place it again.',
+  'error.api.idempotencyReused':
+    "We couldn't confirm this order automatically. Check your orders before starting over.",
+  'error.api.orderNotFound': 'We could not find this order.',
+  'error.api.orderNotCancellable': 'This order can no longer be cancelled.',
+  'error.api.cancelNotAllowed': 'This restaurant does not allow cancelling orders from the app.',
+  'error.api.cancelWindowClosed': 'The time to cancel this order has passed.',
+  'error.api.orderChanged': 'This order changed in the meantime. Refresh and try again.',
+  'error.api.redeemDisabled': 'Points cannot be redeemed right now.',
+  'error.api.pointsInsufficient': 'You do not have enough points.',
+  'error.api.redeemMinimum': 'You need to redeem at least {min} points.',
+  'error.api.redeemOrderTooSmall':
+    'This order is too small to redeem points: the minimum is {min} points.',
+  'error.api.productUnavailable': 'An item in your cart is no longer available.',
+  'error.api.locationNotFound': 'We could not find this branch.',
+  'error.api.tenantNotFound': 'We could not find this restaurant.',
+  'error.api.tenantUnknown': 'We could not find this restaurant.',
+  'error.api.deviceNotFound': 'This device is no longer registered.',
+  // Generic sentences by status, for API answers the app does not know
+  'error.status.badRequest': 'Check the details and try again.',
+  'error.status.notFound': 'We could not find what you were looking for.',
+  'error.status.conflict': 'This changed in the meantime. Refresh and try again.',
+  'error.status.tooMany': 'Too many attempts. Wait a moment and try again.',
 
   // Generic states
   'state.errorTitle': 'Something went wrong',
