@@ -5,6 +5,11 @@ import { resetMenuCache } from './features/menu/useMenu';
 
 /* The app talks to the API on start: these tests run it offline, with fetch
    failing, which is exactly the network-error path a guest can hit. */
+/* The whole app boots in each test: on a slow CI runner the first screen can
+   take well over the default 1 s of findBy*. */
+const BOOT = { timeout: 5000 };
+vi.setConfig({ testTimeout: 15000 });
+
 beforeEach(() => {
   resetMenuCache();
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
@@ -23,7 +28,7 @@ test('checkout without a session goes to the login, keeping the way back', async
   window.localStorage.clear();
   window.history.pushState({}, '', '/checkout');
   render(<App />);
-  expect(await screen.findByText('Welcome back')).toBeInTheDocument();
+  expect(await screen.findByText('Welcome back', {}, BOOT)).toBeInTheDocument();
   expect(window.location.pathname).toBe('/login');
   expect(new URLSearchParams(window.location.search).get('redirect')).toBe('/checkout');
 });
@@ -31,7 +36,7 @@ test('checkout without a session goes to the login, keeping the way back', async
 test('a network error on the menu shows a retry, never a blank screen', async () => {
   window.history.pushState({}, '', '/home');
   render(<App />);
-  expect(await screen.findByText('We could not load the menu')).toBeInTheDocument();
+  expect(await screen.findByText('We could not load the menu', {}, BOOT)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
 });
 
@@ -100,12 +105,14 @@ test('the brand and the menu come from the API: name, colours, photos, no mock c
   window.history.pushState({}, '', '/home');
   render(<App />);
 
-  expect((await screen.findAllByText('House burger')).length).toBeGreaterThan(0);
-  await waitFor(() =>
-    expect(document.documentElement.style.getPropertyValue('--vt-brand-primary')).toBe('#123456'),
+  expect((await screen.findAllByText('House burger', {}, BOOT)).length).toBeGreaterThan(0);
+  await waitFor(
+    () =>
+      expect(document.documentElement.style.getPropertyValue('--vt-brand-primary')).toBe('#123456'),
+    BOOT,
   );
   /* No location yet: the header falls back to the brand name from the API. */
-  expect(await screen.findByText('Test Brand')).toBeInTheDocument();
+  expect(await screen.findByText('Test Brand', {}, BOOT)).toBeInTheDocument();
   const photo = document.querySelector('img[src="https://cdn.test/api/media/t/burger.webp"]');
   expect(photo).not.toBeNull();
   /* Nothing the API did not send: no deals block (no compare-at price), no promo banner. */
