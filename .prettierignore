@@ -7,3 +7,8 @@ ios
 *.lock
 .agent
 AGENTS.md
+# Carpetas locales sin versionar (videos, herramientas de agentes): no son código del repo
+videos
+.claude
+.specify
+compose.before-*.yml
