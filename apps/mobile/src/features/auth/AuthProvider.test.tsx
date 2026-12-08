@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ApiError } from '../../api/client';
 import { deleteMe } from '../../api/endpoints';
+import type * as Endpoints from '../../api/endpoints';
 import { sessionStore } from '../../api/session';
 import { push } from '../../native/push';
 import { AuthProvider } from './AuthProvider';
@@ -25,7 +26,7 @@ vi.mock('../../native/push', () => ({
 }));
 
 vi.mock('../../api/endpoints', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../api/endpoints')>()),
+  ...(await importOriginal<typeof Endpoints>()),
   deleteMe: vi.fn(async () => undefined),
 }));
 
