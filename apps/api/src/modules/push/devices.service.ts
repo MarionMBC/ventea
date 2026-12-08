@@ -48,7 +48,7 @@ export class DevicesService {
 
       if (existing) {
         const ownerChanged = existing.customerId !== customerId;
-        await tx.device.updateMany({
+        const { count } = await tx.device.updateMany({
           where: { tenantId, id: existing.id },
           data: {
             customerId,
@@ -57,11 +57,15 @@ export class DevicesService {
             ...(ownerChanged ? { biometricKeyId: null } : {}),
           },
         });
-        const device = await tx.device.findFirstOrThrow({
-          where: { tenantId, id: existing.id },
-          select: DEVICE_SELECT,
-        });
-        return { device, created: ownerChanged };
+        // 0 filas: el dueño anterior borró su cuenta mientras tanto y la cascada se llevó el
+        // dispositivo. Se da de alta como uno nuevo (abajo).
+        if (count > 0) {
+          const device = await tx.device.findFirstOrThrow({
+            where: { tenantId, id: existing.id },
+            select: DEVICE_SELECT,
+          });
+          return { device, created: ownerChanged };
+        }
       }
 
       const device = await tx.device.create({

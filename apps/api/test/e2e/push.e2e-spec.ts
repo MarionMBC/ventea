@@ -246,6 +246,33 @@ describe('Push: dispositivos y avisos de estado del pedido (TASK-016)', () => {
       expect(response.body.message).toBe('Sesión inválida o expirada');
       expect(await prisma.device.count({ where: { pushToken: 'tok-borrado' } })).toBe(0);
     });
+
+    it('si el dueño anterior del token borra su cuenta durante el registro, se da de alta (201)', async () => {
+      const previous = await registerCustomer(app, tenant.slug);
+      const next = await registerCustomer(app, tenant.slug);
+      await device(previous.accessToken, tenant.slug, {
+        platform: 'ios',
+        pushToken: 'tok-carrera',
+      }).expect(201);
+
+      // El borrado (con su cascada sobre el dispositivo) queda abierto mientras llega el registro:
+      // el registro lee el dispositivo, espera su fila y, al commitear el borrado, ya no existe.
+      let registration: Promise<request.Response> | undefined;
+      await prisma.$transaction(async (tx) => {
+        await tx.customer.delete({ where: { id: previous.customer.id } });
+        registration = device(next.accessToken, tenant.slug, {
+          platform: 'android',
+          pushToken: 'tok-carrera',
+        }).then((response) => response);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      });
+
+      const response = await registration!;
+      expect(response.status).toBe(201);
+      const rows = await prisma.device.findMany({ where: { pushToken: 'tok-carrera' } });
+      expect(rows).toHaveLength(1);
+      expect(rows[0]!.customerId).toBe(next.customer.id);
+    });
   });
 
   describe('avisos de estado', () => {
