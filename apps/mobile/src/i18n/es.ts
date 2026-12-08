@@ -35,13 +35,9 @@ export const es: Record<MessageKey, string> = {
   'error.api.forbidden': 'Tu rol no permite esta acción',
   'error.api.invalidData': 'Datos inválidos',
   'error.api.customerNotFound': 'Cliente no encontrado',
-  'error.api.deleteActiveOrder':
-    'Tienes un pedido en curso: podrás borrar la cuenta cuando se complete o se cancele',
   'error.api.deliveryUnavailable': 'delivery no disponible',
   'error.api.locationUnavailable': 'Sucursal no disponible',
   'error.api.locationNotAccepting': 'La sucursal no está recibiendo pedidos',
-  'error.api.menuChanged': 'El menú cambió mientras se creaba el pedido; recarga',
-  'error.api.idempotencyReused': 'Idempotency-Key reutilizada con otro pedido',
   'error.api.orderNotFound': 'Pedido no encontrado',
   'error.api.orderNotCancellable': 'El pedido ya no se puede cancelar',
   'error.api.cancelNotAllowed': 'Esta marca no permite cancelar pedidos desde la app',
@@ -53,6 +49,9 @@ export const es: Record<MessageKey, string> = {
   'error.api.redeemOrderTooSmall':
     'El pedido es muy chico para canjear: el canje mínimo es de {min} puntos',
   'error.api.productUnavailable': 'Un producto de tu carrito ya no está disponible.',
+  'error.api.optionUnavailable': '"{item}": "{option}" no está disponible',
+  'error.api.optionCount': '"{item}": "{group}" admite entre {min} y {max} opciones',
+  'error.api.serviceSuspended': 'Servicio suspendido',
   'error.api.locationNotFound': 'Sucursal no encontrada',
   'error.api.tenantNotFound': 'Tenant no encontrado',
   'error.api.tenantUnknown': 'No se pudo determinar el tenant de la petición',

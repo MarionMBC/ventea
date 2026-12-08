@@ -43,6 +43,29 @@ describe('errorText — known API sentences', () => {
     expect(errorText(fromApi(400, 'Producto no disponible: 4f1c'))).toBe(
       'An item in your cart is no longer available.',
     );
+    expect(errorText(fromApi(400, '"Combo 2": "Extra pickles" no está disponible'))).toBe(
+      '"Combo 2": "Extra pickles" is no longer available. Choose another option.',
+    );
+    expect(errorText(fromApi(400, '"Combo 2": "Heat level" admite entre 1 y 1 opciones'))).toBe(
+      '"Combo 2": choose between 1 and 1 options for "Heat level".',
+    );
+  });
+
+  test('a suspended brand (402) says so, known sentence or not', () => {
+    const suspended = 'The restaurant is not taking orders through the app right now.';
+    expect(errorText(fromApi(402, 'Servicio suspendido'))).toBe(suspended);
+    expect(errorText(fromApi(402, 'Algo que la app no conoce'))).toBe(suspended);
+  });
+
+  test('in Spanish, sentences with values read like the API wrote them', () => {
+    setLanguage('es');
+    for (const text of [
+      '"Combo 2": "Extra pickles" no está disponible',
+      '"Combo 2": "Heat level" admite entre 1 y 2 opciones',
+      'El canje mínimo es de 50 puntos',
+    ]) {
+      expect(errorText(fromApi(400, text))).toBe(text);
+    }
   });
 
   test('surrounding spaces do not defeat the map', () => {

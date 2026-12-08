@@ -25,14 +25,10 @@ export const SERVER_MESSAGES: Readonly<Record<string, MessageKey>> = {
   'Datos inválidos': 'error.api.invalidData',
   // me
   'Cliente no encontrado': 'error.api.customerNotFound',
-  'Tienes un pedido en curso: podrás borrar la cuenta cuando se complete o se cancele':
-    'error.api.deleteActiveOrder',
   // orders
   'delivery no disponible': 'error.api.deliveryUnavailable',
   'Sucursal no disponible': 'error.api.locationUnavailable',
   'La sucursal no está recibiendo pedidos': 'error.api.locationNotAccepting',
-  'El menú cambió mientras se creaba el pedido; recarga': 'error.api.menuChanged',
-  'Idempotency-Key reutilizada con otro pedido': 'error.api.idempotencyReused',
   'Pedido no encontrado': 'error.api.orderNotFound',
   'El pedido ya no se puede cancelar': 'error.api.orderNotCancellable',
   'Esta marca no permite cancelar pedidos desde la app': 'error.api.cancelNotAllowed',
@@ -47,6 +43,8 @@ export const SERVER_MESSAGES: Readonly<Record<string, MessageKey>> = {
   'No se pudo determinar el tenant de la petición': 'error.api.tenantUnknown',
   // devices
   'Dispositivo no encontrado': 'error.api.deviceNotFound',
+  // subscription (402: the brand's service is suspended)
+  'Servicio suspendido': 'error.api.serviceSuspended',
 };
 
 /**
@@ -72,6 +70,23 @@ export const SERVER_PATTERNS: readonly {
     vars: (match) => ({ min: match[1] ?? '' }),
   },
   {
+    pattern: /^"(.+)": "(.+)" no está disponible$/,
+    literal: '" no está disponible',
+    key: 'error.api.optionUnavailable',
+    vars: (match) => ({ item: match[1] ?? '', option: match[2] ?? '' }),
+  },
+  {
+    pattern: /^"(.+)": "(.+)" admite entre (\d+) y (\d+) opciones$/,
+    literal: '" admite entre ',
+    key: 'error.api.optionCount',
+    vars: (match) => ({
+      item: match[1] ?? '',
+      group: match[2] ?? '',
+      min: match[3] ?? '',
+      max: match[4] ?? '',
+    }),
+  },
+  {
     pattern: /^Producto no disponible: /,
     literal: 'Producto no disponible: ',
     key: 'error.api.productUnavailable',
@@ -94,6 +109,7 @@ const translate = (message: string): string | undefined => {
 const byStatus = (status: number): string => {
   if (status >= 500) return t('error.server');
   if (status === 401) return t('error.api.sessionInvalid');
+  if (status === 402) return t('error.api.serviceSuspended');
   if (status === 403) return t('error.api.forbidden');
   if (status === 404) return t('error.status.notFound');
   if (status === 409) return t('error.status.conflict');

@@ -40,15 +40,9 @@ export const en = {
   'error.api.forbidden': 'You are not allowed to do this.',
   'error.api.invalidData': 'Check the details and try again.',
   'error.api.customerNotFound': 'We could not find your account. Please sign in again.',
-  'error.api.deleteActiveOrder':
-    'You have an order in progress. You can delete your account once it is completed or cancelled.',
   'error.api.deliveryUnavailable': 'Delivery is not available. Choose pickup instead.',
   'error.api.locationUnavailable': 'This branch is not available. Choose another one.',
   'error.api.locationNotAccepting': 'This branch is not taking orders right now.',
-  'error.api.menuChanged':
-    'The menu changed while your order was being sent. Check your cart and place it again.',
-  'error.api.idempotencyReused':
-    "We couldn't confirm this order automatically. Check your orders before starting over.",
   'error.api.orderNotFound': 'We could not find this order.',
   'error.api.orderNotCancellable': 'This order can no longer be cancelled.',
   'error.api.cancelNotAllowed': 'This restaurant does not allow cancelling orders from the app.',
@@ -60,6 +54,10 @@ export const en = {
   'error.api.redeemOrderTooSmall':
     'This order is too small to redeem points: the minimum is {min} points.',
   'error.api.productUnavailable': 'An item in your cart is no longer available.',
+  'error.api.optionUnavailable':
+    '"{item}": "{option}" is no longer available. Choose another option.',
+  'error.api.optionCount': '"{item}": choose between {min} and {max} options for "{group}".',
+  'error.api.serviceSuspended': 'The restaurant is not taking orders through the app right now.',
   'error.api.locationNotFound': 'We could not find this branch.',
   'error.api.tenantNotFound': 'We could not find this restaurant.',
   'error.api.tenantUnknown': 'We could not find this restaurant.',
