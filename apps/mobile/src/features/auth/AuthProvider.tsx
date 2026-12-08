@@ -55,8 +55,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     sessionStore.clear('signed-out');
   }, []);
   const deleteAccount = useCallback(async () => {
-    /* The API deletes the devices with the account: nothing to forget first. */
+    /* The API deletes the devices with the account: nothing to forget first.
+       A retry after a lost answer gets 204 again (the API is idempotent), so
+       any error here means the account may still exist: keep the session. */
     await deleteMe();
+    await push.afterAccountDeleted();
     sessionStore.clear('signed-out');
   }, []);
   const updateCustomer = useCallback((next: Customer) => sessionStore.setCustomer(next), []);

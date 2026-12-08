@@ -136,6 +136,16 @@ describe('push', () => {
     expect(plugin.removeAllDeliveredNotifications).toHaveBeenCalledTimes(1);
   });
 
+  test('after account deletion: local device id, token and notifications are cleared, no DELETE', async () => {
+    const { controller, storage, unregister, plugin } = setup();
+    storage.setItem('device', 'device-7');
+    await controller.afterAccountDeleted();
+    expect(unregister).not.toHaveBeenCalled();
+    expect(storage.getItem('device')).toBeNull();
+    expect(plugin.unregister).toHaveBeenCalledTimes(1);
+    expect(plugin.removeAllDeliveredNotifications).toHaveBeenCalledTimes(1);
+  });
+
   test('sign-out with an expired access token: DELETE goes through after a refresh', async () => {
     const store = createSessionStore(memoryStorage());
     store.set({

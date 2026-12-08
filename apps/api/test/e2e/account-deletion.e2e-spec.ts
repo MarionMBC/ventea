@@ -42,6 +42,7 @@ describe('DELETE /api/me', () => {
         status,
         fulfillmentType: 'pickup',
         totalCents: 1000,
+        customerNotes: 'Soy Ana, llamar al 9999-0000',
       },
     });
   }
@@ -51,6 +52,17 @@ describe('DELETE /api/me', () => {
     const auth = await registerCustomer(app, tenant.slug, { email });
     const customerId = auth.customer.id;
     const order = await addOrder(customerId, 'completed', 'DEL-1');
+    const line = await prisma.orderLine.create({
+      data: {
+        tenantId: tenant.id,
+        orderId: order.id,
+        nameSnapshot: 'Combo',
+        quantity: 1,
+        unitPriceCents: 1000,
+        totalCents: 1000,
+        notes: 'Para Ana, sin cebolla',
+      },
+    });
     await prisma.device.create({
       data: { tenantId: tenant.id, customerId, platform: 'ios', pushToken: 'token-borrar' },
     });
@@ -67,6 +79,9 @@ describe('DELETE /api/me', () => {
     expect(await prisma.rewardLedgerEntry.count({ where: { customerId } })).toBe(0);
     const kept = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
     expect(kept.customerId).toBeNull();
+    // Texto libre del cliente: puede traer datos personales, no queda en el pedido anónimo.
+    expect(kept.customerNotes).toBeNull();
+    expect((await prisma.orderLine.findUniqueOrThrow({ where: { id: line.id } })).notes).toBeNull();
     // La cuenta con el mismo email en otra marca no se toca.
     expect(await prisma.customer.count({ where: { id: twin.customer.id } })).toBe(1);
 
@@ -82,6 +97,17 @@ describe('DELETE /api/me', () => {
       .send({ email, password: CUSTOMER_PASSWORD })
       .expect(401);
     await registerCustomer(app, tenant.slug, { email });
+  });
+
+  it('un segundo borrado con el token viejo responde 204 (idempotente)', async () => {
+    const auth = await registerCustomer(app, tenant.slug);
+    const del = () =>
+      http()
+        .delete('/api/me')
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${auth.accessToken}`);
+    await del().expect(204);
+    await del().expect(204);
   });
 
   it('con un pedido en curso responde 409 y no borra nada', async () => {
