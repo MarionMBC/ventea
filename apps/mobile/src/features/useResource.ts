@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ApiError, networkErrorMessage } from '../api/client';
+import { errorText } from '../api/errorText';
 
 export interface Resource<T> {
   data: T | undefined;
@@ -10,9 +10,6 @@ export interface Resource<T> {
   /** Loads again; keeps showing the current data meanwhile. */
   reload: () => void;
 }
-
-export const errorMessage = (error: unknown): string =>
-  error instanceof ApiError ? error.message : networkErrorMessage();
 
 interface Result<T> {
   /** Which deps the result belongs to: a result for other deps is not shown. */
@@ -69,7 +66,7 @@ export const useResource = <T>(
         setResult((current) => ({
           key: depsKey,
           data: current.key === depsKey ? current.data : undefined,
-          error: errorMessage(reason),
+          error: errorText(reason),
         }));
       },
     );

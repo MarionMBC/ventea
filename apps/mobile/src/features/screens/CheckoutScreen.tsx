@@ -6,6 +6,7 @@ import {
   getTenant,
   listOrders,
 } from '../../api/endpoints';
+import { errorText } from '../../api/errorText';
 import type { ApiOrder } from '../../api/types';
 import { CartItemCard } from '../../components/cards/CartItemCard';
 import { EmptyState } from '../../components/feedback/EmptyState';
@@ -35,7 +36,7 @@ import {
   orderSinceAttempt,
   placeOrder as sendAttempt,
 } from '../orders/placeOrder';
-import { errorMessage, useResource } from '../useResource';
+import { useResource } from '../useResource';
 import { checkoutLocation } from './checkoutLocation';
 import { ScreenShell } from './ScreenShell';
 import { RetryState, SignInState } from './ScreenStates';
@@ -237,7 +238,7 @@ export const CheckoutScreen = ({
       setFailure(
         error instanceof OrderError && error.reason === 'unconfirmed'
           ? undefined
-          : errorMessage(error),
+          : errorText(error),
       );
     } finally {
       /* Whatever happened, the stored attempt says what is still pending. */

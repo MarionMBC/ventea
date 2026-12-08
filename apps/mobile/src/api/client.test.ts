@@ -376,6 +376,7 @@ describe('api client', () => {
 
     expect(error.status).toBe(401);
     expect(error.message).toBe('Invalid email or password');
+    expect(error.serverMessages).toEqual(['Invalid email or password']);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(store.get()).not.toBeNull();
   });
@@ -401,6 +402,7 @@ describe('api client', () => {
     await expect(client.post('/api/orders', {})).rejects.toMatchObject({
       status: 400,
       message: 'quantity too high. option unavailable',
+      serverMessages: ['quantity too high', 'option unavailable'],
     });
   });
 
@@ -411,6 +413,7 @@ describe('api client', () => {
     await expect(client.get('/api/menu', { auth: false })).rejects.toMatchObject({
       status: 502,
       message: 'The restaurant is having trouble right now. Please try again.',
+      serverMessages: [],
     });
   });
 

@@ -6,18 +6,23 @@ import type { ApiErrorBody, TokenPair } from './types';
 import { TENANT_HEADER } from './types';
 
 /**
- * Error raised for every failed call. `message` is safe to show: it is the
- * API's own `message` when there is one, or a sentence written for a guest —
- * never a stack trace or a raw status line.
+ * Error raised for every failed call. `message` is the API's own `message`
+ * when there is one (Spanish: the API speaks the admin's language), or a
+ * sentence the app wrote in the guest's language — never a stack trace or a
+ * raw status line. Screens show `errorText(error)` (see `errorText.ts`),
+ * which translates the API's sentences.
  */
 export class ApiError extends Error {
   /** HTTP status; 0 when the request never got an answer (offline, DNS, CORS). */
   readonly status: number;
+  /** The API's own message(s), untouched; empty when the app wrote `message`. */
+  readonly serverMessages: readonly string[];
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, serverMessages: readonly string[] = []) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.serverMessages = serverMessages;
   }
 
   get isNetworkError(): boolean {
@@ -88,13 +93,16 @@ const parseJson = (text: string): unknown => {
   }
 };
 
-const messageFrom = (response: RawResponse): string => {
+const errorFrom = (response: RawResponse): ApiError => {
   const body = parseJson(response.text) as Partial<ApiErrorBody> | undefined;
-  const message = Array.isArray(body?.message) ? body.message.join('. ') : body?.message;
-  if (typeof message === 'string' && message.trim()) return message;
+  const raw = body?.message;
+  const messages = (Array.isArray(raw) ? raw : [raw]).filter(
+    (item): item is string => typeof item === 'string' && item.trim() !== '',
+  );
+  if (messages.length > 0) return new ApiError(response.status, messages.join('. '), messages);
   /* Not JSON (a proxy error page, an empty body): a sentence for the guest. */
-  if (response.status >= 500) return t('error.server');
-  return t('error.requestFailed', { status: response.status });
+  if (response.status >= 500) return new ApiError(response.status, t('error.server'));
+  return new ApiError(response.status, t('error.requestFailed', { status: response.status }));
 };
 
 /**
@@ -258,7 +266,7 @@ export const createApiClient = ({
     if (!response.ok) {
       /* A 401 even with fresh tokens: the session is no longer valid. */
       if (response.status === 401 && auth && sentWith) session.clear('expired');
-      throw new ApiError(response.status, messageFrom(response));
+      throw errorFrom(response);
     }
     return parseJson(response.text) as T;
   };
