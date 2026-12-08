@@ -264,7 +264,17 @@ describe('Push: dispositivos y avisos de estado del pedido (TASK-016)', () => {
           platform: 'android',
           pushToken: 'tok-carrera',
         }).then((response) => response);
-        await new Promise((resolve) => setTimeout(resolve, 500));
+        // Espera a que el registro quede de verdad bloqueado tras esta transacción (no un sleep
+        // fijo: si el registro llegara tarde, pasaría por el alta normal sin probar esta rama).
+        const deadline = Date.now() + 10_000;
+        for (;;) {
+          const [{ waiting }] = await prisma.$queryRaw<{ waiting: number }[]>`
+            SELECT count(*)::int AS waiting FROM pg_stat_activity
+            WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+          if (waiting > 0) break;
+          if (Date.now() > deadline) throw new Error('el registro nunca quedó esperando el lock');
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
       });
 
       const response = await registration!;
