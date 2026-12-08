@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import type { PrismaClient } from '@prisma/client';
+import type { OrderStatus, PrismaClient } from '@prisma/client';
 import request from 'supertest';
 
 import {
@@ -10,6 +10,9 @@ import {
   seedTenant,
   type TestTenant,
 } from './helpers';
+
+/** Pedidos en curso: los que el borrado no puede dejar sin cliente. */
+const ACTIVE: OrderStatus[] = ['pending_payment', 'confirmed', 'preparing', 'ready'];
 
 /** Borrado de cuenta desde la app (App Store 5.1.1(v)). */
 describe('DELETE /api/me', () => {
@@ -125,5 +128,44 @@ describe('DELETE /api/me', () => {
 
   it('sin sesión responde 401', async () => {
     await http().delete('/api/me').set('X-Tenant-Slug', tenant.slug).expect(401);
+  });
+
+  it('borrado y pedido simultáneos: nunca queda un pedido en curso sin cliente', async () => {
+    // Marca propia: cualquier pedido en curso sin cliente de esta marca salió de esta prueba.
+    const race = await seedTenant(prisma, 'delete-race');
+    const category = await prisma.menuCategory.create({ data: { tenantId: race.id, name: 'C' } });
+    const menuItem = await prisma.menuItem.create({
+      data: { tenantId: race.id, categoryId: category.id, name: 'Tenders', basePriceCents: 1000 },
+    });
+
+    for (let i = 0; i < 10; i++) {
+      const auth = await registerCustomer(app, race.slug);
+      const [deletion, order] = await Promise.all([
+        http()
+          .delete('/api/me')
+          .set('X-Tenant-Slug', race.slug)
+          .set('Authorization', `Bearer ${auth.accessToken}`),
+        http()
+          .post('/api/orders')
+          .set('X-Tenant-Slug', race.slug)
+          .set('Authorization', `Bearer ${auth.accessToken}`)
+          .send({
+            locationId: race.locationId,
+            fulfillmentType: 'pickup',
+            lines: [{ menuItemId: menuItem.id, quantity: 1 }],
+          }),
+      ]);
+
+      // O ganó el borrado (el pedido llega sin cuenta) o ganó el pedido (la cuenta tiene uno en curso).
+      expect([
+        [204, 401],
+        [409, 201],
+      ]).toContainEqual([deletion.status, order.status]);
+      expect(
+        await prisma.order.count({
+          where: { tenantId: race.id, customerId: null, status: { in: ACTIVE } },
+        }),
+      ).toBe(0);
+    }
   });
 });

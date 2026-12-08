@@ -229,6 +229,23 @@ describe('Push: dispositivos y avisos de estado del pedido (TASK-016)', () => {
       }).expect(201);
       expect(await prisma.device.count({ where: { pushToken: 'tok-cross' } })).toBe(2);
     });
+
+    it('con el access token de una cuenta ya borrada → 401, sin crear el dispositivo', async () => {
+      const gone = await registerCustomer(app, tenant.slug);
+      await request(app.getHttpServer())
+        .delete('/api/me')
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${gone.accessToken}`)
+        .expect(204);
+
+      // El access token sigue vigente hasta que vence: el 401 lo da el registro, no el guard.
+      const response = await device(gone.accessToken, tenant.slug, {
+        platform: 'ios',
+        pushToken: 'tok-borrado',
+      }).expect(401);
+      expect(response.body.message).toBe('Sesión inválida o expirada');
+      expect(await prisma.device.count({ where: { pushToken: 'tok-borrado' } })).toBe(0);
+    });
   });
 
   describe('avisos de estado', () => {
