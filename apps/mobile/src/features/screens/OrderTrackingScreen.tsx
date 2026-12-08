@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { IonAlert, useIonViewDidEnter, useIonViewWillLeave } from '@ionic/react';
 import { cancelOrder, getOrder } from '../../api/endpoints';
+import { errorText } from '../../api/errorText';
 import { CartItemCard } from '../../components/cards/CartItemCard';
 import { InlineAlert } from '../../components/feedback/InlineAlert';
 import { OrderProgress } from '../../components/feedback/OrderProgress';
@@ -17,7 +18,7 @@ import { useAuth } from '../auth/authContext';
 import { canCancelNow, useCancellationPolicy, useClock } from '../orders/cancellation';
 import { isTerminalOrder, mapOrder } from '../orders/mapOrder';
 import { useMenu } from '../menu/useMenu';
-import { errorMessage, useResource } from '../useResource';
+import { useResource } from '../useResource';
 import { ScreenShell } from './ScreenShell';
 import { RetryState, SignInState } from './ScreenStates';
 import './screens.css';
@@ -142,7 +143,7 @@ export const OrderTrackingScreen = ({
       showToast({ message: t('order.cancelledToast', { code: order.reference }), tone: 'info' });
       resource.reload();
     } catch (error) {
-      setCancelError(errorMessage(error));
+      setCancelError(errorText(error));
       /* The API said no (time over, already in the kitchen): show the state as it is now. */
       resource.reload();
     } finally {

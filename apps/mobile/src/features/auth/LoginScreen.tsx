@@ -7,7 +7,7 @@ import { BrandLogo } from '../../components/ui/BrandLogo';
 import { Button } from '../../components/ui/Button';
 import { BackHeader } from '../../components/navigation/AppHeader';
 import { ScreenShell } from '../screens/ScreenShell';
-import { errorMessage } from '../useResource';
+import { errorText } from '../../api/errorText';
 import { t } from '../../i18n';
 import { EMAIL_PATTERN } from './validation';
 import { useAuth } from './authContext';
@@ -53,7 +53,7 @@ export const LoginScreen = ({
       await signIn({ email, password });
       onSignedIn?.();
     } catch (error) {
-      setFailure(errorMessage(error));
+      setFailure(errorText(error));
     } finally {
       setSubmitting(false);
     }
