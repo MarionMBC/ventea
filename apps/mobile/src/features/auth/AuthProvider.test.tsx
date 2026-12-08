@@ -1,7 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { ApiError } from '../../api/client';
+import { deleteMe } from '../../api/endpoints';
 import { sessionStore } from '../../api/session';
+import { push } from '../../native/push';
 import { AuthProvider } from './AuthProvider';
 import { useAuth } from './authContext';
 
@@ -11,6 +14,7 @@ const pending: { resolve: () => void } = { resolve: () => undefined };
 vi.mock('../../native/push', () => ({
   push: {
     afterSignIn: vi.fn(async () => undefined),
+    afterAccountDeleted: vi.fn(async () => undefined),
     beforeSignOut: vi.fn(
       () =>
         new Promise<void>((resolve) => {
@@ -18,6 +22,11 @@ vi.mock('../../native/push', () => ({
         }),
     ),
   },
+}));
+
+vi.mock('../../api/endpoints', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../api/endpoints')>()),
+  deleteMe: vi.fn(async () => undefined),
 }));
 
 const wrapper = ({ children }: { children: ReactNode }) => <AuthProvider>{children}</AuthProvider>;
@@ -51,5 +60,40 @@ describe('sign-out', () => {
     expect(sessionStore.get()).toBeNull();
     expect(done).toBe(true);
     expect(result.current.isAuthenticated).toBe(false);
+  });
+});
+
+describe('delete account', () => {
+  const signIn = () =>
+    sessionStore.set({
+      accessToken: 'a',
+      refreshToken: 'r',
+      customer: { id: 'c-2', email: 'd@b.test', firstName: null, lastName: null, phone: null },
+    });
+
+  test('clears the local push state and the session', async () => {
+    signIn();
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await act(() => result.current.deleteAccount());
+    expect(push.afterAccountDeleted).toHaveBeenCalled();
+    expect(sessionStore.get()).toBeNull();
+  });
+
+  test('a 404 (already deleted, lost answer) counts as done', async () => {
+    vi.mocked(deleteMe).mockRejectedValueOnce(new ApiError(404, 'Cliente no encontrado'));
+    signIn();
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await act(() => result.current.deleteAccount());
+    expect(sessionStore.get()).toBeNull();
+  });
+
+  test('a 409 (order in progress) keeps the session and is rethrown', async () => {
+    vi.mocked(deleteMe).mockRejectedValueOnce(new ApiError(409, 'pedido en curso'));
+    signIn();
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await act(async () => {
+      await expect(result.current.deleteAccount()).rejects.toMatchObject({ status: 409 });
+    });
+    expect(sessionStore.get()).not.toBeNull();
   });
 });

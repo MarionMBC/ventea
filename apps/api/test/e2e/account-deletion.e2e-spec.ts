@@ -42,6 +42,7 @@ describe('DELETE /api/me', () => {
         status,
         fulfillmentType: 'pickup',
         totalCents: 1000,
+        customerNotes: 'Soy Ana, llamar al 9999-0000',
       },
     });
   }
@@ -67,6 +68,8 @@ describe('DELETE /api/me', () => {
     expect(await prisma.rewardLedgerEntry.count({ where: { customerId } })).toBe(0);
     const kept = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
     expect(kept.customerId).toBeNull();
+    // Texto libre del cliente: puede traer datos personales, no queda en el pedido anónimo.
+    expect(kept.customerNotes).toBeNull();
     // La cuenta con el mismo email en otra marca no se toca.
     expect(await prisma.customer.count({ where: { id: twin.customer.id } })).toBe(1);
 
@@ -82,6 +85,17 @@ describe('DELETE /api/me', () => {
       .send({ email, password: CUSTOMER_PASSWORD })
       .expect(401);
     await registerCustomer(app, tenant.slug, { email });
+  });
+
+  it('un segundo borrado con el token viejo responde 404 (la app lo toma como hecho)', async () => {
+    const auth = await registerCustomer(app, tenant.slug);
+    const del = () =>
+      http()
+        .delete('/api/me')
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${auth.accessToken}`);
+    await del().expect(204);
+    await del().expect(404);
   });
 
   it('con un pedido en curso responde 409 y no borra nada', async () => {

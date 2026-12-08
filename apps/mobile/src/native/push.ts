@@ -83,6 +83,12 @@ export interface PushController {
    * `signOutTimeoutMs`; never throws.
    */
   beforeSignOut: () => Promise<void>;
+  /**
+   * After the account was deleted: the API already deleted the device with it,
+   * so only the local side is cleared (stored device id, push token, delivered
+   * notifications). Never throws.
+   */
+  afterAccountDeleted: () => Promise<void>;
 }
 
 /** Order ids are UUIDs; anything else in a notification is ignored. */
@@ -268,6 +274,12 @@ export const createPushController = (deps: PushDeps): PushController => {
       } finally {
         clearTimeout(timer);
       }
+    },
+
+    afterAccountDeleted: async () => {
+      write(deps.storage, deps.keys.deviceId, null);
+      if (!deps.available) return;
+      await killLocalToken();
     },
   };
 };
