@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import type { Device, RegisterDeviceInput } from '@ventea/shared';
 
 import type { PrismaClientExtended } from '@/prisma/prisma.client';
@@ -21,6 +21,9 @@ export class DevicesService {
    *
    * Pasado el máximo por cliente se BORRAN los dispositivos menos usados (los que anclan login
    * biométrico solo pierden el token): la tabla no crece con cada token nuevo.
+   *
+   * Un access token sigue vigente unos minutos tras borrar la cuenta: si el cliente ya no existe
+   * responde 401 (como el alta de pedidos), no un 500 por la FK del dispositivo.
    */
   async register(
     tenantId: string,
@@ -28,6 +31,14 @@ export class DevicesService {
     input: RegisterDeviceInput,
   ): Promise<{ device: Device; created: boolean }> {
     return this.prisma.$transaction(async (tx) => {
+      // Primero la fila del cliente, como el alta de pedidos y el borrado de cuenta (mismo orden
+      // de bloqueos): confirma que la cuenta existe y espera a un borrado en curso.
+      const locked = await tx.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "customers"
+        WHERE "id" = ${customerId} AND "tenantId" = ${tenantId}
+        FOR UPDATE`;
+      if (locked.length === 0) throw new UnauthorizedException('Sesión inválida o expirada');
+
       // Serializa los registros del mismo token: dos POST simultáneos no crean dos filas.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`device:${tenantId}:${input.pushToken}`}))`;
       const existing = await tx.device.findFirst({
@@ -37,7 +48,7 @@ export class DevicesService {
 
       if (existing) {
         const ownerChanged = existing.customerId !== customerId;
-        await tx.device.updateMany({
+        const { count } = await tx.device.updateMany({
           where: { tenantId, id: existing.id },
           data: {
             customerId,
@@ -46,11 +57,15 @@ export class DevicesService {
             ...(ownerChanged ? { biometricKeyId: null } : {}),
           },
         });
-        const device = await tx.device.findFirstOrThrow({
-          where: { tenantId, id: existing.id },
-          select: DEVICE_SELECT,
-        });
-        return { device, created: ownerChanged };
+        // 0 filas: el dueño anterior borró su cuenta mientras tanto y la cascada se llevó el
+        // dispositivo. Se da de alta como uno nuevo (abajo).
+        if (count > 0) {
+          const device = await tx.device.findFirstOrThrow({
+            where: { tenantId, id: existing.id },
+            select: DEVICE_SELECT,
+          });
+          return { device, created: ownerChanged };
+        }
       }
 
       const device = await tx.device.create({

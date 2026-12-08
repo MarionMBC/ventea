@@ -229,6 +229,60 @@ describe('Push: dispositivos y avisos de estado del pedido (TASK-016)', () => {
       }).expect(201);
       expect(await prisma.device.count({ where: { pushToken: 'tok-cross' } })).toBe(2);
     });
+
+    it('con el access token de una cuenta ya borrada → 401, sin crear el dispositivo', async () => {
+      const gone = await registerCustomer(app, tenant.slug);
+      await request(app.getHttpServer())
+        .delete('/api/me')
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${gone.accessToken}`)
+        .expect(204);
+
+      // El access token sigue vigente hasta que vence: el 401 lo da el registro, no el guard.
+      const response = await device(gone.accessToken, tenant.slug, {
+        platform: 'ios',
+        pushToken: 'tok-borrado',
+      }).expect(401);
+      expect(response.body.message).toBe('Sesión inválida o expirada');
+      expect(await prisma.device.count({ where: { pushToken: 'tok-borrado' } })).toBe(0);
+    });
+
+    it('si el dueño anterior del token borra su cuenta durante el registro, se da de alta (201)', async () => {
+      const previous = await registerCustomer(app, tenant.slug);
+      const next = await registerCustomer(app, tenant.slug);
+      await device(previous.accessToken, tenant.slug, {
+        platform: 'ios',
+        pushToken: 'tok-carrera',
+      }).expect(201);
+
+      // El borrado (con su cascada sobre el dispositivo) queda abierto mientras llega el registro:
+      // el registro lee el dispositivo, espera su fila y, al commitear el borrado, ya no existe.
+      let registration: Promise<request.Response> | undefined;
+      await prisma.$transaction(async (tx) => {
+        await tx.customer.delete({ where: { id: previous.customer.id } });
+        registration = device(next.accessToken, tenant.slug, {
+          platform: 'android',
+          pushToken: 'tok-carrera',
+        }).then((response) => response);
+        // Espera a que el registro quede de verdad bloqueado tras esta transacción (no un sleep
+        // fijo: si el registro llegara tarde, pasaría por el alta normal sin probar esta rama).
+        const deadline = Date.now() + 10_000;
+        for (;;) {
+          const [row] = await prisma.$queryRaw<{ waiting: number }[]>`
+            SELECT count(*)::int AS waiting FROM pg_stat_activity
+            WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+          if ((row?.waiting ?? 0) > 0) break;
+          if (Date.now() > deadline) throw new Error('el registro nunca quedó esperando el lock');
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+      });
+
+      const response = await registration!;
+      expect(response.status).toBe(201);
+      const rows = await prisma.device.findMany({ where: { pushToken: 'tok-carrera' } });
+      expect(rows).toHaveLength(1);
+      expect(rows[0]!.customerId).toBe(next.customer.id);
+    });
   });
 
   describe('avisos de estado', () => {
