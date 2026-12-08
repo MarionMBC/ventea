@@ -268,10 +268,10 @@ describe('Push: dispositivos y avisos de estado del pedido (TASK-016)', () => {
         // fijo: si el registro llegara tarde, pasaría por el alta normal sin probar esta rama).
         const deadline = Date.now() + 10_000;
         for (;;) {
-          const [{ waiting }] = await prisma.$queryRaw<{ waiting: number }[]>`
+          const [row] = await prisma.$queryRaw<{ waiting: number }[]>`
             SELECT count(*)::int AS waiting FROM pg_stat_activity
             WHERE datname = current_database() AND wait_event_type = 'Lock'`;
-          if (waiting > 0) break;
+          if ((row?.waiting ?? 0) > 0) break;
           if (Date.now() > deadline) throw new Error('el registro nunca quedó esperando el lock');
           await new Promise((resolve) => setTimeout(resolve, 25));
         }
