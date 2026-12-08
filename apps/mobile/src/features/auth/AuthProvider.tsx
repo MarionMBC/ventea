@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { deleteMe, login, register } from '../../api/endpoints';
-import { ApiError } from '../../api/client';
 import { sessionStore } from '../../api/session';
 import type { Customer, LoginInput, RegisterInput } from '../../api/types';
 import { push } from '../../native/push';
@@ -57,11 +56,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
   const deleteAccount = useCallback(async () => {
     /* The API deletes the devices with the account: nothing to forget first.
-       A 404 means it is already gone (the first try went through but its
-       answer was lost): same outcome, so the session is cleared too. */
-    await deleteMe().catch((error: unknown) => {
-      if (!(error instanceof ApiError && error.status === 404)) throw error;
-    });
+       A retry after a lost answer gets 204 again (the API is idempotent), so
+       any error here means the account may still exist: keep the session. */
+    await deleteMe();
     await push.afterAccountDeleted();
     sessionStore.clear('signed-out');
   }, []);

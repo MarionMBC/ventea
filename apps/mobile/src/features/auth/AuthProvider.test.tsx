@@ -80,12 +80,14 @@ describe('delete account', () => {
     expect(sessionStore.get()).toBeNull();
   });
 
-  test('a 404 (already deleted, lost answer) counts as done', async () => {
-    vi.mocked(deleteMe).mockRejectedValueOnce(new ApiError(404, 'Cliente no encontrado'));
+  test('a 404 (e.g. brand suspended) is not taken as deleted: the session stays', async () => {
+    vi.mocked(deleteMe).mockRejectedValueOnce(new ApiError(404, 'Tenant no encontrado'));
     signIn();
     const { result } = renderHook(() => useAuth(), { wrapper });
-    await act(() => result.current.deleteAccount());
-    expect(sessionStore.get()).toBeNull();
+    await act(async () => {
+      await expect(result.current.deleteAccount()).rejects.toMatchObject({ status: 404 });
+    });
+    expect(sessionStore.get()).not.toBeNull();
   });
 
   test('a 409 (order in progress) keeps the session and is rethrown', async () => {

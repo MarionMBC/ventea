@@ -69,7 +69,9 @@ export class MeController {
         SELECT "id" FROM "customers"
         WHERE "id" = ${customerId} AND "tenantId" = ${tenantId}
         FOR UPDATE`;
-      if (locked.length === 0) throw new NotFoundException('Cliente no encontrado');
+      // Ya borrado (un reintento cuya primera respuesta se perdió): mismo resultado, 204. Así la
+      // app no tiene que adivinar qué 404 significa «ya no existe» y cuál es otro error.
+      if (locked.length === 0) return;
 
       const active = await tx.order.count({
         where: { tenantId, customerId, status: { in: ACTIVE_ORDER_STATUSES } },
@@ -79,11 +81,15 @@ export class MeController {
           'Tienes un pedido en curso: podrás borrar la cuenta cuando se complete o se cancele',
         );
       }
-      // Las notas son texto libre del cliente (pueden traer su nombre o teléfono): no quedan en
+      // Las notas (del pedido y de cada ítem) son texto libre del cliente (pueden traer su nombre o teléfono): no quedan en
       // los pedidos anónimos.
       await tx.order.updateMany({
         where: { tenantId, customerId, customerNotes: { not: null } },
         data: { customerNotes: null },
+      });
+      await tx.orderLine.updateMany({
+        where: { tenantId, notes: { not: null }, order: { customerId } },
+        data: { notes: null },
       });
       await tx.customer.deleteMany({ where: { tenantId, id: customerId } });
     });

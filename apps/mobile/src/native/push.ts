@@ -86,7 +86,7 @@ export interface PushController {
   /**
    * After the account was deleted: the API already deleted the device with it,
    * so only the local side is cleared (stored device id, push token, delivered
-   * notifications). Never throws.
+   * notifications). Waits at most `signOutTimeoutMs`; never throws.
    */
   afterAccountDeleted: () => Promise<void>;
 }
@@ -279,7 +279,17 @@ export const createPushController = (deps: PushDeps): PushController => {
     afterAccountDeleted: async () => {
       write(deps.storage, deps.keys.deviceId, null);
       if (!deps.available) return;
-      await killLocalToken();
+      /* Same cap as sign-out: a stuck native plugin must not keep the screen
+         on «Deleting account». */
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const deadline = new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, timeoutMs);
+      });
+      try {
+        await Promise.race([killLocalToken(), deadline]);
+      } finally {
+        clearTimeout(timer);
+      }
     },
   };
 };
