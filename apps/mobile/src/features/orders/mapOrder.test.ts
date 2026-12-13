@@ -112,6 +112,14 @@ describe('mapOrder', () => {
     expect(mapOrder(order({ status: 'preparing' })).cancellable).toBe(false);
   });
 
+  test('a confirmed order paid with Square cannot be cancelled (TASK-038)', () => {
+    const paid = { provider: 'square' as const, checkoutUrl: null, expiresAt: null };
+    expect(mapOrder(order({ paymentStatus: 'paid', payment: paid })).cancellable).toBe(false);
+    expect(mapOrder(order({ payment: paid })).cancellable).toBe(false);
+    expect(mapOrder(order({ paymentStatus: 'paid' })).cancellable).toBe(false);
+    expect(mapOrder(order({ payment: paid })).paymentUrl).toBeUndefined();
+  });
+
   test('an order waiting for its online payment carries its checkout link (TASK-039)', () => {
     const payment = {
       provider: 'square' as const,

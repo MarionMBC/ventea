@@ -251,10 +251,10 @@ export interface ApiOrderLine {
 /** Hosted checkout of an order waiting for its online payment (TASK-039). */
 export interface OrderPayment {
   provider: 'square';
-  /** Square payment link, opened in the system browser. */
-  checkoutUrl: string;
+  /** Square payment link, opened in the system browser; null once the order left `pending_payment`. */
+  checkoutUrl: string | null;
   /** After this the API cancels the unpaid order. */
-  expiresAt: string;
+  expiresAt: string | null;
 }
 
 export interface ApiOrder {
@@ -274,7 +274,7 @@ export interface ApiOrder {
   pointsRedeemed: number;
   placedAt: string;
   scheduledFor: string | null;
-  /** Only while the order waits for its online payment; absent otherwise and on older APIs. */
+  /** Orders paid online (TASK-038): stays after payment, with `checkoutUrl` null. Absent on older APIs. */
   payment?: OrderPayment | null;
 }
 
