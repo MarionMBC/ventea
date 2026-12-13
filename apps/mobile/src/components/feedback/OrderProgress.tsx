@@ -11,11 +11,12 @@ export interface OrderProgressProps {
 }
 
 /**
- * Four-step order timeline. Cancelled orders have no position on this line,
- * so the component renders nothing and the caller shows a status badge instead.
+ * Four-step order timeline. Cancelled orders, and orders still waiting for
+ * their online payment, have no position on this line, so the component
+ * renders nothing and the caller shows a status badge instead.
  */
 export const OrderProgress = ({ status }: OrderProgressProps) => {
-  if (status === 'cancelled') return null;
+  if (status === 'cancelled' || status === 'awaitingPayment') return null;
 
   const currentIndex = orderSteps.findIndex((step) => step.status === status);
   const current = orderSteps[currentIndex];

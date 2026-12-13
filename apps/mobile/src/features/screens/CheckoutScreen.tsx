@@ -22,6 +22,7 @@ import { useToast } from '../../components/feedback/toastContext';
 import type { CartLine } from '../../types/order';
 import { useAppState } from '../appStateContext';
 import { formatDate, t } from '../../i18n';
+import { payments } from '../../native/payment';
 import { push } from '../../native/push';
 import { useAuth } from '../auth/authContext';
 import { displayAddress } from '../locationAddress';
@@ -34,6 +35,7 @@ import {
   OrderError,
   orderOutcome,
   orderSinceAttempt,
+  paymentOutcome,
   placeOrder as sendAttempt,
 } from '../orders/placeOrder';
 import { useResource } from '../useResource';
@@ -77,6 +79,12 @@ type StartOver =
  *   body with the same key, and "Start over" — the only way to a new key — is
  *   offered after checking the guest's orders or after an explicit
  *   confirmation. It survives leaving the screen and reloading the app.
+ *
+ * Online payment (TASK-039): with `tenant.onlinePayment` the button reads
+ * "Pay $X". An order the API answers as `pending_payment` with a checkout URL
+ * opens that page in the system browser; once the guest is back, the payment
+ * is checked and the tracking opens. Whether to open it is decided by the
+ * order the API returned, never by the tenant flag alone.
  */
 export const CheckoutScreen = ({
   embedded = false,
@@ -111,6 +119,7 @@ export const CheckoutScreen = ({
   const [usePoints, setUsePoints] = useState(false);
   const [notes, setNotes] = useState('');
   const [placing, setPlacing] = useState(false);
+  const [paying, setPaying] = useState(false);
   const [startOver, setStartOver] = useState<StartOver>({ step: 'idle' });
   /* State updates land on the next render; the ref closes the double-tap
      window before it, so one tap can only ever send one request. */
@@ -149,6 +158,7 @@ export const CheckoutScreen = ({
   }
 
   const program = tenant.data?.rewardProgram;
+  const onlinePayment = tenant.data?.onlinePayment === 'square';
 
   /* ── What the screen shows: the pending attempt, or the cart ───────── */
   const shownLines: CartLine[] = pending
@@ -228,7 +238,16 @@ export const CheckoutScreen = ({
       ) {
         clearCart();
       }
-      showToast({ message: outcome.message, tone: outcome.tone });
+      const checkoutUrl =
+        order.status === 'pending_payment' ? order.payment?.checkoutUrl : undefined;
+      if (checkoutUrl) {
+        setPaying(true);
+        const checked = await payments.pay(order.id, checkoutUrl);
+        const shown = checked ? paymentOutcome(checked) : outcome;
+        showToast({ message: shown.message, tone: shown.tone });
+      } else {
+        showToast({ message: outcome.message, tone: outcome.tone });
+      }
       onPlaceOrder?.(order.id);
       /* The first order is when "tell me when it is ready" makes sense. */
       if (outcome.clearCart) void push.afterOrderPlaced();
@@ -241,6 +260,7 @@ export const CheckoutScreen = ({
           : errorText(error),
       );
     } finally {
+      setPaying(false);
       /* Whatever happened, the stored attempt says what is still pending. */
       setPending(checkoutAttempts.pending(customer.id));
     }
@@ -319,7 +339,7 @@ export const CheckoutScreen = ({
               size="lg"
               block
               loading={placing}
-              loadingLabel={t('checkout.retrying')}
+              loadingLabel={paying ? t('checkout.paying') : t('checkout.retrying')}
               disabled={placing || startOver.step !== 'idle'}
               trailingValue={formatPrice(fromCents(totalCents))}
               onClick={retry}
@@ -332,12 +352,14 @@ export const CheckoutScreen = ({
               size="lg"
               block
               loading={placing}
-              loadingLabel={t('checkout.placing')}
+              loadingLabel={paying ? t('checkout.paying') : t('checkout.placing')}
               disabled={!formLocation || placing}
-              trailingValue={formatPrice(fromCents(totalCents))}
+              trailingValue={onlinePayment ? undefined : formatPrice(fromCents(totalCents))}
               onClick={placeOrder}
             >
-              {t('checkout.placeOrder')}
+              {onlinePayment
+                ? t('checkout.pay', { amount: formatPrice(fromCents(totalCents)) })
+                : t('checkout.placeOrder')}
             </Button>
           )}
         </StickyActionArea>
@@ -454,9 +476,15 @@ export const CheckoutScreen = ({
           )}
         </section>
 
-        <InlineAlert tone="info" title={t('checkout.payAtPickup')}>
-          {t('checkout.payAtPickupDescription')}
-        </InlineAlert>
+        {onlinePayment ? (
+          <InlineAlert tone="info" title={t('checkout.payOnline')}>
+            {t('checkout.payOnlineDescription')}
+          </InlineAlert>
+        ) : (
+          <InlineAlert tone="info" title={t('checkout.payAtPickup')}>
+            {t('checkout.payAtPickupDescription')}
+          </InlineAlert>
+        )}
 
         {showPoints && (
           <section className="vt-section">

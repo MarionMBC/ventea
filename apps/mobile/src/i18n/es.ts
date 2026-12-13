@@ -141,6 +141,11 @@ export const es: Record<MessageKey, string> = {
   'checkout.tryLater': 'Inténtalo más tarde.',
   'checkout.payAtPickup': 'Pagas al retirar',
   'checkout.payAtPickupDescription': 'Pagas en el mostrador cuando retiras tu pedido.',
+  'checkout.pay': 'Pagar {amount}',
+  'checkout.paying': 'Abriendo el pago',
+  'checkout.payOnline': 'Paga en línea con Square',
+  'checkout.payOnlineDescription':
+    'Pagas en la página segura de Square; la app nunca ve tu tarjeta. El restaurante prepara tu pedido cuando está pagado.',
   'checkout.points.title': 'Puntos',
   'checkout.points.toggle': 'Usar mis puntos',
   'checkout.points.redeeming': 'Canjeas {points} puntos en este pedido.',
@@ -165,10 +170,23 @@ export const es: Record<MessageKey, string> = {
     'No pudimos confirmar este pedido automáticamente. Revisa tus pedidos antes de empezar de nuevo.',
   'order.error.menuChanged':
     'El menú cambió mientras se enviaba tu pedido. Revisa tu carrito y vuelve a enviarlo.',
+  'order.error.paymentUnavailable':
+    'El servicio de pago no responde. Reintenta en un momento: no se cobra dos veces.',
   'order.outcome.confirmed': 'Pedido {code} confirmado',
   'order.outcome.cancelled': 'El pedido {code} fue cancelado',
   'order.outcome.completed': 'El pedido {code} ya fue retirado',
   'order.outcome.pending': 'El pedido {code} aún no está confirmado',
+  'order.outcome.awaitingPayment': 'El pedido {code} espera tu pago',
+  'order.payment.paid': 'Pago recibido. Pedido {code} confirmado',
+  'order.payment.notYet': 'Todavía no recibimos el pago del pedido {code}',
+  'order.payNow': 'Pagar ahora',
+  'order.payFailed': 'No pudimos abrir el pago',
+  'order.payRetry': 'Desliza hacia abajo para actualizar e inténtalo de nuevo.',
+  'order.awaitingPaymentTitle': 'Completa tu pago',
+  'order.awaitingPaymentDescription':
+    'El restaurante prepara tu pedido cuando está pagado. Los pedidos sin pagar se cancelan solos.',
+  'order.awaitingPaymentUntil':
+    'Paga antes de las {time} o el pedido se cancela. El restaurante lo prepara cuando está pagado.',
   'order.reference': 'Pedido #{code}',
   'order.details': 'Detalle',
   'order.reorder': 'Repetir',
@@ -201,6 +219,7 @@ export const es: Record<MessageKey, string> = {
   'orders.noActive': 'No tienes pedidos en curso',
   'orders.noHistory': 'Aún no tienes pedidos anteriores',
   'orders.emptyDescription': 'Cuando hagas un pedido lo seguirás aquí.',
+  'status.awaitingPayment': 'Esperando el pago',
   'status.received': 'Recibido',
   'status.kitchen': 'En cocina',
   'status.ready': 'Listo para retirar',
