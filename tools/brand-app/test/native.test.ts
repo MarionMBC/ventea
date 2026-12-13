@@ -7,12 +7,14 @@ import {
   addGoogleServiceInfoPlist,
   androidStringValue,
   assertFirebaseConfigFor,
+  ensureAndroidUrlScheme,
   firebaseConfigAppIds,
   readSigningFromEnv,
   setAndroidStrings,
   setApplicationId,
   setGradleVersions,
   setInfoPlistDisplayName,
+  setIosUrlScheme,
   setLauncherBackground,
   setPbxproj,
   TemplateDriftError,
@@ -214,5 +216,63 @@ describe('la plantilla real sigue teniendo lo que el generador reemplaza', () =>
     expect(() =>
       setInfoPlistDisplayName(read('ios', 'App', 'App', 'Info.plist'), 'X'),
     ).not.toThrow();
+  });
+});
+
+describe('esquema de URL = bundle id (TASK-039: vuelta del pago)', () => {
+  const MANIFEST = ['android', 'app', 'src', 'main', 'AndroidManifest.xml'];
+  const manifest = () => readFileSync(path.join(MOBILE_DIR, ...MANIFEST), 'utf8');
+  const plist = () =>
+    readFileSync(path.join(MOBILE_DIR, 'ios', 'App', 'App', 'Info.plist'), 'utf8');
+  const FILTER =
+    /<intent-filter>\s*<action android:name="android\.intent\.action\.VIEW" \/>\s*<category android:name="android\.intent\.category\.DEFAULT" \/>\s*<category android:name="android\.intent\.category\.BROWSABLE" \/>\s*<data android:scheme="@string\/custom_url_scheme" \/>\s*<\/intent-filter>/g;
+
+  test('Android: la plantilla trae el intent-filter y el generador no lo duplica', () => {
+    expect(manifest().match(FILTER)).toHaveLength(1);
+    expect(ensureAndroidUrlScheme(manifest())).toBe(manifest());
+  });
+
+  test('Android: una copia sin el intent-filter lo recibe dentro de MainActivity, una vez', () => {
+    const old = manifest().replace(FILTER, '');
+    expect(old.match(FILTER)).toBeNull();
+    const out = ensureAndroidUrlScheme(old);
+    expect(out.match(FILTER)).toHaveLength(1);
+    expect(out.indexOf('custom_url_scheme')).toBeLessThan(out.indexOf('</activity>'));
+    expect(out.indexOf('custom_url_scheme')).toBeGreaterThan(out.indexOf('.MainActivity'));
+    expect(ensureAndroidUrlScheme(out)).toBe(out);
+    expect(() => ensureAndroidUrlScheme('<manifest></manifest>')).toThrow(TemplateDriftError);
+  });
+
+  test('Android: el esquema es el bundle id (strings.xml)', () => {
+    const out = setAndroidStrings(fixture('strings.xml'), 'Carolina', 'com.carolinahotchicken.app');
+    expect(out).toContain('<string name="custom_url_scheme">com.carolinahotchicken.app</string>');
+  });
+
+  test('iOS: la plantilla declara CFBundleURLTypes con el bundle id del target', () => {
+    expect(plist()).toMatch(
+      /<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>\$\(PRODUCT_BUNDLE_IDENTIFIER\)<\/string>/,
+    );
+  });
+
+  test('iOS: el generador escribe el bundle id literal, sin duplicar el bloque', () => {
+    const out = setIosUrlScheme(plist(), 'com.carolinahotchicken.app');
+    expect(out.match(/<key>CFBundleURLTypes<\/key>/g)).toHaveLength(1);
+    expect(out).toMatch(
+      /<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>com\.carolinahotchicken\.app<\/string>\s*<\/array>/,
+    );
+    expect(out).not.toContain('<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>\n\t\t\t</array>');
+    expect(setIosUrlScheme(out, 'com.carolinahotchicken.app')).toBe(out);
+    /* El resto del plist queda igual. */
+    expect(out).toContain('<key>CFBundleShortVersionString</key>');
+    expect(out).toContain('<key>UIApplicationSceneManifest</key>');
+  });
+
+  test('iOS: un plist sin CFBundleURLTypes (copia vieja) lo recibe', () => {
+    const old = fixture('Info.plist');
+    expect(old).not.toContain('CFBundleURLTypes');
+    const out = setIosUrlScheme(old, 'app.ventea.demoburgers');
+    expect(out).toMatch(
+      /<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>app\.ventea\.demoburgers<\/string>/,
+    );
   });
 });

@@ -178,6 +178,62 @@ export function setInfoPlistDisplayName(plist: string, appName: string): string 
   );
 }
 
+/*
+ * Esquema de URL de la app = bundle id (TASK-039): la página de retorno del pago (Square) abre
+ * `<bundleId>://orders/<id>`. Sin él el pago no vuelve a la app (queda el webhook y el sondeo).
+ */
+
+const ANDROID_URL_SCHEME_FILTER = [
+  '            <intent-filter>',
+  '                <action android:name="android.intent.action.VIEW" />',
+  '                <category android:name="android.intent.category.DEFAULT" />',
+  '                <category android:name="android.intent.category.BROWSABLE" />',
+  '                <data android:scheme="@string/custom_url_scheme" />',
+  '            </intent-filter>',
+].join('\n');
+
+/**
+ * `AndroidManifest.xml`: intent-filter VIEW/BROWSABLE de MainActivity con el esquema
+ * `@string/custom_url_scheme` (que {@link setAndroidStrings} llena con el bundle id). La plantilla
+ * ya lo trae; si una copia vieja no, se agrega. Idempotente.
+ */
+export function ensureAndroidUrlScheme(manifest: string): string {
+  if (manifest.includes('android:scheme="@string/custom_url_scheme"')) return manifest;
+  const match = /(android:name="\.MainActivity"[\s\S]*?)\n[ \t]*<\/activity>/.exec(manifest);
+  if (!match?.[1]) throw new TemplateDriftError('AndroidManifest.xml', 'la activity .MainActivity');
+  const end = match.index + match[1].length;
+  return `${manifest.slice(0, end)}\n\n${ANDROID_URL_SCHEME_FILTER}${manifest.slice(end)}`;
+}
+
+/**
+ * `ios/App/App/Info.plist`: `CFBundleURLTypes` con el bundle id como único esquema (reemplaza
+ * el de la plantilla, `$(PRODUCT_BUNDLE_IDENTIFIER)`, por el valor literal de la marca).
+ */
+export function setIosUrlScheme(plist: string, bundleId: string): string {
+  const types =
+    '<key>CFBundleURLTypes</key>\n\t<array>\n\t\t<dict>\n' +
+    `\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>${plistEscape(bundleId)}</string>\n` +
+    '\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n' +
+    `\t\t\t\t<string>${plistEscape(bundleId)}</string>\n` +
+    '\t\t\t</array>\n\t\t</dict>\n\t</array>';
+  if (plist.includes('<key>CFBundleURLTypes</key>')) {
+    return replaceRequired(
+      plist,
+      /<key>CFBundleURLTypes<\/key>\s*<array>[\s\S]*?<\/array>\s*<\/dict>\s*<\/array>/,
+      types,
+      'Info.plist',
+      'CFBundleURLTypes',
+    );
+  }
+  return replaceRequired(
+    plist,
+    /<key>CFBundleShortVersionString<\/key>/,
+    `${types}\n\t<key>CFBundleShortVersionString</key>`,
+    'Info.plist',
+    'CFBundleShortVersionString',
+  );
+}
+
 const GOOGLE_PLIST_FILE_REF = 'FB0C0DE72FEB00010072D4E8';
 const GOOGLE_PLIST_BUILD_FILE = 'FB0C0DE62FEB00010072D4E8';
 
