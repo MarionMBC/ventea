@@ -5,6 +5,7 @@ import type { OrderStatus, OrderStep } from '../../types/order';
 
 /** The one place an order status turns into words and a tone. */
 const statusMeta: Record<OrderStatus, { key: MessageKey; tone: BadgeTone }> = {
+  awaitingPayment: { key: 'status.awaitingPayment', tone: 'warning' },
   received: { key: 'status.received', tone: 'info' },
   kitchen: { key: 'status.kitchen', tone: 'warning' },
   /* Every order is pickup for now: `ready` maps here (see features/orders/mapOrder). */
@@ -25,7 +26,7 @@ const stepKeys: Record<OrderStep['status'], MessageKey> = {
 
 export const orderStepLabel = (status: OrderStep['status']): string => t(stepKeys[status]);
 
-/** Fixed timeline rendered by OrderProgress; `cancelled` is never a step. */
+/** Fixed timeline rendered by OrderProgress; `cancelled` and `awaitingPayment` are never a step. */
 export const orderSteps: OrderStep[] = [
   { status: 'received', icon: 'checkmark' },
   { status: 'kitchen', icon: 'flame' },

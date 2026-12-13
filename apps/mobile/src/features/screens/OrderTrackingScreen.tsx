@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IonAlert, useIonViewDidEnter, useIonViewWillLeave } from '@ionic/react';
-import { cancelOrder, getOrder } from '../../api/endpoints';
+import { cancelOrder, getOrder, refreshOrderPayment } from '../../api/endpoints';
 import { errorText } from '../../api/errorText';
 import { CartItemCard } from '../../components/cards/CartItemCard';
 import { InlineAlert } from '../../components/feedback/InlineAlert';
@@ -13,10 +13,14 @@ import { formatPrice } from '../../components/ui/formatPrice';
 import { BackHeader } from '../../components/navigation/AppHeader';
 import { StickyActionArea } from '../../components/navigation/StickyActionArea';
 import { useToast } from '../../components/feedback/toastContext';
-import { t } from '../../i18n';
+import { formatDate, t } from '../../i18n';
+import { payments } from '../../native/payment';
 import { useAuth } from '../auth/authContext';
 import { canCancelNow, useCancellationPolicy, useClock } from '../orders/cancellation';
 import { isTerminalOrder, mapOrder } from '../orders/mapOrder';
+import type { ApiOrder } from '../../api/types';
+import { paymentOutcome } from '../orders/placeOrder';
+import { cancelUnlessPaid, payNowTarget } from '../orders/unpaidOrder';
 import { useMenu } from '../menu/useMenu';
 import { useResource } from '../useResource';
 import { ScreenShell } from './ScreenShell';
@@ -38,6 +42,12 @@ export const TRACKING_POLL_MS = 10_000;
  * is re-read every 10 s until it is completed or cancelled, so a status the
  * staff changes shows up without touching anything. Every amount on screen is
  * the API's, not a local recalculation.
+ *
+ * An order waiting for its online payment (TASK-039) shows "Waiting for
+ * payment" with "Pay now" (reopens the provider's checkout) and "Cancel
+ * order" — always offered for an unpaid order, whatever the brand's
+ * cancellation policy. A payment check made elsewhere (the app's order link)
+ * reloads it.
  */
 export const OrderTrackingScreen = ({
   orderId,
@@ -50,6 +60,8 @@ export const OrderTrackingScreen = ({
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | undefined>();
   const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState<string | undefined>();
   const cancellation = useCancellationPolicy();
   const [finished, setFinished] = useState(false);
   /* Ionic keeps this page mounted under other tabs: polling stops while it is
@@ -69,6 +81,15 @@ export const OrderTrackingScreen = ({
       pollMs: finished || !inView ? undefined : TRACKING_POLL_MS,
       refreshOnShow: !finished,
     },
+  );
+
+  const { reload } = resource;
+  useEffect(
+    () =>
+      payments.subscribe((checked) => {
+        if (checked.id === orderId) reload();
+      }),
+    [orderId, reload],
   );
 
   useIonViewWillLeave(() => setInView(false));
@@ -133,21 +154,59 @@ export const OrderTrackingScreen = ({
     );
   }
 
-  const canCancel = canCancelNow(order, cancellation, clock);
+  const awaitingPayment = order.status === 'awaitingPayment';
+  const canCancel = awaitingPayment || canCancelNow(order, cancellation, clock);
+
+  /** Tells what the payment check found once the order is no longer waiting for payment. */
+  const showChecked = (checked: Pick<ApiOrder, 'code' | 'status'>) => {
+    const outcome = paymentOutcome(checked);
+    showToast({ message: outcome.message, tone: outcome.tone });
+  };
+
+  const pay = async () => {
+    setPaying(true);
+    setPayError(undefined);
+    try {
+      /* Paid or cancelled meanwhile is news, not an error: say so and show it. */
+      const target = await payNowTarget(order, refreshOrderPayment);
+      if (target.kind === 'settled') showChecked(target.order);
+      else if (target.kind === 'missing') setPayError(t('order.payRetry'));
+      else {
+        const checked = await payments.pay(order.id, target.url);
+        if (checked) showChecked(checked);
+      }
+    } catch (error) {
+      setPayError(errorText(error));
+    } finally {
+      setPaying(false);
+      resource.reload();
+    }
+  };
 
   const cancel = async () => {
     setCancelling(true);
     setCancelError(undefined);
     try {
-      await cancelOrder(order.id);
+      if (awaitingPayment) {
+        /* Never cancel an order the guest may have just paid (see `cancelUnlessPaid`). */
+        const result = await cancelUnlessPaid(
+          { id: order.id, code: order.reference },
+          { refresh: refreshOrderPayment, cancel: cancelOrder },
+        );
+        if (result.outcome === 'not_unpaid') {
+          showChecked(result.order);
+          return;
+        }
+      } else {
+        await cancelOrder(order.id);
+      }
       showToast({ message: t('order.cancelledToast', { code: order.reference }), tone: 'info' });
-      resource.reload();
     } catch (error) {
-      setCancelError(errorText(error));
       /* The API said no (time over, already in the kitchen): show the state as it is now. */
-      resource.reload();
+      setCancelError(errorText(error));
     } finally {
       setCancelling(false);
+      resource.reload();
     }
   };
 
@@ -159,15 +218,29 @@ export const OrderTrackingScreen = ({
         canCancel ? (
           <StickyActionArea>
             <Button
-              variant="danger"
+              variant={awaitingPayment ? 'secondary' : 'danger'}
               size="md"
               block
               loading={cancelling}
               loadingLabel={t('order.cancelling')}
+              disabled={paying}
               onClick={() => setConfirmingCancel(true)}
             >
               {t('order.cancel')}
             </Button>
+            {awaitingPayment && (
+              <Button
+                variant="primary"
+                size="md"
+                block
+                loading={paying}
+                loadingLabel={t('checkout.paying')}
+                disabled={cancelling}
+                onClick={() => void pay()}
+              >
+                {t('order.payNow')}
+              </Button>
+            )}
           </StickyActionArea>
         ) : undefined
       }
@@ -201,6 +274,20 @@ export const OrderTrackingScreen = ({
         {resource.error && (
           <InlineAlert tone="warning" title={t('order.staleStatus')}>
             {resource.error}
+          </InlineAlert>
+        )}
+        {awaitingPayment && (
+          <InlineAlert tone="warning" title={t('order.awaitingPaymentTitle')}>
+            {order.paymentExpiresAt
+              ? t('order.awaitingPaymentUntil', {
+                  time: formatDate(order.paymentExpiresAt, { hour: '2-digit', minute: '2-digit' }),
+                })
+              : t('order.awaitingPaymentDescription')}
+          </InlineAlert>
+        )}
+        {payError && (
+          <InlineAlert tone="danger" title={t('order.payFailed')}>
+            {payError}
           </InlineAlert>
         )}
         {cancelError && (

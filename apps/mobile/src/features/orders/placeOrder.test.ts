@@ -3,7 +3,7 @@ import { ApiError, networkErrorMessage, timeoutMessage } from '../../api/client'
 import type { KeyValueStorage } from '../../api/session';
 import type { ApiOrder, ApiOrderStatus, CreateOrderInput } from '../../api/types';
 import { createCheckoutAttempts } from './idempotency';
-import { orderOutcome, orderSinceAttempt, placeOrder } from './placeOrder';
+import { orderOutcome, orderSinceAttempt, paymentOutcome, placeOrder } from './placeOrder';
 
 const memoryStorage = (): KeyValueStorage => {
   const map = new Map<string, string>();
@@ -97,6 +97,46 @@ describe('sending an attempt', () => {
     expect(attempts.pending('c-1')).toBeNull();
   });
 
+  test('MENU_CHANGED by code (Square total differs) ends the attempt like a menu change', async () => {
+    const { create, send, attempts } = setup();
+    create.mockRejectedValueOnce(
+      new ApiError(409, 'El total cambió', ['El total cambió'], 'MENU_CHANGED'),
+    );
+
+    await expect(send()).rejects.toMatchObject({ status: 409, reason: 'menu_changed' });
+    expect(attempts.pending('c-1')).toBeNull();
+  });
+
+  test('PAYMENT_PROVIDER_UNAVAILABLE (502) keeps the attempt: Retry reuses the key', async () => {
+    const { attempt, create, send, retry, attempts } = setup();
+    create.mockRejectedValueOnce(
+      new ApiError(
+        502,
+        'Square no responde',
+        ['Square no responde'],
+        'PAYMENT_PROVIDER_UNAVAILABLE',
+      ),
+    );
+
+    await expect(send()).rejects.toMatchObject({
+      status: 502,
+      reason: 'payment_unavailable',
+      message:
+        'The payment service is not answering. Retry in a moment — it won’t be charged twice.',
+    });
+    expect(attempts.pending('c-1')?.key).toBe(attempt.key);
+
+    create.mockResolvedValueOnce(created);
+    await retry();
+    expect(create).toHaveBeenLastCalledWith(input, attempt.key);
+  });
+
+  test('a 502 without the code (a proxy) is just unconfirmed', async () => {
+    const { create, send } = setup();
+    create.mockRejectedValueOnce(new ApiError(502, 'Bad gateway'));
+    await expect(send()).rejects.toMatchObject({ status: 502, reason: 'unconfirmed' });
+  });
+
   test('a 401 leaves the attempt pending (the retry after signing in is still safe)', async () => {
     const { attempt, create, send, attempts } = setup();
     create.mockRejectedValueOnce(
@@ -115,8 +155,19 @@ describe('orderOutcome', () => {
     ['ready', true, 'Order DB-1 confirmed'],
     ['cancelled', false, 'Order DB-1 was cancelled'],
     ['completed', false, 'Order DB-1 was already picked up'],
+    ['pending_payment', true, 'Order DB-1 is waiting for your payment'],
   ])('a returned %s order: clear cart %s, "%s"', (status, clearCart, message) => {
     expect(orderOutcome({ code: 'DB-1', status })).toMatchObject({ clearCart, message });
+  });
+});
+
+describe('paymentOutcome (back from the online payment)', () => {
+  test.each<[ApiOrderStatus, string, string]>([
+    ['confirmed', 'success', 'Payment received. Order DB-1 confirmed'],
+    ['pending_payment', 'info', 'We have not received the payment for order DB-1 yet'],
+    ['cancelled', 'warning', 'Order DB-1 was cancelled'],
+  ])('%s → %s "%s"', (status, tone, message) => {
+    expect(paymentOutcome({ code: 'DB-1', status })).toMatchObject({ tone, message });
   });
 });
 

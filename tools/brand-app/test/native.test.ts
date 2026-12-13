@@ -6,13 +6,16 @@ import { describe, expect, test } from 'vitest';
 import {
   addGoogleServiceInfoPlist,
   androidStringValue,
+  appUrlScheme,
   assertFirebaseConfigFor,
+  ensureAndroidUrlScheme,
   firebaseConfigAppIds,
   readSigningFromEnv,
   setAndroidStrings,
   setApplicationId,
   setGradleVersions,
   setInfoPlistDisplayName,
+  setIosUrlScheme,
   setLauncherBackground,
   setPbxproj,
   TemplateDriftError,
@@ -214,5 +217,121 @@ describe('la plantilla real sigue teniendo lo que el generador reemplaza', () =>
     expect(() =>
       setInfoPlistDisplayName(read('ios', 'App', 'App', 'Info.plist'), 'X'),
     ).not.toThrow();
+  });
+});
+
+describe('esquema de URL = bundle id (TASK-039: vuelta del pago)', () => {
+  const MANIFEST = ['android', 'app', 'src', 'main', 'AndroidManifest.xml'];
+  const manifest = () => readFileSync(path.join(MOBILE_DIR, ...MANIFEST), 'utf8');
+  const plist = () =>
+    readFileSync(path.join(MOBILE_DIR, 'ios', 'App', 'App', 'Info.plist'), 'utf8');
+  const FILTER =
+    /<intent-filter>\s*<action android:name="android\.intent\.action\.VIEW" \/>\s*<category android:name="android\.intent\.category\.DEFAULT" \/>\s*<category android:name="android\.intent\.category\.BROWSABLE" \/>\s*<data android:scheme="@string\/custom_url_scheme" \/>\s*<\/intent-filter>/g;
+
+  test('Android: la plantilla trae el intent-filter y el generador no lo duplica', () => {
+    expect(manifest().match(FILTER)).toHaveLength(1);
+    expect(ensureAndroidUrlScheme(manifest())).toBe(manifest());
+  });
+
+  test('Android: una copia sin el intent-filter lo recibe dentro de MainActivity, una vez', () => {
+    const old = manifest().replace(FILTER, '');
+    expect(old.match(FILTER)).toBeNull();
+    const out = ensureAndroidUrlScheme(old);
+    expect(out.match(FILTER)).toHaveLength(1);
+    expect(out.indexOf('custom_url_scheme')).toBeLessThan(out.indexOf('</activity>'));
+    expect(out.indexOf('custom_url_scheme')).toBeGreaterThan(out.indexOf('.MainActivity'));
+    expect(ensureAndroidUrlScheme(out)).toBe(out);
+    expect(() => ensureAndroidUrlScheme('<manifest></manifest>')).toThrow(TemplateDriftError);
+  });
+
+  test('Android: el esquema es el bundle id (strings.xml)', () => {
+    const out = setAndroidStrings(fixture('strings.xml'), 'Carolina', 'com.carolinahotchicken.app');
+    expect(out).toContain('<string name="custom_url_scheme">com.carolinahotchicken.app</string>');
+  });
+
+  test('iOS: la plantilla declara CFBundleURLTypes con el bundle id del target', () => {
+    expect(plist()).toMatch(
+      /<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>\$\(PRODUCT_BUNDLE_IDENTIFIER\)<\/string>/,
+    );
+  });
+
+  test('iOS: el generador escribe el bundle id literal, sin duplicar el bloque', () => {
+    const out = setIosUrlScheme(plist(), 'com.carolinahotchicken.app');
+    expect(out.match(/<key>CFBundleURLTypes<\/key>/g)).toHaveLength(1);
+    expect(out).toMatch(
+      /<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>com\.carolinahotchicken\.app<\/string>\s*<\/array>/,
+    );
+    expect(out).not.toContain('<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>\n\t\t\t</array>');
+    expect(setIosUrlScheme(out, 'com.carolinahotchicken.app')).toBe(out);
+    /* El resto del plist queda igual. */
+    expect(out).toContain('<key>CFBundleShortVersionString</key>');
+    expect(out).toContain('<key>UIApplicationSceneManifest</key>');
+  });
+
+  test('el esquema es el bundle id en minúsculas; un bundle id inválido como esquema falla claro', () => {
+    expect(appUrlScheme('com.carolinahotchicken.app')).toBe('com.carolinahotchicken.app');
+    expect(appUrlScheme('com.Mom.App')).toBe('com.mom.app');
+    expect(() => appUrlScheme('app.ventea.mom_grill')).toThrow(UsageError);
+    expect(() => appUrlScheme('app.ventea.mom_grill')).toThrow(/esquema de URL.*sin "_"/);
+    expect(setAndroidStrings(fixture('strings.xml'), 'Mom', 'com.Mom.App')).toContain(
+      '<string name="custom_url_scheme">com.mom.app</string>',
+    );
+    expect(() => setAndroidStrings(fixture('strings.xml'), 'Mom', 'app.ventea.mom_grill')).toThrow(
+      UsageError,
+    );
+    expect(() => setIosUrlScheme(plist(), 'app.ventea.mom_grill')).toThrow(UsageError);
+  });
+
+  test('iOS: solo actualiza su entrada; otros esquemas (Google Sign-In) quedan', () => {
+    const google = (id: string) =>
+      `<dict>\n\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>google-${id}</string>\n` +
+      `\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n\t\t\t\t<string>com.googleusercontent.apps.${id}</string>\n\t\t\t</array>\n\t\t</dict>`;
+    const withOthers = plist().replace(
+      /(<key>CFBundleURLTypes<\/key>\s*<array>)([\s\S]*?<\/dict>)/,
+      `$1\n\t\t${google('a')}$2\n\t\t${google('b')}`,
+    );
+    expect(withOthers.match(/<dict>\s*<key>CFBundleURLName/g)).toHaveLength(3);
+
+    const out = setIosUrlScheme(withOthers, 'com.Carolina.App');
+    expect(out.match(/<dict>\s*<key>CFBundleURLName/g)).toHaveLength(3);
+    expect(out).toContain('com.googleusercontent.apps.a');
+    expect(out).toContain('com.googleusercontent.apps.b');
+    expect(out).toContain('<string>com.Carolina.App</string>');
+    expect(out).toMatch(
+      /<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>com\.carolina\.app<\/string>/,
+    );
+    expect(out).not.toContain(
+      '$(PRODUCT_BUNDLE_IDENTIFIER)</string>\n\t\t\t<key>CFBundleURLSchemes',
+    );
+    expect(setIosUrlScheme(out, 'com.Carolina.App')).toBe(out);
+    /* El resto del plist sigue entero. */
+    expect(out.slice(out.indexOf('<key>CFBundleShortVersionString</key>'))).toBe(
+      withOthers.slice(withOthers.indexOf('<key>CFBundleShortVersionString</key>')),
+    );
+  });
+
+  test('iOS: con solo otros esquemas, agrega el suyo al final de la lista', () => {
+    const onlyGoogle = plist().replace(
+      /(<key>CFBundleURLTypes<\/key>\s*<array>)[\s\S]*?<\/dict>/,
+      '$1\n\t\t<dict>\n\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>google</string>\n\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n\t\t\t\t<string>com.googleusercontent.apps.x</string>\n\t\t\t</array>\n\t\t</dict>',
+    );
+    const out = setIosUrlScheme(onlyGoogle, 'app.ventea.demoburgers');
+    expect(out.match(/<dict>\s*<key>CFBundleURLName/g)).toHaveLength(2);
+    expect(out.indexOf('com.googleusercontent.apps.x')).toBeLessThan(
+      out.indexOf('<string>app.ventea.demoburgers</string>'),
+    );
+    expect(out).toMatch(
+      /<\/dict>\s*<dict>[\s\S]*app\.ventea\.demoburgers[\s\S]*?<\/dict>\s*<\/array>/,
+    );
+    expect(setIosUrlScheme(out, 'app.ventea.demoburgers')).toBe(out);
+  });
+
+  test('iOS: un plist sin CFBundleURLTypes (copia vieja) lo recibe', () => {
+    const old = fixture('Info.plist');
+    expect(old).not.toContain('CFBundleURLTypes');
+    const out = setIosUrlScheme(old, 'app.ventea.demoburgers');
+    expect(out).toMatch(
+      /<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>app\.ventea\.demoburgers<\/string>/,
+    );
   });
 });
