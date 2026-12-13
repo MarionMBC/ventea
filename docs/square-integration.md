@@ -20,7 +20,7 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
    `totalCents` de la orden pasan a ser los de Square); si el subtotal o el descuento de Square difieren de los de Ventea
    → 409 `MENU_CHANGED` (y se dispara resync). Reintento con la misma Idempotency-Key ⇒ mismo pedido y mismo link.
 2. La app abre `checkoutUrl` en el navegador del sistema (SFSafariViewController / Custom Tabs, `@capacitor/browser`).
-3. Square redirige a `/api/payments/square/return` → página HTML mínima "Payment received" con botón a
+3. Square redirige a `/api/payments/square/return` → página HTML mínima neutra ("Return to the app to see your payment status") con botón a
    `<bundleId>://orders/<id>` (esquema propio de la app) y cierre.
 4. La app, al cerrarse el navegador (`browserFinished`) o al recibir el deep link (`appUrlOpen`), llama
    `POST /api/orders/:id/payment/refresh` → la API consulta Square y devuelve la orden; pagada ⇒
@@ -34,18 +34,24 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
    API borra el Payment Link y vuelve a mirar Square: si ya cobró, el pedido queda `confirmed`/`paid` y el cancel del
    cliente responde 409 `ORDER_ALREADY_PAID`. Un pedido cobrado nunca se cancela.
 7. Si aun así llega un pago (webhook) de un pedido que Ventea ya canceló, no se reabre: queda `cancelled` con
-   `paymentStatus: "paid"` (= reembolsar en Square) y la API registra `NEEDS REFUND` en el log de error.
+   `paymentStatus: "paid"` (= reembolsar en Square), la API registra `NEEDS REFUND` en el log de error y el historial
+   del panel lo marca "Refund in Square". Sin reembolsos automáticos.
+8. Un pedido cobrado por Square (`paymentStatus: "paid"`) no se cancela desde la app: 409 `ORDER_ALREADY_PAID`; la app no
+   ofrece "Cancel order". Si el link de pago no se puede borrar en Square, ni el cancel (502) ni el vencimiento
+   (reintenta a los 5 min) cancelan el pedido.
+9. Puntos ganados = subtotal − descuento (sin el impuesto de Square). Límites: crear pedido 5/min y refresh 10/min por
+   cliente (429); webhook 120/min por IP.
 
 ## Errores
 
 Cuerpo: `{ "statusCode": number, "message": string, "error": string, "code"?: string }`. La app decide por `code`
 (`message` es texto para humanos y puede cambiar).
 
-| HTTP | `code`                         | Cuándo                                                                     | Qué hace la app                                                           |
-| ---- | ------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 409  | `MENU_CHANGED`                 | `POST /api/orders`: Square cotiza otro precio o ya no tiene un ítem/opción | Recarga menú/carrito; reintenta con Idempotency-Key NUEVA                 |
-| 502  | `PAYMENT_PROVIDER_UNAVAILABLE` | `POST /api/orders`, `payment/refresh` o `cancel`: Square no responde       | Reintentar más tarde (en `POST /api/orders` puede ser con la misma clave) |
-| 409  | `ORDER_ALREADY_PAID`           | `POST /api/orders/:id/cancel` de un `pending_payment` que Square ya cobró  | Recargar el pedido (`GET /api/orders/:id`): ya está `confirmed`           |
+| HTTP | `code`                         | Cuándo                                                                                                                | Qué hace la app                                                           |
+| ---- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 409  | `MENU_CHANGED`                 | `POST /api/orders`: Square cotiza otro precio o ya no tiene un ítem/opción                                            | Recarga menú/carrito; reintenta con Idempotency-Key NUEVA                 |
+| 502  | `PAYMENT_PROVIDER_UNAVAILABLE` | `POST /api/orders`, `payment/refresh` o `cancel`: Square no responde                                                  | Reintentar más tarde (en `POST /api/orders` puede ser con la misma clave) |
+| 409  | `ORDER_ALREADY_PAID`           | `POST /api/orders/:id/cancel` de un pedido que Square ya cobró (`pending_payment` recién pagado o `confirmed` pagado) | Recargar el pedido (`GET /api/orders/:id`): ya está `confirmed`           |
 
 `MENU_CHANGED` y `PAYMENT_PROVIDER_UNAVAILABLE` al crear NO dejan pedido en Ventea (se descarta y los puntos se
 devuelven) ni orden Square abierta (el link se borra o nunca se creó): el intento no aparece en `GET /api/orders`.

@@ -45,16 +45,21 @@ interface OrderState {
   status: OrderStatus;
   customerId: string | null;
   totalCents: number;
+  taxCents: number;
   pointsRedeemed: number;
+  paymentStatus: string;
+  paymentProvider: string | null;
 }
 
 /** Pedido con cobro online pendiente (TASK-038). */
 interface PendingPayment extends OrderState {
   code: string;
-  paymentStatus: string;
   squareOrderId: string | null;
   squarePaymentLinkId: string | null;
 }
+
+/** Reintento del vencimiento cuando Square no respondió (link sin borrar o sin estado). */
+const EXPIRY_RETRY_MS = 5 * 60_000;
 
 /** Avance de cocina que llega de Square (webhook), en el orden del mostrador. */
 const KITCHEN_FLOW: OrderStatus[] = ['confirmed', 'preparing', 'ready', 'completed'];
@@ -78,7 +83,10 @@ const ORDER_STATE_SELECT = {
   status: true,
   customerId: true,
   totalCents: true,
+  taxCents: true,
   pointsRedeemed: true,
+  paymentStatus: true,
+  paymentProvider: true,
   placedAt: true,
   createdAt: true,
 } as const;
@@ -86,7 +94,6 @@ const ORDER_STATE_SELECT = {
 const PENDING_PAYMENT_SELECT = {
   ...ORDER_STATE_SELECT,
   code: true,
-  paymentStatus: true,
   squareOrderId: true,
   squarePaymentLinkId: true,
 } as const;
@@ -301,6 +308,8 @@ export class OrdersService {
       await this.cancelPendingPayment(tenantId, order.id);
       return this.getOrThrow(tenantId, { id: order.id });
     }
+    // Cobrado por Square: cancelar retendría el dinero sin reembolso automático (TASK-038).
+    if (order.paymentProvider === 'square' && order.paymentStatus === 'paid') throw alreadyPaid();
     if (order.status !== 'confirmed') {
       throw new ConflictException('El pedido ya no se puede cancelar');
     }
@@ -438,22 +447,45 @@ export class OrdersService {
     const due = await this.prisma.order.findMany({
       where: { tenantId, status: 'pending_payment', paymentExpiresAt: { lte: now } },
       select: PENDING_PAYMENT_SELECT,
+      // Los más vencidos primero; los que fallan se corren EXPIRY_RETRY_MS (marca de último
+      // intento) y no acaparan la vuelta.
+      orderBy: { paymentExpiresAt: 'asc' },
       take: 100,
     });
     let cancelled = 0;
     for (const order of due) {
       try {
-        await this.checkout.deactivate(order.squarePaymentLinkId);
+        // Con el link vivo el cliente todavía podría pagar: no se cancela hasta borrarlo.
+        if (!(await this.checkout.deactivate(order.squarePaymentLinkId))) {
+          await this.postponeExpiry(tenantId, order, now, 'no se pudo borrar el link');
+          continue;
+        }
         if (await this.settleFromSquare(tenantId, order)) continue;
         await this.transition(tenantId, order, 'cancelled');
         cancelled += 1;
       } catch (error) {
-        this.logger.warn(
-          `Vencimiento de ${order.code} pospuesto: ${error instanceof Error ? error.message : String(error)}`,
+        await this.postponeExpiry(
+          tenantId,
+          order,
+          now,
+          error instanceof Error ? error.message : String(error),
         );
       }
     }
     return cancelled;
+  }
+
+  private async postponeExpiry(
+    tenantId: string,
+    order: PendingPayment,
+    now: Date,
+    reason: string,
+  ): Promise<void> {
+    this.logger.warn(`Vencimiento de ${order.code} pospuesto: ${reason}`);
+    await this.prisma.order.updateMany({
+      where: { tenantId, id: order.id, status: 'pending_payment' },
+      data: { paymentExpiresAt: new Date(now.getTime() + EXPIRY_RETRY_MS) },
+    });
   }
 
   /**
@@ -466,7 +498,9 @@ export class OrdersService {
       where: { tenantId, id: orderId },
       select: { status: true, squareCheckoutUrl: true },
     });
-    if (order?.status !== 'pending_payment' || order.squareCheckoutUrl) return;
+    // Lo descartó un pedido concurrente con la misma clave (Square falló): 502, no 404.
+    if (!order) throw providerUnavailable();
+    if (order.status !== 'pending_payment' || order.squareCheckoutUrl) return;
     try {
       await this.checkout.start(tenantId, orderId);
     } catch (error) {
@@ -498,7 +532,8 @@ export class OrdersService {
       select: PENDING_PAYMENT_SELECT,
     });
     if (!order) throw new NotFoundException('Pedido no encontrado');
-    await this.checkout.deactivate(order.squarePaymentLinkId);
+    // Sin borrar el link no se cancela: el cliente podría pagar un pedido cancelado.
+    if (!(await this.checkout.deactivate(order.squarePaymentLinkId))) throw providerUnavailable();
     let paid: boolean;
     try {
       paid = await this.settleFromSquare(tenantId, order);
@@ -508,7 +543,17 @@ export class OrdersService {
       throw error;
     }
     if (paid) throw alreadyPaid();
-    await this.transition(tenantId, order, 'cancelled');
+    try {
+      await this.transition(tenantId, order, 'cancelled');
+    } catch (error) {
+      // Carrera con el webhook/refresh: si mientras tanto quedó pagado, 409 con código.
+      const now = await this.prisma.order.findFirst({
+        where: { tenantId, id: order.id },
+        select: { paymentStatus: true },
+      });
+      if (now?.paymentStatus === 'paid') throw alreadyPaid();
+      throw error;
+    }
   }
 
   /**
@@ -563,7 +608,12 @@ export class OrdersService {
       }
 
       if (to === 'completed') {
-        const points = await this.rewards.creditOrderEarned(tx, tenantId, order);
+        // Base de puntos = subtotal − descuento: sin el impuesto que agrega Square (TASK-038),
+        // igual que antes (los pedidos sin Square tienen taxCents 0).
+        const points = await this.rewards.creditOrderEarned(tx, tenantId, {
+          ...order,
+          totalCents: order.totalCents - order.taxCents,
+        });
         if (points > 0) {
           await tx.order.updateMany({
             where: { tenantId, id: order.id },

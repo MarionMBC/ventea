@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { BillingModule } from '@/modules/billing/billing.module';
+import { RateLimitGuard, RateLimitStore } from '@/modules/platform/rate-limit.guard';
 import { PushModule } from '@/modules/push/push.module';
 import { RewardsModule } from '@/modules/rewards/rewards.module';
 import { SquareModule } from '@/modules/square/square.module';
@@ -33,6 +34,8 @@ import { SquareWebhookController } from './square-webhook.controller';
     OrderSettingsService,
     SquareCheckoutService,
     SquarePaymentExpiryScheduler,
+    RateLimitStore,
+    RateLimitGuard,
   ],
 })
 export class OrdersModule {}

@@ -321,7 +321,8 @@ describe('Pedidos de la app pagados con Square (TASK-038)', () => {
         where: { tenantId: tenant.id, id: order.id },
       });
       expect(row.status).toBe('completed');
-      expect(row.pointsEarned).toBeGreaterThan(0);
+      // Puntos sobre subtotal − descuento (12,95), sin el impuesto de Square: 12, no 14.
+      expect(row.pointsEarned).toBe(12);
     });
 
     it('órdenes que no son de la app se ignoran; catalog.version.updated dispara sync', async () => {
@@ -465,6 +466,151 @@ describe('Pedidos de la app pagados con Square (TASK-038)', () => {
     });
   });
 
+  describe('review ronda 1 — cobrado nunca se cancela; link vivo no se cancela', () => {
+    let token: string;
+    const expiry = () => app.get(SquarePaymentExpiryScheduler);
+    const rowOf = (orderId: string) =>
+      prisma.order.findFirstOrThrow({ where: { tenantId: tenant.id, id: orderId } });
+
+    beforeAll(async () => {
+      token = (await registerCustomer(app, tenant.slug)).accessToken;
+    });
+
+    async function paidOrder(): Promise<{ order: Order; squareOrderId: string }> {
+      const order = orderSchema.parse((await placeOrder(token).expect(201)).body);
+      const squareOrderId = (await squareOrderOf(order.id)).id;
+      square.pay(squareOrderId);
+      await customerCall('post', `/api/orders/${order.id}/payment/refresh`, token).expect(200);
+      return { order, squareOrderId };
+    }
+
+    it('cancelar un confirmed pagado por Square → 409 ORDER_ALREADY_PAID y nada cambia', async () => {
+      const { order } = await paidOrder();
+      const before = await rowOf(order.id);
+      const response = await customerCall('post', `/api/orders/${order.id}/cancel`, token).expect(
+        409,
+      );
+      expect(response.body).toMatchObject({ statusCode: 409, code: 'ORDER_ALREADY_PAID' });
+      expect(await rowOf(order.id)).toEqual(before);
+    });
+
+    it('cancel con Square sin poder borrar el link → 502 y sigue pending_payment', async () => {
+      const order = orderSchema.parse((await placeOrder(token).expect(201)).body);
+      square.failing.add('deletePaymentLink');
+      try {
+        const response = await customerCall('post', `/api/orders/${order.id}/cancel`, token).expect(
+          502,
+        );
+        expect(response.body).toMatchObject({ code: 'PAYMENT_PROVIDER_UNAVAILABLE' });
+      } finally {
+        square.failing.delete('deletePaymentLink');
+      }
+      expect((await rowOf(order.id)).status).toBe('pending_payment');
+    });
+
+    it('vencimiento sin poder borrar el link: no cancela y lo reintenta más tarde', async () => {
+      const order = orderSchema.parse((await placeOrder(token).expect(201)).body);
+      const now = new Date();
+      await prisma.order.updateMany({
+        where: { tenantId: tenant.id, id: order.id },
+        data: { paymentExpiresAt: new Date(now.getTime() - 60_000) },
+      });
+      square.failing.add('deletePaymentLink');
+      try {
+        await expiry().runOnce(now);
+      } finally {
+        square.failing.delete('deletePaymentLink');
+      }
+      const row = await rowOf(order.id);
+      expect(row.status).toBe('pending_payment');
+      expect(row.paymentExpiresAt!.getTime()).toBeGreaterThan(now.getTime());
+      // Cuando Square vuelve, la vuelta siguiente sí lo cancela.
+      await expiry().runOnce(new Date(row.paymentExpiresAt!.getTime() + 1000));
+      expect((await rowOf(order.id)).status).toBe('cancelled');
+    });
+
+    it('pago con propina: cuenta total_money del pago', async () => {
+      const order = orderSchema.parse((await placeOrder(token).expect(201)).body);
+      const squareOrderId = (await squareOrderOf(order.id)).id;
+      square.pay(squareOrderId, order.totalCents + 200, 'COMPLETED', 200);
+      const response = await customerCall(
+        'post',
+        `/api/orders/${order.id}/payment/refresh`,
+        token,
+      ).expect(200);
+      expect(orderSchema.parse(response.body).paymentStatus).toBe('paid');
+    });
+
+    it('order.updated con la orden CANCELED en el POS → cancelled (queda para reembolso)', async () => {
+      const { order, squareOrderId } = await paidOrder();
+      square.setFulfillmentState(squareOrderId, 'CANCELED');
+      const response = await webhook({
+        event_id: randomUUID(),
+        type: 'order.updated',
+        data: {
+          type: 'order_updated',
+          id: squareOrderId,
+          object: { order_updated: { order_id: squareOrderId } },
+        },
+      }).expect(200);
+      expect(response.body.reason).toBe('kitchen_cancelled');
+      expect(await rowOf(order.id)).toMatchObject({ status: 'cancelled', paymentStatus: 'paid' });
+    });
+
+    it('order.updated de una orden pagada y abierta no adelanta la cocina', async () => {
+      const { order, squareOrderId } = await paidOrder();
+      const response = await webhook({
+        event_id: randomUUID(),
+        type: 'order.updated',
+        data: { type: 'order_updated', object: { order_updated: { order_id: squareOrderId } } },
+      }).expect(200);
+      expect(response.body.reason).toBe('paid');
+      expect((await rowOf(order.id)).status).toBe('confirmed');
+    });
+  });
+
+  describe('rate limit (security review)', () => {
+    async function withLimit(env: string, value: string, fn: () => Promise<void>) {
+      const previous = process.env[env];
+      process.env[env] = value;
+      try {
+        await fn();
+      } finally {
+        process.env[env] = previous;
+      }
+    }
+
+    it('POST /api/orders: por cliente; el que pasa el tope → 429', async () => {
+      const token = (await registerCustomer(app, tenant.slug)).accessToken;
+      const other = (await registerCustomer(app, tenant.slug)).accessToken;
+      await withLimit('ORDERS_RATE_LIMIT_PER_MINUTE', '2', async () => {
+        await placeOrder(token).expect(201);
+        await placeOrder(token).expect(201);
+        await placeOrder(token).expect(429);
+        await placeOrder(other).expect(201);
+      });
+    });
+
+    it('refresh: por cliente → 429', async () => {
+      const token = (await registerCustomer(app, tenant.slug)).accessToken;
+      const order = orderSchema.parse((await placeOrder(token).expect(201)).body);
+      await withLimit('ORDERS_REFRESH_RATE_LIMIT_PER_MINUTE', '1', async () => {
+        await customerCall('post', `/api/orders/${order.id}/payment/refresh`, token).expect(200);
+        await customerCall('post', `/api/orders/${order.id}/payment/refresh`, token).expect(429);
+      });
+    });
+
+    it('webhook: por IP, también con firma inválida → 429', async () => {
+      await withLimit('SQUARE_WEBHOOK_RATE_LIMIT_PER_MINUTE', '1', async () => {
+        // El cupo de 1/min se cuenta junto con los llamados previos de este minuto.
+        await webhook(paymentEvent('SQ_X'), 'otra-clave').expect((r) =>
+          expect([401, 429]).toContain(r.status),
+        );
+        await webhook(paymentEvent('SQ_X'), 'otra-clave').expect(429);
+      });
+    });
+  });
+
   describe('página de regreso', () => {
     it('botón al esquema de la app con el id validado', async () => {
       const id = randomUUID();
@@ -473,6 +619,9 @@ describe('Pedidos de la app pagados con Square (TASK-038)', () => {
         .expect(200);
       expect(response.headers['content-type']).toMatch(/text\/html/);
       expect(response.text).toContain(`href="com.carolinahotchicken.app://orders/${id}"`);
+      // Texto neutro: la página no sabe si el pago salió.
+      expect(response.text).toContain('Return to the app to see your payment status');
+      expect(response.text).not.toContain('Payment received');
       expect(response.headers['content-security-policy']).toContain("default-src 'none'");
     });
 

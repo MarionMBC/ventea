@@ -49,6 +49,7 @@ export class SquareReturnController {
     const href = scheme ? `${scheme}://orders/${order.toLowerCase()}` : null;
     res
       .status(200)
-      .send(page('Payment received', 'Thanks! Go back to the app to follow your order.', href));
+      // Neutro: esta página no sabe si el pago salió (la app lo consulta al volver).
+      .send(page('Back to the app', 'Return to the app to see your payment status.', href));
   }
 }

@@ -12,12 +12,14 @@ import {
   Req,
   ServiceUnavailableException,
   UnauthorizedException,
+  UseGuards,
   type RawBodyRequest,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { OrderStatus } from '@ventea/shared';
 import type { Request } from 'express';
 
+import { RateLimit, RateLimitGuard } from '@/modules/platform/rate-limit.guard';
 import { SquareApiError } from '@/modules/square/square.client';
 import { SquareSettings } from '@/modules/square/square.settings';
 import { SquareSyncService } from '@/modules/square/square-sync.service';
@@ -96,6 +98,14 @@ export class SquareWebhookController {
 
   @Post()
   @HttpCode(HttpStatus.OK)
+  // Por IP: frena a quien martilla el endpoint (y el log de firmas inválidas).
+  @RateLimit({
+    bucket: 'square-webhook',
+    envKey: 'SQUARE_WEBHOOK_RATE_LIMIT_PER_MINUTE',
+    defaultPerHour: 120,
+    windowHours: 1 / 60,
+  })
+  @UseGuards(RateLimitGuard)
   async receive(
     @Req() req: RawBodyRequest<Request>,
     @Headers(SQUARE_SIGNATURE_HEADER) signature: string | undefined,
@@ -180,10 +190,14 @@ export class SquareWebhookController {
       paid = (await this.orders.settleFromSquare(tenantId, order)) || paid;
       if (order.status === 'cancelled') return paid ? 'paid_after_cancel' : 'cancelled';
     }
-    if (type !== 'order.fulfillment.updated') return paid ? 'paid' : 'unpaid';
-    if (!paid) return 'kitchen_before_payment';
+    const fulfillmentEvent = type === 'order.fulfillment.updated';
+    // order.updated de una orden pagada: solo importa si el POS la canceló entera (el
+    // avance de cocina llega por order.fulfillment.updated).
+    if (!fulfillmentEvent && type !== 'order.updated') return paid ? 'paid' : 'unpaid';
+    if (!paid) return fulfillmentEvent ? 'kitchen_before_payment' : 'unpaid';
 
     const kitchen = await this.checkout.kitchenState(squareOrderId);
+    if (!fulfillmentEvent && kitchen?.state !== 'CANCELED') return 'paid';
     const target =
       kitchen?.state === 'CANCELED'
         ? 'cancelled'

@@ -198,8 +198,8 @@ export class SquareCheckoutService {
       throw menuChanged();
     }
 
-    await this.prisma.order.updateMany({
-      where: { tenantId, id: order.id },
+    const saved = await this.prisma.order.updateMany({
+      where: { tenantId, id: order.id, status: 'pending_payment' },
       data: {
         squareOrderId,
         squarePaymentLinkId: created.paymentLink.id ?? null,
@@ -208,6 +208,11 @@ export class SquareCheckoutService {
         totalCents: totals.total,
       },
     });
+    if (saved.count === 0) {
+      // Otro pedido concurrente con la misma clave lo descartó: este link no debe quedar vivo.
+      await this.deactivate(created.paymentLink.id ?? null);
+      throw providerUnavailable();
+    }
   }
 
   /**
@@ -223,7 +228,10 @@ export class SquareCheckoutService {
     for (const tender of order.tenders ?? []) {
       if (!tender.payment_id) continue;
       const payment = await this.square.getPayment(tender.payment_id);
-      if (payment?.status === 'COMPLETED') paid += payment.amount_money?.amount ?? 0;
+      // total_money = lo cobrado con propina incluida (amount_money la excluye).
+      if (payment?.status === 'COMPLETED') {
+        paid += payment.total_money?.amount ?? payment.amount_money?.amount ?? 0;
+      }
     }
     return paid >= total && total > 0 ? 'paid' : 'unpaid';
   }
@@ -238,15 +246,20 @@ export class SquareCheckoutService {
     return { state: order.state ?? '', fulfillment: pickup?.state ?? null };
   }
 
-  /** Borra el link de pago para que nadie pague después. Best-effort: nunca lanza. */
-  async deactivate(linkId: string | null): Promise<void> {
-    if (!linkId) return;
+  /**
+   * Borra el link de pago para que nadie pague después. Devuelve si quedó inutilizable (sin
+   * link o 404 cuenta como borrado); false si Square falló: el llamador NO debe cancelar.
+   */
+  async deactivate(linkId: string | null): Promise<boolean> {
+    if (!linkId) return true;
     try {
       await this.square.deletePaymentLink(linkId);
+      return true;
     } catch (error) {
       this.logger.warn(
         `No se pudo borrar el link ${linkId}: ${error instanceof Error ? error.message : String(error)}`,
       );
+      return false;
     }
   }
 
