@@ -68,6 +68,25 @@ export interface PaymentController {
   subscribe: (listener: (order: ApiOrder) => void) => () => void;
 }
 
+/** Hosts of Square's hosted checkout (Payment Links), production and sandbox. */
+const CHECKOUT_HOSTS = ['square.link', 'squareup.com', 'squareupsandbox.com'];
+
+/**
+ * Only an https page of Square is opened: whatever else the API might answer (a `javascript:`
+ * URL, another site) never reaches the browser.
+ */
+export const isTrustedCheckoutUrl = (url: string): boolean => {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:') return false;
+  const host = parsed.hostname.toLowerCase();
+  return CHECKOUT_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`));
+};
+
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
@@ -140,6 +159,8 @@ export const createPaymentController = (deps: PaymentDeps): PaymentController =>
     },
 
     pay: async (orderId, checkoutUrl) => {
+      /* An untrusted link is not opened: the order stays waiting, tracking offers "Pay now". */
+      if (!isTrustedCheckoutUrl(checkoutUrl)) return deps.native ? refresh(orderId) : undefined;
       if (!deps.native) {
         await deps.browser.open({ url: checkoutUrl }).catch(() => undefined);
         return undefined;

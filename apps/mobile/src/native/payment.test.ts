@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import type { URLOpenListenerEvent } from '@capacitor/app';
 import type { ApiOrder } from '../api/types';
-import { createPaymentController, orderIdFromAppUrl } from './payment';
+import { createPaymentController, isTrustedCheckoutUrl, orderIdFromAppUrl } from './payment';
 import type { AppUrlPlugin, BrowserPlugin, PaymentDeps } from './payment';
 
 const SCHEME = 'com.carolinahotchicken.app';
@@ -223,5 +223,29 @@ describe('deep link with no payment in progress', () => {
     const { controller, app } = setup({ native: false });
     await controller.init(vi.fn());
     expect(app.addListener).not.toHaveBeenCalled();
+  });
+});
+
+describe('isTrustedCheckoutUrl', () => {
+  test.each([
+    ['https://square.link/u/abc', true],
+    ['https://checkout.square.site/x', false],
+    ['https://sandbox.square.link/u/abc', true],
+    ['https://connect.squareupsandbox.com/checkout/x', true],
+    ['https://squareup.com/checkout/x', true],
+    ['http://square.link/u/abc', false],
+    ['javascript:alert(1)', false],
+    ['https://evilsquare.link/u/abc', false],
+    ['https://square.link.evil.example/u', false],
+    ['not a url', false],
+  ])('%s → %s', (url, trusted) => {
+    expect(isTrustedCheckoutUrl(url)).toBe(trusted);
+  });
+
+  test('an untrusted link is never opened; the order is checked instead', async () => {
+    const { controller, browser, refresh } = setup();
+    await controller.pay(ID, 'javascript:alert(1)');
+    expect(browser.open).not.toHaveBeenCalled();
+    expect(refresh).toHaveBeenCalledWith(ID);
   });
 });
