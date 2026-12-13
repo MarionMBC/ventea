@@ -6,7 +6,7 @@ import { IconAlert, IconHistory } from '@/ui/icons';
 import { startOfLocalDay } from './api';
 import { useNow, useOrderHistory } from './hooks';
 import { useOrdersContext } from './OrdersSection';
-import { statusLabel } from './transitions';
+import { needsRefund, statusLabel } from './transitions';
 
 function HistorySkeleton({ label }: { label: string }) {
   return (
@@ -156,6 +156,11 @@ function HistoryDay({ since, until, isToday }: { since: Date; until: Date; isTod
               <span className={`status-chip status-chip--${order.status}`}>
                 {t(statusLabel(order.status))}
               </span>
+              {needsRefund(order) && (
+                <span className="refund-badge" role="status">
+                  {t('history.refundInSquare')}
+                </span>
+              )}
               <span className="history-row__total">{money(order.totalCents, currency)}</span>
             </li>
           );

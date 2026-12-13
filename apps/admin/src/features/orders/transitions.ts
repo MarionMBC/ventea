@@ -60,6 +60,18 @@ export function isBoardStatus(status: OrderStatus): status is BoardStatus {
   return (ACTIVE_STATUSES as readonly OrderStatus[]).includes(status);
 }
 
+/**
+ * Cobrado por Square pero cancelado en Ventea (TASK-038): nadie devuelve el dinero solo, el
+ * local tiene que reembolsarlo desde Square.
+ */
+export function needsRefund(order: StaffOrder): boolean {
+  return (
+    order.status === 'cancelled' &&
+    order.paymentStatus === 'paid' &&
+    order.payment?.provider === 'square'
+  );
+}
+
 /** Clave de i18n del estado: confirmed = Nuevo, preparing = En cocina, ready = Listo… */
 export function statusLabel(status: OrderStatus): TKey {
   return `status.${status}`;

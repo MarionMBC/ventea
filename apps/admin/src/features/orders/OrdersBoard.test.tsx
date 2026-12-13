@@ -324,6 +324,38 @@ describe('Tablero de pedidos', () => {
   });
 });
 
+describe('Reembolso pendiente (TASK-038)', () => {
+  it('historial: cancelado + cobrado por Square muestra "Refund in Square"; los demás no', async () => {
+    const square = { provider: 'square' as const, checkoutUrl: null, expiresAt: null };
+    renderPanel(
+      [
+        makeOrder({
+          code: 'CHC-8101',
+          status: 'cancelled',
+          paymentStatus: 'paid',
+          payment: square,
+        }),
+        makeOrder({
+          code: 'CHC-8102',
+          status: 'cancelled',
+          paymentStatus: 'pending',
+          payment: square,
+        }),
+        makeOrder({
+          code: 'CHC-8103',
+          status: 'completed',
+          paymentStatus: 'paid',
+          payment: square,
+        }),
+      ],
+      { path: '/admin/orders/history' },
+    );
+    const refunded = (await screen.findByText('CHC-8101')).closest('li')!;
+    expect(within(refunded).getByText('Refund in Square')).toBeTruthy();
+    expect(screen.getAllByText('Refund in Square')).toHaveLength(1);
+  });
+});
+
 describe('Login y sesión', () => {
   it('sin sesión manda al login; clave incorrecta muestra el error de la API', async () => {
     const { api } = renderPanel([], { loggedIn: false });
