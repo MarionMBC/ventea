@@ -49,6 +49,11 @@ export interface PaymentDeps {
 
 export interface PaymentController {
   /**
+   * Whether `pay` can wait for the guest to come back (native). On the web the page can only be
+   * opened from a tap (popup blockers), so the checkout leaves it to tracking's "Pay now".
+   */
+  readonly native: boolean;
+  /**
    * Installs the deep-link listener once and sets where an order link goes. Calling it again
    * only replaces `onOpenOrder` (a remounted router passes its new `navigate`).
    */
@@ -73,16 +78,26 @@ export const orderIdFromAppUrl = (url: string, scheme: string): string | null =>
   const match = new RegExp(`^${escapeRegExp(scheme)}://+orders/([^/?#]+)/?(?:[?#].*)?$`, 'i').exec(
     url.trim(),
   );
-  const id = match?.[1] ? decodeURIComponent(match[1]) : null;
-  return id && ORDER_ID.test(id) ? id : null;
+  if (!match?.[1]) return null;
+  let id: string;
+  try {
+    id = decodeURIComponent(match[1]);
+  } catch {
+    /* A malformed escape (`%E0%A4%A`) is no order link. */
+    return null;
+  }
+  return ORDER_ID.test(id) ? id : null;
 };
 
 export const createPaymentController = (deps: PaymentDeps): PaymentController => {
   let initialised = false;
   let openOrder: (orderId: string) => void = () => undefined;
   const listeners = new Set<(order: ApiOrder) => void>();
-  /** Orders whose checkout is open, with what ends the wait (the deep link may come first). */
-  const waiting = new Map<string, () => void>();
+  /**
+   * What ends each open wait (the deep link may come before `browserFinished`). A Set: the same
+   * order can be waited for twice (checkout, then tracking's "Pay now").
+   */
+  const waiting = new Set<{ orderId: string; finish: () => void }>();
 
   const refresh = async (orderId: string): Promise<ApiOrder | undefined> => {
     try {
@@ -96,6 +111,10 @@ export const createPaymentController = (deps: PaymentDeps): PaymentController =>
   };
 
   return {
+    get native() {
+      return deps.native;
+    },
+
     init: async (onOpenOrder) => {
       openOrder = onOpenOrder;
       if (!deps.native || initialised) return;
@@ -106,11 +125,12 @@ export const createPaymentController = (deps: PaymentDeps): PaymentController =>
           if (!orderId) return;
           /* iOS keeps SFSafariViewController on top of the app; Android has nothing to close. */
           void deps.browser.close().catch(() => undefined);
-          const finish = waiting.get(orderId);
-          if (finish) {
-            finish();
-            return;
-          }
+          /* Closing the browser from code fires no `browserFinished` on iOS: every wait ends here,
+             even one for another order, or its checkout would stay on "Opening the payment". */
+          const waits = [...waiting];
+          for (const wait of waits) wait.finish();
+          /* Whoever waited for this order checks it and opens its tracking. */
+          if (waits.some((wait) => wait.orderId === orderId)) return;
           openOrder(orderId);
           void refresh(orderId);
         });
@@ -128,7 +148,8 @@ export const createPaymentController = (deps: PaymentDeps): PaymentController =>
       const back = new Promise<void>((resolve) => {
         finish = resolve;
       });
-      waiting.set(orderId, finish);
+      const wait = { orderId, finish: () => finish() };
+      waiting.add(wait);
       let handle: PluginListenerHandle | undefined;
       try {
         handle = await deps.browser.addListener('browserFinished', () => finish());
@@ -137,7 +158,7 @@ export const createPaymentController = (deps: PaymentDeps): PaymentController =>
       } catch {
         /* The browser could not open: the order stays waiting, tracking offers "Pay now". */
       } finally {
-        waiting.delete(orderId);
+        waiting.delete(wait);
         await handle?.remove().catch(() => undefined);
       }
       return refresh(orderId);
