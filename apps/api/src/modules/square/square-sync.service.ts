@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client';
 
 import { BillingLockService } from '@/modules/billing/billing-lock.service';
 import { MediaService } from '@/modules/media/media.service';
+import { PlanLimitsService } from '@/modules/subscriptions/plan-limits.service';
 import type { PrismaClientExtended, PrismaDb } from '@/prisma/prisma.client';
 import { PRISMA } from '@/prisma/prisma.module';
 
@@ -45,6 +46,19 @@ interface ImportedImage {
   squareImageUrl: string;
 }
 
+/** Freno de vaciado: más de esta fracción de los ítems vinculados a Square saldría del menú. */
+export const MAX_REMOVED_FRACTION = 0.5;
+/** Trigger con el lock ocupado (otra corrida en curso): reintento y tope de reintentos. */
+const TRIGGER_RETRY_MS = 5_000;
+const TRIGGER_MAX_RETRIES = 12;
+
+export interface SquareSyncOptions {
+  dryRun?: boolean;
+  reason?: string;
+  /** Salta el freno de vaciado (0 ítems o bajas > 50 %). Solo el CLI lo ofrece. */
+  force?: boolean;
+}
+
 const counts = (): EntityCounts => ({ created: 0, updated: 0, removed: 0 });
 const total = (c: EntityCounts) => c.created + c.updated + c.removed;
 
@@ -78,26 +92,60 @@ export class SquareSyncService {
     private readonly settings: SquareSettings,
     private readonly media: MediaService,
     private readonly locks: BillingLockService,
+    private readonly limits: PlanLimitsService,
   ) {}
 
   /** Último sync disparado en segundo plano (los tests lo esperan). */
   pending: Promise<void> = Promise.resolve();
+  /** Espera entre reintentos de un trigger que encontró el lock tomado (los tests la acortan). */
+  triggerRetryMs = TRIGGER_RETRY_MS;
+  /** Motivo del trigger pendiente: llegó un aviso que la corrida en curso no vio. */
+  private queued: string | null = null;
+  private draining = false;
 
   /**
    * Dispara un sync sin esperarlo (webhook `catalog.version.updated`, total distinto al cobrar).
-   * Nunca lanza: el error queda en el log.
+   * Nunca lanza: el error queda en el log. Si hay una corrida en curso (en este proceso o con el
+   * lock en otra réplica) el aviso no se pierde: se corre otra vez cuando se suelta el lock.
+   * Varios avisos seguidos se juntan en una sola corrida.
    */
   trigger(reason: string): void {
-    this.pending = this.sync({ reason })
-      .then(() => undefined)
-      .catch((error: unknown) => {
+    this.queued = reason;
+    if (this.draining) return;
+    this.draining = true;
+    this.pending = this.drain().finally(() => {
+      this.draining = false;
+    });
+  }
+
+  private async drain(): Promise<void> {
+    let retries = 0;
+    while (this.queued !== null) {
+      const reason = this.queued;
+      this.queued = null;
+      try {
+        const result = await this.sync({ reason });
+        if (result.ran) {
+          retries = 0;
+          continue;
+        }
+        // Lock tomado por otra corrida: se reintenta cuando la suelte (con tope).
+        if (retries >= TRIGGER_MAX_RETRIES) {
+          this.logger.warn(`Sync de Square [${reason}] descartado: el lock siguió tomado`);
+          continue;
+        }
+        retries += 1;
+        this.queued ??= reason;
+        await new Promise((resolve) => setTimeout(resolve, this.triggerRetryMs));
+      } catch (error) {
         this.logger.error(
           `Sync de Square [${reason}] falló: ${error instanceof Error ? error.message : String(error)}`,
         );
-      });
+      }
+    }
   }
 
-  async sync(options: { dryRun?: boolean; reason?: string } = {}): Promise<SquareSyncResult> {
+  async sync(options: SquareSyncOptions = {}): Promise<SquareSyncResult> {
     if (!this.settings.enabled) {
       throw new SquareCatalogError('Square no está configurado (SQUARE_ACCESS_TOKEN)');
     }
@@ -108,7 +156,7 @@ export class SquareSyncService {
     if (!tenant) throw new SquareCatalogError(`No existe la marca "${this.settings.tenantSlug}"`);
 
     const locked = await this.locks.withTryLock(syncLockKey(tenant.id), () =>
-      this.run(tenant, options.dryRun ?? false),
+      this.run(tenant, options.dryRun ?? false, options.force ?? false),
     );
     if (!locked.acquired) {
       this.logger.log('Sync de Square en curso en otra réplica: se omite');
@@ -127,6 +175,7 @@ export class SquareSyncService {
   private async run(
     tenant: { id: string; currency: string },
     dryRun: boolean,
+    force: boolean,
   ): Promise<SquareSyncResult> {
     const [objects, squareLocation] = await Promise.all([
       this.square.listCatalog(),
@@ -139,6 +188,8 @@ export class SquareSyncService {
         `La location de Square cobra en ${location.currency} y la marca está en ${tenant.currency}`,
       );
     }
+
+    if (!force) await this.assertNotEmptying(tenant.id, menu);
 
     const result = emptyResult(dryRun);
     result.menuName = menu.menuName;
@@ -168,6 +219,34 @@ export class SquareSyncService {
     // Después del commit: las fotos viejas que nadie usa se borran (como al editar desde el panel).
     await this.media.releaseUnused(tenant.id, replacedImages);
     return result;
+  }
+
+  /**
+   * Freno de vaciado: un catálogo que llega vacío o que sacaría más de la mitad de los ítems ya
+   * vinculados a Square es más probable un error (menú renombrado, location equivocada, Square
+   * a medio editar) que un cambio real. Se aborta sin tocar nada; el CLI lo salta con `--force`.
+   * El menú cargado a mano antes de la integración (sin `squareItemId`) no cuenta.
+   */
+  private async assertNotEmptying(tenantId: string, menu: NormalizedMenu): Promise<void> {
+    if (menu.items.length === 0) {
+      throw new SquareCatalogError(
+        `El menú "${menu.menuName ?? ''}" de Square no tiene ítems a la venta: no se sincroniza ` +
+          '(revisa Square o corre el CLI con --force)',
+      );
+    }
+    const linked = await this.prisma.menuItem.findMany({
+      where: { tenantId, deletedAt: null, squareItemId: { not: null } },
+      select: { squareItemId: true },
+    });
+    if (linked.length === 0) return;
+    const incoming = new Set(menu.items.map((item) => item.squareItemId));
+    const removed = linked.filter((row) => !incoming.has(row.squareItemId!)).length;
+    if (removed / linked.length > MAX_REMOVED_FRACTION) {
+      throw new SquareCatalogError(
+        `El sync sacaría ${removed} de ${linked.length} ítems del menú: no se sincroniza ` +
+          '(revisa Square o corre el CLI con --force)',
+      );
+    }
   }
 
   /**
@@ -233,15 +312,15 @@ export class SquareSyncService {
     );
     for (const category of menu.categories) {
       const row = categoryBySquare.get(category.squareId);
+      // `isActive` es del staff (categoría ocultada en el panel): solo se fija al crearla.
       const data = {
         name: category.name,
         sortOrder: category.sortOrder,
-        isActive: true,
         deletedAt: null,
       };
       if (!row) {
         const created = await tx.menuCategory.create({
-          data: { tenantId, squareId: category.squareId, ...data },
+          data: { tenantId, squareId: category.squareId, isActive: true, ...data },
           select: { id: true },
         });
         categoryIds.set(category.squareId, created.id);
@@ -249,12 +328,7 @@ export class SquareSyncService {
         continue;
       }
       categoryIds.set(category.squareId, row.id);
-      if (
-        row.name !== data.name ||
-        row.sortOrder !== data.sortOrder ||
-        !row.isActive ||
-        row.deletedAt !== null
-      ) {
+      if (row.name !== data.name || row.sortOrder !== data.sortOrder || row.deletedAt !== null) {
         await tx.menuCategory.updateMany({ where: { tenantId, id: row.id }, data });
         result.categories.updated += 1;
       }
@@ -355,10 +429,15 @@ export class SquareSyncService {
     );
     const keptItems = new Set<string>();
     const replacedImages: (string | null)[] = [];
+    const ownedImages = await this.resolveImages(tx, tenantId, images, result);
     for (const item of menu.items) {
       const categoryId = categoryIds.get(item.categorySquareId)!;
       const desiredGroups = item.groupIds.map((id) => groupIds.get(id)!);
-      const image = images.get(item.squareItemId);
+      const image = ownedImages.get(item.squareItemId);
+      const row = itemBySquare.get(item.squareItemId);
+      // Square quitó la foto: se quita también acá (y se libera después del commit).
+      const clearImage =
+        item.imageUrl === null && !!row && (row.imageUrl !== null || row.squareImageUrl !== null);
       const data = {
         categoryId,
         name: item.name,
@@ -369,8 +448,8 @@ export class SquareSyncService {
         squareVariationId: item.squareVariationId,
         deletedAt: null,
         ...(image ? { imageUrl: image.imageUrl, squareImageUrl: image.squareImageUrl } : {}),
+        ...(clearImage ? { imageUrl: null, squareImageUrl: null } : {}),
       };
-      const row = itemBySquare.get(item.squareItemId);
       if (!row) {
         const created = await tx.menuItem.create({
           data: {
@@ -406,6 +485,7 @@ export class SquareSyncService {
         row.sortOrder !== data.sortOrder ||
         row.squareVariationId !== data.squareVariationId ||
         row.deletedAt !== null ||
+        clearImage ||
         (image !== undefined && row.imageUrl !== image.imageUrl);
       if (!changed) continue;
       await tx.menuItem.updateMany({
@@ -422,7 +502,9 @@ export class SquareSyncService {
           })),
         });
       }
-      if (image && row.imageUrl !== image.imageUrl) replacedImages.push(row.imageUrl);
+      if ((image && row.imageUrl !== image.imageUrl) || clearImage) {
+        replacedImages.push(row.imageUrl);
+      }
       result.items.updated += 1;
     }
     // Lo que no vino de Square (incluido el menú cargado a mano antes de la integración) sale del menú.
@@ -440,8 +522,41 @@ export class SquareSyncService {
   }
 
   /**
+   * Las imágenes recién subidas se vuelven a validar DENTRO de la transacción con el lock de
+   * medios de la marca (como el panel al guardar una foto): un borrado concurrente de la
+   * biblioteca espera al commit y después ve la referencia. Si el medio ya no existe, el ítem
+   * conserva su foto anterior y la imagen cuenta como fallida.
+   */
+  private async resolveImages(
+    tx: PrismaDb,
+    tenantId: string,
+    images: Map<string, ImportedImage>,
+    result: SquareSyncResult,
+  ): Promise<Map<string, ImportedImage>> {
+    const owned = new Map<string, ImportedImage>();
+    for (const [squareItemId, image] of images) {
+      try {
+        const imageUrl = await this.media.resolveOwnedRef(tenantId, image.imageUrl, 'imageUrl', tx);
+        owned.set(squareItemId, { ...image, imageUrl });
+      } catch (error) {
+        result.images.imported -= 1;
+        result.images.failed += 1;
+        this.logger.warn(
+          `Imagen de Square ${squareItemId} descartada: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+    return owned;
+  }
+
+  /**
    * La location de Square es LA sucursal que recibe pedidos: se vincula (la única activa sin
-   * vínculo) o se crea. Las demás activas dejan de recibir pedidos (reversible; no se borran).
+   * vínculo) o se crea (si no hay ninguna activa sin vincular, dentro del límite del plan). Con
+   * más de una activa sin vincular no se adivina: hay que vincular a mano. Las demás activas
+   * dejan de recibir pedidos (reversible; no se borran).
+   *
+   * Square manda en el contenido (nombre, dirección, teléfono, horario, coordenadas). La pausa
+   * del staff (`isActive`/`acceptsOrders`) se fija solo al crear o vincular y después no se pisa.
    */
   private async applyLocation(
     tx: PrismaDb,
@@ -449,36 +564,49 @@ export class SquareSyncService {
     location: NormalizedLocation,
     result: SquareSyncResult,
   ): Promise<void> {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`locations:${tenantId}`}))`;
     const locations = await tx.location.findMany({ where: { tenantId } });
     let row = locations.find((l) => l.squareLocationId === location.squareLocationId);
     if (!row) {
       const unlinked = locations.filter((l) => l.isActive && !l.squareLocationId);
+      if (unlinked.length > 1) {
+        throw new SquareCatalogError(
+          `Hay ${unlinked.length} sucursales activas sin vincular a Square: vincula a mano la que ` +
+            `corresponde a la location ${location.squareLocationId} (ver docs/square-integration.md)`,
+        );
+      }
       if (unlinked.length === 1) {
         row = unlinked[0];
         result.location.linked = true;
       }
     }
+    const hasCoordinates = location.latitude !== null && location.longitude !== null;
     const data = {
       squareLocationId: location.squareLocationId,
       name: location.name,
       address: location.address || row?.address || '',
       phone: location.phone,
       openingHours: (location.openingHours ?? undefined) as Prisma.InputJsonValue | undefined,
-      isActive: true,
-      acceptsOrders: true,
-      ...(location.latitude !== null && location.longitude !== null
-        ? { latitude: location.latitude, longitude: location.longitude }
-        : {}),
+      ...(hasCoordinates ? { latitude: location.latitude!, longitude: location.longitude! } : {}),
     };
     let squareRowId: string;
     if (!row) {
+      // Sin coordenadas no se puede crear: una sucursal en 0,0 rompe distancias y el mapa.
+      if (!hasCoordinates) {
+        throw new SquareCatalogError(
+          `La location ${location.squareLocationId} de Square no tiene coordenadas: crea la ` +
+            'sucursal en el panel y vincúlala a mano (ver docs/square-integration.md)',
+        );
+      }
+      await this.limits.assertCanAddLocation(tenantId, tx);
       const created = await tx.location.create({
         data: {
           tenantId,
-          latitude: 0,
-          longitude: 0,
           ...data,
-          openingHours: location.openingHours ?? undefined,
+          latitude: location.latitude!,
+          longitude: location.longitude!,
+          isActive: true,
+          acceptsOrders: true,
         },
         select: { id: true },
       });
@@ -495,12 +623,14 @@ export class SquareSyncService {
         row.name !== data.name ||
         row.address !== data.address ||
         row.phone !== data.phone ||
-        !row.isActive ||
-        !row.acceptsOrders ||
-        (data.latitude !== undefined &&
-          (row.latitude !== data.latitude || row.longitude !== data.longitude))
+        (hasCoordinates &&
+          (row.latitude !== location.latitude || row.longitude !== location.longitude))
       ) {
-        await tx.location.updateMany({ where: { tenantId, id: row.id }, data });
+        await tx.location.updateMany({
+          where: { tenantId, id: row.id },
+          // Vincular la deja recibiendo pedidos (es LA sucursal); después manda el staff.
+          data: result.location.linked ? { ...data, isActive: true, acceptsOrders: true } : data,
+        });
         result.location.updated = true;
       }
     }

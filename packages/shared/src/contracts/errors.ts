@@ -23,7 +23,11 @@ export const planLimitSchema = z.object({
   max: z.number().int().nonnegative().nullable(),
 });
 
-export const API_ERROR_CODE = ['plan_limit'] as const;
+/**
+ * `plan_limit` (con `limit`); `SQUARE_MANAGED_MENU`: alta de ítem o categoría con el menú
+ * administrado en Square (TASK-037).
+ */
+export const API_ERROR_CODE = ['plan_limit', 'SQUARE_MANAGED_MENU'] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODE)[number];
 
 export const apiErrorBodySchema = z.object({

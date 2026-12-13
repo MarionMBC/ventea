@@ -43,6 +43,7 @@ export function MenuTree({
   allCategoryIds,
   currency,
   canEdit,
+  canAddItems,
   canReorder,
   handlers,
 }: {
@@ -51,6 +52,8 @@ export function MenuTree({
   allCategoryIds: string[];
   currency: string;
   canEdit: boolean;
+  /** `false` con el menú administrado en Square: los productos se crean allá. */
+  canAddItems: boolean;
   canReorder: boolean;
   handlers: TreeHandlers;
 }) {
@@ -76,6 +79,7 @@ export function MenuTree({
             total={allCategoryIds.length}
             currency={currency}
             canEdit={canEdit}
+            canAddItems={canAddItems}
             canReorder={canReorder}
             handlers={handlers}
             onMove={(delta) =>
@@ -99,6 +103,7 @@ function CategoryCard({
   total,
   currency,
   canEdit,
+  canAddItems,
   canReorder,
   handlers,
   onMove,
@@ -109,6 +114,7 @@ function CategoryCard({
   total: number;
   currency: string;
   canEdit: boolean;
+  canAddItems: boolean;
   canReorder: boolean;
   handlers: TreeHandlers;
   onMove: (delta: number) => void;
@@ -223,7 +229,7 @@ function CategoryCard({
           </ul>
         )}
 
-        {canEdit && (
+        {canAddItems && (
           <button
             type="button"
             className="btn btn--quiet btn--small menu-cat__add"

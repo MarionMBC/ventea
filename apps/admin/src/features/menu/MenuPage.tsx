@@ -209,6 +209,10 @@ export function MenuPage() {
   const deletePending = deleteItem.isPending || deleteCategory.isPending || deleteGroup.isPending;
   const deleteError = deleteItem.error ?? deleteCategory.error ?? deleteGroup.error;
 
+  // Con Square el menú se crea allá (TASK-037): acá no se dan de alta ítems ni categorías.
+  const squareManaged = data?.menuSource === 'square';
+  const createDisabledTitle = squareManaged ? t('menu.squareManagedCreate') : undefined;
+
   const header = (
     <header className="page-head">
       <div className="page-head__text">
@@ -231,6 +235,8 @@ export function MenuPage() {
               <button
                 type="button"
                 className="btn btn--ghost"
+                disabled={squareManaged}
+                title={createDisabledTitle}
                 onClick={() => {
                   saveCategory.reset();
                   setCategoryForm({ category: null });
@@ -243,6 +249,8 @@ export function MenuPage() {
                 <button
                   type="button"
                   className="btn btn--primary"
+                  disabled={squareManaged}
+                  title={createDisabledTitle}
                   onClick={() =>
                     setEditing({ kind: 'item', item: null, categoryId: data.categories[0]!.id })
                   }
@@ -360,6 +368,11 @@ export function MenuPage() {
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
+      {squareManaged && (
+        <p className="banner banner--info" role="note">
+          {t('menu.squareManaged')}
+        </p>
+      )}
       {!canEdit && <p className="banner banner--info">{t('menu.readOnly')}</p>}
 
       {tab === 'items' ? (
@@ -371,7 +384,7 @@ export function MenuPage() {
               </span>
               <h2>{t('menu.emptyTitle')}</h2>
               <p>{canEdit ? t('menu.emptyBody') : t('menu.emptyBodyReadOnly')}</p>
-              {canEdit && (
+              {canEdit && !squareManaged && (
                 <button
                   type="button"
                   className="btn btn--primary"
@@ -403,6 +416,7 @@ export function MenuPage() {
                 allCategoryIds={data.categories.map((c) => c.id)}
                 currency={data.currency}
                 canEdit={canEdit}
+                canAddItems={canEdit && !squareManaged}
                 canReorder={canEdit && !searching}
                 handlers={handlers}
               />

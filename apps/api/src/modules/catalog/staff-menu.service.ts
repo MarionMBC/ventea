@@ -24,6 +24,7 @@ import type {
 } from '@ventea/shared';
 
 import { MediaService } from '@/modules/media/media.service';
+import { SquareSettings } from '@/modules/square/square.settings';
 import { absoluteMediaUrl } from '@/modules/media/media-url';
 import type { PrismaClientExtended, PrismaDb } from '@/prisma/prisma.client';
 import { PRISMA } from '@/prisma/prisma.module';
@@ -35,6 +36,9 @@ export interface MenuActor {
 }
 
 const NOT_DELETED = { deletedAt: null } as const;
+
+/** Código del 409 al crear ítems o categorías con el menú administrado en Square. */
+export const SQUARE_MANAGED_MENU = 'SQUARE_MANAGED_MENU';
 
 /**
  * Edición del menú desde el panel (TASK-016). Cada escritura va en una transacción junto con
@@ -52,13 +56,17 @@ export class StaffMenuService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
     private readonly media: MediaService,
+    private readonly square: SquareSettings,
   ) {}
 
   // ─── Lectura ────────────────────────────────────────────────────────────────
 
   async tree(tenantId: string, base: string): Promise<StaffMenu> {
     const [tenant, categories, groups] = await Promise.all([
-      this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { currency: true } }),
+      this.prisma.tenant.findUnique({
+        where: { id: tenantId },
+        select: { currency: true, slug: true },
+      }),
       this.prisma.menuCategory.findMany({
         where: { tenantId, ...NOT_DELETED },
         orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
@@ -93,6 +101,7 @@ export class StaffMenuService {
 
     return {
       currency: tenant.currency,
+      menuSource: this.square.enabledFor(tenant.slug) ? 'square' : null,
       categories: categories.map((category) => ({
         id: category.id,
         name: category.name,
@@ -129,6 +138,24 @@ export class StaffMenuService {
     };
   }
 
+  /**
+   * Con Square activo el menú se crea en Square: un ítem o categoría creados acá no tienen
+   * vínculo y el próximo sync los sacaría del menú. Editar (orden, ocultar) sí se permite.
+   */
+  private async assertNotSquareManaged(tenantId: string): Promise<void> {
+    if (!this.square.enabled) return;
+    const tenant = await this.prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: { slug: true },
+    });
+    if (tenant && this.square.enabledFor(tenant.slug)) {
+      throw new ConflictException({
+        message: 'Este menú se administra en Square: crea los productos y categorías allá',
+        code: SQUARE_MANAGED_MENU,
+      });
+    }
+  }
+
   async changes(tenantId: string, limit: number): Promise<MenuChange[]> {
     const rows = await this.prisma.menuChange.findMany({
       where: { tenantId },
@@ -148,8 +175,9 @@ export class StaffMenuService {
 
   // ─── Categorías ─────────────────────────────────────────────────────────────
 
-  createCategory(actor: MenuActor, input: CreateMenuCategoryInput): Promise<{ id: string }> {
+  async createCategory(actor: MenuActor, input: CreateMenuCategoryInput): Promise<{ id: string }> {
     const { tenantId } = actor;
+    await this.assertNotSquareManaged(tenantId);
     return this.prisma.$transaction(async (tx) => {
       const max = await tx.menuCategory.aggregate({
         where: { tenantId, ...NOT_DELETED },
@@ -232,8 +260,9 @@ export class StaffMenuService {
 
   // ─── Ítems ──────────────────────────────────────────────────────────────────
 
-  createItem(actor: MenuActor, input: CreateMenuItemInput): Promise<{ id: string }> {
+  async createItem(actor: MenuActor, input: CreateMenuItemInput): Promise<{ id: string }> {
     const { tenantId } = actor;
+    await this.assertNotSquareManaged(tenantId);
     assertCompareAt(input.basePriceCents, input.compareAtPriceCents);
     return this.prisma.$transaction(async (tx) => {
       await this.assertCategory(tx, tenantId, input.categoryId);

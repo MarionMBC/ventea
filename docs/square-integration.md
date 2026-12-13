@@ -35,3 +35,55 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
 
 `pending_payment` = "Waiting for payment" (botón "Pay now" reabre `checkoutUrl`, "Cancel order").
 `confirmed` en adelante = igual que hoy.
+
+## Sync de catálogo (TASK-037): qué manda cada lado
+
+- **Square manda en el contenido del menú**: nombre, descripción, precio (con `location_overrides.price_money` de la
+  location configurada), tamaños, modificadores (en el `ordinal` del ítem), disponibilidad e imagen (si Square la quita, se
+  quita en Ventea y el medio se libera). Cada sync reemplaza lo editado en el panel para esos campos.
+- **Ventea manda en sus flags**: la pausa de la sucursal (`isActive`/`acceptsOrders`) y la categoría ocultada
+  (`isActive`) se fijan solo al crear o vincular; después el sync no los pisa. Las demás sucursales activas dejan de
+  recibir pedidos en cada sync.
+- **Panel**: con Square activo `GET /api/staff/menu` devuelve `menuSource: "square"`; el panel muestra un aviso fijo y no
+  deja crear ítems ni categorías. `POST /api/staff/menu/items` y `POST /api/staff/menu/categories` responden `409` con
+  `code: "SQUARE_MANAGED_MENU"`. Editar lo propio (orden, ocultar categoría, disponibilidad) sigue permitido.
+- **Freno de vaciado**: si el menú de Square llega sin ítems, o el sync sacaría más del 50 % de los ítems ya vinculados,
+  no se aplica nada (`409` en el panel, error en el CLI). Si el cambio es real: `square-sync --tenant <slug> --force`.
+- **Sucursal**: se vincula la única sucursal activa sin `squareLocationId`; si no hay ninguna se crea (respeta el límite
+  del plan; exige coordenadas en Square). Con más de una activa sin vincular el sync falla y hay que vincular a mano:
+
+  ```sql
+  UPDATE locations SET "squareLocationId" = '<SQUARE_LOCATION_ID>'
+  WHERE "tenantId" = '<tenantId>' AND id = '<locationId>';
+  ```
+
+## Revertir la migración `20261213000000_square_integration`
+
+La migración solo agrega columnas, índices y una tabla. Antes de revertir, apagar Square (sin `SQUARE_ACCESS_TOKEN`) y
+desplegar el código anterior. Se pierden los vínculos con Square, los ids de pago de Square de los pedidos y el registro
+de eventos del webhook; menú, sucursales y pedidos quedan.
+
+```sql
+BEGIN;
+DROP INDEX IF EXISTS "orders_tenantId_squareOrderId_key";
+DROP INDEX IF EXISTS "orders_status_paymentExpiresAt_idx";
+DROP INDEX IF EXISTS "modifier_options_tenantId_groupId_squareId_key";
+DROP INDEX IF EXISTS "modifier_groups_tenantId_squareId_key";
+DROP INDEX IF EXISTS "menu_items_tenantId_squareItemId_key";
+DROP INDEX IF EXISTS "menu_categories_tenantId_squareId_key";
+DROP INDEX IF EXISTS "locations_tenantId_squareLocationId_key";
+DROP TABLE IF EXISTS "square_webhook_events";
+ALTER TABLE "orders" DROP COLUMN IF EXISTS "squarePaymentLinkId", DROP COLUMN IF EXISTS "squareOrderId",
+  DROP COLUMN IF EXISTS "squareCheckoutUrl", DROP COLUMN IF EXISTS "paymentProvider",
+  DROP COLUMN IF EXISTS "paymentExpiresAt";
+ALTER TABLE "modifier_options" DROP COLUMN IF EXISTS "squareId";
+ALTER TABLE "modifier_groups" DROP COLUMN IF EXISTS "squareId";
+ALTER TABLE "menu_items" DROP COLUMN IF EXISTS "squareVariationId", DROP COLUMN IF EXISTS "squareItemId",
+  DROP COLUMN IF EXISTS "squareImageUrl";
+ALTER TABLE "menu_categories" DROP COLUMN IF EXISTS "squareId";
+ALTER TABLE "locations" DROP COLUMN IF EXISTS "squareLocationId";
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20261213000000_square_integration';
+COMMIT;
+```
+
+Si hay pedidos en `pending_payment` (TASK-038), cancelarlos antes: sin la integración nadie podría pagarlos ni vencerían solos.

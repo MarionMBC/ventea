@@ -61,6 +61,25 @@ describe('Menú: lectura', () => {
     expect(screen.getAllByText('Available').length).toBe(3);
   });
 
+  it('menú de Square: aviso fijo y sin altas de productos ni categorías; editar sigue', async () => {
+    renderMenu({ menu: { ...makeMenu(), menuSource: 'square' } });
+    await screen.findByText('Reaper Sandwich');
+    expect(
+      screen.getByText(
+        'This menu is managed in Square; edits to items here are replaced on the next sync.',
+      ),
+    ).toBeTruthy();
+    const newProduct = screen.getByRole('button', { name: 'New product' });
+    expect((newProduct as HTMLButtonElement).disabled).toBe(true);
+    expect(newProduct.getAttribute('title')).toBe('Add products and categories in Square.');
+    expect(
+      (screen.getByRole('button', { name: 'New category' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(screen.queryByRole('button', { name: /Add product to/ })).toBeNull();
+    // Lo propio de Ventea (disponibilidad, orden) sigue editable.
+    expect(screen.getAllByRole('switch').length).toBeGreaterThan(0);
+  });
+
   it('búsqueda por nombre o etiqueta, sin tildes; sin resultados ofrece limpiar', async () => {
     renderMenu();
     await screen.findByText('Reaper Sandwich');
@@ -77,7 +96,9 @@ describe('Menú: lectura', () => {
   });
 
   it('menú vacío: invita a crear la primera categoría', async () => {
-    renderMenu({ menu: { currency: 'USD', categories: [], modifierGroups: [] } });
+    renderMenu({
+      menu: { currency: 'USD', menuSource: null, categories: [], modifierGroups: [] },
+    });
     expect(await screen.findByText('Your menu is empty')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'New product' })).toBeNull();
     expect(screen.getAllByRole('button', { name: 'New category' }).length).toBe(2);

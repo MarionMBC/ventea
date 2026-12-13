@@ -322,6 +322,9 @@ export const es: Messages = {
   'menu.noResults': 'Ningún producto coincide con «{query}»',
   'menu.clearSearch': 'Limpiar búsqueda',
   'menu.readOnly': 'Puedes ver el menú. Solo el dueño y los gerentes pueden cambiarlo.',
+  'menu.squareManaged':
+    'Este menú se administra en Square; los cambios a los productos hechos aquí se reemplazan en la próxima sincronización.',
+  'menu.squareManagedCreate': 'Agrega productos y categorías en Square.',
   'menu.reorderHint': 'Arrastra para ordenar, o usa las flechas de subir y bajar.',
   'menu.dragHint': 'Arrastra para ordenar',
   'menu.moveUp': 'Subir {name}',

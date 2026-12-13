@@ -325,6 +325,9 @@ export const en = {
   'menu.noResults': 'No products match “{query}”',
   'menu.clearSearch': 'Clear search',
   'menu.readOnly': 'You can see the menu. Only the owner and managers can change it.',
+  'menu.squareManaged':
+    'This menu is managed in Square; edits to items here are replaced on the next sync.',
+  'menu.squareManagedCreate': 'Add products and categories in Square.',
   'menu.reorderHint': 'Drag to reorder, or use the up and down arrows.',
   'menu.dragHint': 'Drag to reorder',
   'menu.moveUp': 'Move {name} up',

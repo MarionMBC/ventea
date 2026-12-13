@@ -31,6 +31,7 @@ function item(overrides: Partial<StaffMenuItem>): StaffMenuItem {
 export function makeMenu(): StaffMenu {
   return {
     currency: 'USD',
+    menuSource: null,
     categories: [
       {
         id: CAT_SANDWICHES,

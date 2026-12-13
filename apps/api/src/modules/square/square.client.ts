@@ -222,9 +222,11 @@ export class HttpSquareClient implements SquareClient {
     });
     if (!response.ok) throw new Error(`Imagen de Square: HTTP ${response.status}`);
     const declared = Number(response.headers.get('content-length') ?? '0');
-    if (declared > IMAGE_MAX_BYTES) throw new Error('Imagen de Square demasiado grande');
-    const buffer = Buffer.from(await response.arrayBuffer());
-    if (buffer.length > IMAGE_MAX_BYTES) throw new Error('Imagen de Square demasiado grande');
+    if (declared > IMAGE_MAX_BYTES) {
+      await response.body?.cancel();
+      throw new Error('Imagen de Square demasiado grande');
+    }
+    const buffer = await readCapped(response, IMAGE_MAX_BYTES);
     return { buffer, contentType: response.headers.get('content-type') ?? '' };
   }
 
@@ -253,4 +255,26 @@ export class HttpSquareClient implements SquareClient {
     if (!response.ok) throw new SquareApiError(response.status, data?.errors ?? []);
     return data;
   }
+}
+
+/**
+ * Lee el cuerpo por stream contando bytes y corta apenas pasa `maxBytes`: sin `content-length`
+ * (o con uno falso) nunca se junta en memoria más que el tope.
+ */
+export async function readCapped(response: Response, maxBytes: number): Promise<Buffer> {
+  if (!response.body) return Buffer.alloc(0);
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new Error('Imagen de Square demasiado grande');
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks, total);
 }

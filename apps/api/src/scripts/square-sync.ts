@@ -1,7 +1,7 @@
 /**
  * Sincroniza el catálogo y la sucursal de Square en Ventea (TASK-037).
  *
- *   node apps/api/dist/scripts/square-sync.js --tenant carolina-hot-chicken [--dry-run]
+ *   node apps/api/dist/scripts/square-sync.js --tenant carolina-hot-chicken [--dry-run] [--force]
  *
  * Lee la config de Square del entorno (`SQUARE_ACCESS_TOKEN`, `SQUARE_ENV`,
  * `SQUARE_LOCATION_ID`, `SQUARE_MENU_NAME`) y `DATABASE_URL`. `--tenant` tiene que coincidir
@@ -9,6 +9,9 @@
  *
  * `--dry-run` aplica todo en una transacción y la revierte: imprime exactamente qué cambiaría
  * sin escribir nada (ni descargar imágenes). Contra Square solo hace lecturas.
+ *
+ * `--force` salta el freno de vaciado: por defecto el sync se niega si el menú de Square llega
+ * sin ítems o si sacaría más de la mitad de los ítems ya vinculados (probable error en Square).
  */
 import { parseArgs } from 'node:util';
 
@@ -32,9 +35,10 @@ async function main(): Promise<void> {
     options: {
       tenant: { type: 'string' },
       'dry-run': { type: 'boolean', default: false },
+      force: { type: 'boolean', default: false },
     },
   });
-  if (!values.tenant) fail('Uso: square-sync --tenant <slug> [--dry-run]');
+  if (!values.tenant) fail('Uso: square-sync --tenant <slug> [--dry-run] [--force]');
 
   // Una corrida y listo: este proceso no programa schedulers (sync, cobro, correo, pagos).
   process.env.SQUARE_SYNC_INTERVAL_MIN = '0';
@@ -54,6 +58,7 @@ async function main(): Promise<void> {
     }
     const result = await app.get(SquareSyncService).sync({
       dryRun: values['dry-run'],
+      force: values.force,
       reason: 'cli',
     });
     /* eslint-disable no-console -- salida del script de operación */

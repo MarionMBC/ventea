@@ -16,7 +16,7 @@ interface ErrorBody {
   message: string | string[];
   error: string;
   issues?: unknown[];
-  /** Código estable para que el cliente traduzca (hoy `plan_limit`), con su detalle. */
+  /** Código estable para que el cliente traduzca (`plan_limit` con su detalle, `SQUARE_MANAGED_MENU`). */
   code?: ApiErrorCode;
   limit?: PlanLimit;
 }
@@ -61,6 +61,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
         if (fields.code === 'plan_limit' && limit.success) {
           body.code = 'plan_limit';
           body.limit = limit.data;
+        } else if (fields.code === 'SQUARE_MANAGED_MENU') {
+          body.code = 'SQUARE_MANAGED_MENU';
         }
       }
       return body;

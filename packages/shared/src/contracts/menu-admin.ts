@@ -165,6 +165,12 @@ export const staffMenuCategorySchema = z.object({
 /** `GET /api/staff/menu`: árbol completo, con inactivos y no disponibles (sin borrados). */
 export const staffMenuSchema = z.object({
   currency: z.string().length(3),
+  /**
+   * `square`: el menú se administra en Square (TASK-037) y cada sync reemplaza nombre, precio,
+   * tamaños, modificadores, disponibilidad e imagen; el panel no deja crear ítems ni categorías.
+   * `null`: el menú es de Ventea.
+   */
+  menuSource: z.enum(['square']).nullable(),
   categories: z.array(staffMenuCategorySchema),
   modifierGroups: z.array(staffModifierGroupSchema),
 });
