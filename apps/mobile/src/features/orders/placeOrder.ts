@@ -31,6 +31,8 @@ export class OrderError extends ApiError {
 /** Error codes of the online-payment flow (`docs/square-integration.md`). */
 export const MENU_CHANGED = 'MENU_CHANGED';
 export const PAYMENT_PROVIDER_UNAVAILABLE = 'PAYMENT_PROVIDER_UNAVAILABLE';
+/** 409 of `POST /orders/:id/cancel`: the unpaid order was paid in the meantime. */
+export const ORDER_ALREADY_PAID = 'ORDER_ALREADY_PAID';
 
 /**
  * The API answers 409 for two different reasons: the key was already used

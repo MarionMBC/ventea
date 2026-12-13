@@ -18,7 +18,9 @@ import { payments } from '../../native/payment';
 import { useAuth } from '../auth/authContext';
 import { canCancelNow, useCancellationPolicy, useClock } from '../orders/cancellation';
 import { isTerminalOrder, mapOrder } from '../orders/mapOrder';
+import type { ApiOrder } from '../../api/types';
 import { paymentOutcome } from '../orders/placeOrder';
+import { cancelUnlessPaid, payNowTarget } from '../orders/unpaidOrder';
 import { useMenu } from '../menu/useMenu';
 import { useResource } from '../useResource';
 import { ScreenShell } from './ScreenShell';
@@ -155,20 +157,23 @@ export const OrderTrackingScreen = ({
   const awaitingPayment = order.status === 'awaitingPayment';
   const canCancel = awaitingPayment || canCancelNow(order, cancellation, clock);
 
+  /** Tells what the payment check found once the order is no longer waiting for payment. */
+  const showChecked = (checked: Pick<ApiOrder, 'code' | 'status'>) => {
+    const outcome = paymentOutcome(checked);
+    showToast({ message: outcome.message, tone: outcome.tone });
+  };
+
   const pay = async () => {
     setPaying(true);
     setPayError(undefined);
     try {
-      /* The link may be missing from an older read: the payment check answers it. */
-      const url = order.paymentUrl ?? (await refreshOrderPayment(order.id)).payment?.checkoutUrl;
-      if (!url) {
-        setPayError(t('order.payRetry'));
-        return;
-      }
-      const checked = await payments.pay(order.id, url);
-      if (checked) {
-        const outcome = paymentOutcome(checked);
-        showToast({ message: outcome.message, tone: outcome.tone });
+      /* Paid or cancelled meanwhile is news, not an error: say so and show it. */
+      const target = await payNowTarget(order, refreshOrderPayment);
+      if (target.kind === 'settled') showChecked(target.order);
+      else if (target.kind === 'missing') setPayError(t('order.payRetry'));
+      else {
+        const checked = await payments.pay(order.id, target.url);
+        if (checked) showChecked(checked);
       }
     } catch (error) {
       setPayError(errorText(error));
@@ -182,15 +187,26 @@ export const OrderTrackingScreen = ({
     setCancelling(true);
     setCancelError(undefined);
     try {
-      await cancelOrder(order.id);
+      if (awaitingPayment) {
+        /* Never cancel an order the guest may have just paid (see `cancelUnlessPaid`). */
+        const result = await cancelUnlessPaid(
+          { id: order.id, code: order.reference },
+          { refresh: refreshOrderPayment, cancel: cancelOrder },
+        );
+        if (result.outcome === 'not_unpaid') {
+          showChecked(result.order);
+          return;
+        }
+      } else {
+        await cancelOrder(order.id);
+      }
       showToast({ message: t('order.cancelledToast', { code: order.reference }), tone: 'info' });
-      resource.reload();
     } catch (error) {
-      setCancelError(errorText(error));
       /* The API said no (time over, already in the kitchen): show the state as it is now. */
-      resource.reload();
+      setCancelError(errorText(error));
     } finally {
       setCancelling(false);
+      resource.reload();
     }
   };
 
