@@ -157,6 +157,9 @@ export const en = {
   'checkout.payAtPickupDescription': 'You pay at the counter when you collect your order.',
   'checkout.pay': 'Pay {amount}',
   'checkout.paying': 'Opening the payment',
+  'checkout.paymentInProgress': 'Finishing your payment',
+  'checkout.paymentInProgressDescription':
+    'Pay on Square’s page and come back to the app. We will show your order as soon as the payment is checked.',
   'checkout.payOnline': 'Pay online with Square',
   'checkout.payOnlineDescription':
     'You pay on Square’s secure page; the app never sees your card. The restaurant starts your order once it is paid.',

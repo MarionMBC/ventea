@@ -20,7 +20,7 @@ import { CheckoutScreen } from './CheckoutScreen';
  */
 
 const browser = vi.hoisted(() => {
-  const state: { finished?: () => void } = {};
+  const state: { finished?: () => void; native: boolean } = { native: true };
   return {
     state,
     open: vi.fn(async (_options: { url: string }) => undefined),
@@ -38,7 +38,9 @@ vi.mock('../../native/payment', async (importOriginal) => {
   return {
     ...actual,
     payments: actual.createPaymentController({
-      native: true,
+      get native() {
+        return browser.state.native;
+      },
       scheme: 'app.ventea.template',
       browser,
       app: { addListener: async () => ({ remove: async () => undefined }) },
@@ -200,6 +202,7 @@ beforeEach(() => {
   resetMenuCache();
   browser.open.mockClear();
   browser.state.finished = undefined;
+  browser.state.native = true;
   checkoutAttempts.forget();
   sessionStore.set({
     accessToken: 'access',
@@ -240,6 +243,9 @@ describe('checkout with online payment (TASK-039)', () => {
     fireEvent.click(pay);
 
     await waitFor(() => expect(browser.open).toHaveBeenCalledWith({ url: CHECKOUT_URL }));
+    /* Behind the browser: "finishing your payment", never "your cart is empty". */
+    expect(screen.getByText('Finishing your payment')).toBeInTheDocument();
+    expect(screen.queryByText('Your cart is empty')).toBeNull();
     /* Still in the browser: nothing checked, no navigation yet. */
     expect(calls).not.toContain(`POST /api/orders/${ORDER_ID}/payment/refresh`);
     expect(onPlaceOrder).not.toHaveBeenCalled();
@@ -272,6 +278,27 @@ describe('checkout with online payment (TASK-039)', () => {
     await waitFor(() =>
       expect(toast()).toBe('We have not received the payment for order CH-0001 yet'),
     );
+  });
+
+  test('web preview: no popup after the await; tracking opens and its Pay now opens the page', async () => {
+    browser.state.native = false;
+    const { calls } = mockApi({
+      onlinePayment: 'square',
+      created: order('pending_payment', {
+        payment: {
+          provider: 'square',
+          checkoutUrl: CHECKOUT_URL,
+          expiresAt: '2030-01-01T00:00:00Z',
+        },
+      }),
+    });
+    const { onPlaceOrder } = renderCheckout();
+    fireEvent.click(await screen.findByRole('button', { name: PAY }));
+
+    await waitFor(() => expect(onPlaceOrder).toHaveBeenCalledWith(ORDER_ID));
+    expect(browser.open).not.toHaveBeenCalled();
+    expect(calls.some((call) => call.includes('/payment/refresh'))).toBe(false);
+    await waitFor(() => expect(toast()).toBe('Order CH-0001 is waiting for your payment'));
   });
 
   test('without onlinePayment the checkout is unchanged: "Place order", no browser', async () => {

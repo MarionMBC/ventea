@@ -143,6 +143,9 @@ export const es: Record<MessageKey, string> = {
   'checkout.payAtPickupDescription': 'Pagas en el mostrador cuando retiras tu pedido.',
   'checkout.pay': 'Pagar {amount}',
   'checkout.paying': 'Abriendo el pago',
+  'checkout.paymentInProgress': 'Terminando tu pago',
+  'checkout.paymentInProgressDescription':
+    'Paga en la página de Square y vuelve a la app. Te mostramos tu pedido apenas se confirme el pago.',
   'checkout.payOnline': 'Paga en línea con Square',
   'checkout.payOnlineDescription':
     'Pagas en la página segura de Square; la app nunca ve tu tarjeta. El restaurante prepara tu pedido cuando está pagado.',
@@ -186,7 +189,7 @@ export const es: Record<MessageKey, string> = {
   'order.awaitingPaymentDescription':
     'El restaurante prepara tu pedido cuando está pagado. Los pedidos sin pagar se cancelan solos.',
   'order.awaitingPaymentUntil':
-    'Paga antes de las {time} o el pedido se cancela. El restaurante lo prepara cuando está pagado.',
+    'Tienes hasta {time} para pagar o el pedido se cancela. El restaurante lo prepara cuando está pagado.',
   'order.reference': 'Pedido #{code}',
   'order.details': 'Detalle',
   'order.reorder': 'Repetir',

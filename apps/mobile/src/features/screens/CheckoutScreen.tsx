@@ -138,6 +138,20 @@ export const CheckoutScreen = ({
     );
   }
 
+  /* The cart was emptied when the order was created: while the guest pays, say so instead of
+     "Your cart is empty" (behind the browser, and on the way back while the payment is checked). */
+  if (paying) {
+    return (
+      <ScreenShell header={header}>
+        <div className="vt-screen__inner" role="status" aria-busy="true">
+          <InlineAlert tone="info" title={t('checkout.paymentInProgress')}>
+            {t('checkout.paymentInProgressDescription')}
+          </InlineAlert>
+        </div>
+      </ScreenShell>
+    );
+  }
+
   if (lines.length === 0 && !pending) {
     return (
       <ScreenShell header={header}>
@@ -240,7 +254,8 @@ export const CheckoutScreen = ({
       }
       const checkoutUrl =
         order.status === 'pending_payment' ? order.payment?.checkoutUrl : undefined;
-      if (checkoutUrl) {
+      /* Web: a page opened after an await is a blocked popup; tracking's "Pay now" opens it. */
+      if (checkoutUrl && payments.native) {
         setPaying(true);
         const checked = await payments.pay(order.id, checkoutUrl);
         const shown = checked ? paymentOutcome(checked) : outcome;
