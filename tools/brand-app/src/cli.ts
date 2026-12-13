@@ -39,11 +39,13 @@ import { log } from './log';
 import {
   addGoogleServiceInfoPlist,
   assertFirebaseConfigFor,
+  ensureAndroidUrlScheme,
   readSigningFromEnv,
   setAndroidStrings,
   setApplicationId,
   setGradleVersions,
   setInfoPlistDisplayName,
+  setIosUrlScheme,
   setLauncherBackground,
   setPbxproj,
 } from './native';
@@ -176,6 +178,7 @@ async function brandNative(args: AppArgs, resolved: Resolved, paths: BrandPaths)
     editFile(path.join(res, 'values', 'strings.xml'), (xml) =>
       setAndroidStrings(xml, brand.appName, brand.bundleId),
     );
+    editFile(path.join(app, 'src', 'main', 'AndroidManifest.xml'), ensureAndroidUrlScheme);
     editFile(path.join(app, 'build.gradle'), (gradle) =>
       readSigningFromEnv(setApplicationId(gradle, brand.bundleId)),
     );
@@ -192,7 +195,7 @@ async function brandNative(args: AppArgs, resolved: Resolved, paths: BrandPaths)
       setPbxproj(pbx, brand.bundleId, version, buildNumber),
     );
     editFile(path.join(app, 'App', 'Info.plist'), (plist) =>
-      setInfoPlistDisplayName(plist, brand.appName),
+      setIosUrlScheme(setInfoPlistDisplayName(plist, brand.appName), brand.bundleId),
     );
     if (resolved.pushEnabled) {
       copyFirebaseConfig('ios', brand, path.join(app, 'App', 'GoogleService-Info.plist'));

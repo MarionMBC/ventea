@@ -59,6 +59,12 @@ export const getOrder = (id: string, signal?: AbortSignal) =>
   api.get<ApiOrder>(`/api/orders/${encodeURIComponent(id)}`, { signal });
 export const cancelOrder = (id: string) =>
   api.post<ApiOrder>(`/api/orders/${encodeURIComponent(id)}/cancel`);
+/**
+ * Asks the API to check the order's online payment with the provider now (TASK-039), instead of
+ * waiting for its webhook. Answers the order as it is after the check (paid ⇒ `confirmed`).
+ */
+export const refreshOrderPayment = (id: string) =>
+  api.post<ApiOrder>(`/api/orders/${encodeURIComponent(id)}/payment/refresh`);
 
 /* Rewards */
 export const getRewardBalance = (signal?: AbortSignal) =>

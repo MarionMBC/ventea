@@ -17,12 +17,20 @@ export class ApiError extends Error {
   readonly status: number;
   /** The API's own message(s), untouched; empty when the app wrote `message`. */
   readonly serverMessages: readonly string[];
+  /** The API's stable error code (`code` in the body), when it sent one. */
+  readonly code: string | undefined;
 
-  constructor(status: number, message: string, serverMessages: readonly string[] = []) {
+  constructor(
+    status: number,
+    message: string,
+    serverMessages: readonly string[] = [],
+    code?: string,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.serverMessages = serverMessages;
+    this.code = code;
   }
 
   get isNetworkError(): boolean {
@@ -99,10 +107,18 @@ const errorFrom = (response: RawResponse): ApiError => {
   const messages = (Array.isArray(raw) ? raw : [raw]).filter(
     (item): item is string => typeof item === 'string' && item.trim() !== '',
   );
-  if (messages.length > 0) return new ApiError(response.status, messages.join('. '), messages);
+  const code = typeof body?.code === 'string' && body.code ? body.code : undefined;
+  if (messages.length > 0) {
+    return new ApiError(response.status, messages.join('. '), messages, code);
+  }
   /* Not JSON (a proxy error page, an empty body): a sentence for the guest. */
-  if (response.status >= 500) return new ApiError(response.status, t('error.server'));
-  return new ApiError(response.status, t('error.requestFailed', { status: response.status }));
+  if (response.status >= 500) return new ApiError(response.status, t('error.server'), [], code);
+  return new ApiError(
+    response.status,
+    t('error.requestFailed', { status: response.status }),
+    [],
+    code,
+  );
 };
 
 /**

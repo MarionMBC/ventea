@@ -1,6 +1,7 @@
 import type { Product, ProductExtra } from './product';
 
-export type OrderStatus = 'received' | 'kitchen' | 'onTheWay' | 'delivered' | 'cancelled';
+export type OrderStatus =
+  'awaitingPayment' | 'received' | 'kitchen' | 'onTheWay' | 'delivered' | 'cancelled';
 
 /** Delivery vs pickup, the top-level fulfilment choice. */
 export type FulfilmentMode = 'delivery' | 'pickup';
@@ -39,10 +40,14 @@ export interface Order {
   pointsRedeemed?: number;
   /** Only a just-confirmed order can still be cancelled by the guest. */
   cancellable?: boolean;
+  /** Hosted checkout while the order waits for its online payment (TASK-039). */
+  paymentUrl?: string;
+  /** ISO date after which the API cancels the unpaid order. */
+  paymentExpiresAt?: string;
 }
 
-/** The four fixed steps of the tracking timeline. */
+/** The four fixed steps of the tracking timeline; an unpaid or cancelled order is on none. */
 export interface OrderStep {
-  status: Exclude<OrderStatus, 'cancelled'>;
+  status: Exclude<OrderStatus, 'cancelled' | 'awaitingPayment'>;
   icon: string;
 }
