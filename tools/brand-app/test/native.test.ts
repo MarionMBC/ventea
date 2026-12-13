@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest';
 import {
   addGoogleServiceInfoPlist,
   androidStringValue,
+  appUrlScheme,
   assertFirebaseConfigFor,
   ensureAndroidUrlScheme,
   firebaseConfigAppIds,
@@ -265,6 +266,64 @@ describe('esquema de URL = bundle id (TASK-039: vuelta del pago)', () => {
     /* El resto del plist queda igual. */
     expect(out).toContain('<key>CFBundleShortVersionString</key>');
     expect(out).toContain('<key>UIApplicationSceneManifest</key>');
+  });
+
+  test('el esquema es el bundle id en minúsculas; un bundle id inválido como esquema falla claro', () => {
+    expect(appUrlScheme('com.carolinahotchicken.app')).toBe('com.carolinahotchicken.app');
+    expect(appUrlScheme('com.Mom.App')).toBe('com.mom.app');
+    expect(() => appUrlScheme('app.ventea.mom_grill')).toThrow(UsageError);
+    expect(() => appUrlScheme('app.ventea.mom_grill')).toThrow(/esquema de URL.*sin "_"/);
+    expect(setAndroidStrings(fixture('strings.xml'), 'Mom', 'com.Mom.App')).toContain(
+      '<string name="custom_url_scheme">com.mom.app</string>',
+    );
+    expect(() => setAndroidStrings(fixture('strings.xml'), 'Mom', 'app.ventea.mom_grill')).toThrow(
+      UsageError,
+    );
+    expect(() => setIosUrlScheme(plist(), 'app.ventea.mom_grill')).toThrow(UsageError);
+  });
+
+  test('iOS: solo actualiza su entrada; otros esquemas (Google Sign-In) quedan', () => {
+    const google = (id: string) =>
+      `<dict>\n\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>google-${id}</string>\n` +
+      `\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n\t\t\t\t<string>com.googleusercontent.apps.${id}</string>\n\t\t\t</array>\n\t\t</dict>`;
+    const withOthers = plist().replace(
+      /(<key>CFBundleURLTypes<\/key>\s*<array>)([\s\S]*?<\/dict>)/,
+      `$1\n\t\t${google('a')}$2\n\t\t${google('b')}`,
+    );
+    expect(withOthers.match(/<dict>\s*<key>CFBundleURLName/g)).toHaveLength(3);
+
+    const out = setIosUrlScheme(withOthers, 'com.Carolina.App');
+    expect(out.match(/<dict>\s*<key>CFBundleURLName/g)).toHaveLength(3);
+    expect(out).toContain('com.googleusercontent.apps.a');
+    expect(out).toContain('com.googleusercontent.apps.b');
+    expect(out).toContain('<string>com.Carolina.App</string>');
+    expect(out).toMatch(
+      /<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>com\.carolina\.app<\/string>/,
+    );
+    expect(out).not.toContain(
+      '$(PRODUCT_BUNDLE_IDENTIFIER)</string>\n\t\t\t<key>CFBundleURLSchemes',
+    );
+    expect(setIosUrlScheme(out, 'com.Carolina.App')).toBe(out);
+    /* El resto del plist sigue entero. */
+    expect(out.slice(out.indexOf('<key>CFBundleShortVersionString</key>'))).toBe(
+      withOthers.slice(withOthers.indexOf('<key>CFBundleShortVersionString</key>')),
+    );
+  });
+
+  test('iOS: con solo otros esquemas, agrega el suyo al final de la lista', () => {
+    const onlyGoogle = plist().replace(
+      /(<key>CFBundleURLTypes<\/key>\s*<array>)[\s\S]*?<\/dict>/,
+      '$1\n\t\t<dict>\n\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>google</string>\n\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n\t\t\t\t<string>com.googleusercontent.apps.x</string>\n\t\t\t</array>\n\t\t</dict>',
+    );
+    const out = setIosUrlScheme(onlyGoogle, 'app.ventea.demoburgers');
+    expect(out.match(/<dict>\s*<key>CFBundleURLName/g)).toHaveLength(2);
+    expect(out.indexOf('com.googleusercontent.apps.x')).toBeLessThan(
+      out.indexOf('<string>app.ventea.demoburgers</string>'),
+    );
+    expect(out).toMatch(
+      /<\/dict>\s*<dict>[\s\S]*app\.ventea\.demoburgers[\s\S]*?<\/dict>\s*<\/array>/,
+    );
+    expect(setIosUrlScheme(out, 'app.ventea.demoburgers')).toBe(out);
   });
 
   test('iOS: un plist sin CFBundleURLTypes (copia vieja) lo recibe', () => {
