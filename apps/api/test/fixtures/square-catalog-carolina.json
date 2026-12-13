@@ -1,0 +1,1951 @@
+{
+  "_note": "Recorte del catálogo REAL de Square de Carolina Hot Chicken (producción, 2026-12-13, solo lectura). Location real reemplazada por L_CAROLINA. Sin tokens ni merchant ids.",
+  "objects": [
+    {
+      "type": "CATEGORY",
+      "id": "YBX2D32VGABWUBUC6PNSGI6N",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Combos",
+        "category_type": "REGULAR_CATEGORY",
+        "parent_category": {
+          "ordinal": -2251799696244736
+        },
+        "is_top_level": true,
+        "online_visibility": true
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "EYLJPGHPT2YKHM4LMLTIUCQU",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Sides",
+        "category_type": "REGULAR_CATEGORY",
+        "parent_category": {
+          "ordinal": -2251799629135872
+        },
+        "is_top_level": true,
+        "online_visibility": true
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Carolina Hot Chicken",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "ordinal": -2251799562027008
+        },
+        "is_top_level": true,
+        "online_visibility": true
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "5LAW2XHV4UEZHUTY7DT4OZ2U",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Carolina Meals",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+          "ordinal": 0
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "U73AF5PIT4VVU7DW4XDMPFOL",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Sliders & Signature",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+          "ordinal": 1
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "DVVGURL2YLQ4OH5SUTS3NUVT",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Tenders",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+          "ordinal": 2
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "PT3XZ7KZHTJBD7RY7DXSCGDR",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Wings",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+          "ordinal": 4
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "MJDNEJRGH4GOTHKHVYUCQSMQ",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Sides",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+          "ordinal": 5
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "6JOPQSWFCYTHDTVL3KPUIZUY",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Family Packs",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+          "ordinal": 6
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "KQ75USG2DV2XUVHPKBMXCEGI",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Carolina Favorites",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+          "ordinal": 16777224
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "UOEGYVIA367NWBHC3BCJ2LRY",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Carolina Bites",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+          "ordinal": 33554440
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "PN4YMYINEYFAL2634GW2FGEG",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Fried Shrimp",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+          "ordinal": 50331656
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "CAROLINA NEW",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "ordinal": -2251799494918144
+        },
+        "is_top_level": true,
+        "online_visibility": true
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "OVUMFLYCLJJBJC2VDOVM7N3F",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Carolina Meals",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+          "ordinal": 0
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "DQ5KO2UNQGHNLUCOKAYHWRX7",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Carolina Favorites",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+          "ordinal": 1
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "CKXKTZJYERM45TH67RBMADA3",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Wings",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+          "ordinal": 2
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "R55IX6WRNHYHLLNPZ33U2RJW",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Sides",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+          "ordinal": 3
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "OTZJ7VGXS5ZDMBFFMUQQLGC3",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Family Packs",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+          "ordinal": 4
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "7Z3HYDJGUDSLUBAVUBP44UQ4",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Sliders & Signature",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+          "ordinal": 5
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "6CHACNLYHQJOOF7O4XWTNN56",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Carolina Fire Mozz",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+          "ordinal": 6
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "5GPX5PQGXUKQUHYGHIW6SB2C",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Tenders",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+          "ordinal": 7
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "I4P2LOZK56YYO5RY3Y4HAT2D",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Carolina Bites",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+          "ordinal": 8
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "DGYEY3YZVOK4A47EMJP54XB3",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Fried Shrimp",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+          "ordinal": 9
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "EVYQJR4RI76SGLX4CLOVSHEC",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Drinks",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+          "ordinal": 16777225
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "ZHP2I75YD6D6H5PF6QNKCDQF",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Drinks",
+        "category_type": "MENU_CATEGORY",
+        "parent_category": {
+          "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+          "ordinal": 67108872
+        },
+        "is_top_level": false,
+        "online_visibility": true,
+        "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+      }
+    },
+    {
+      "type": "CATEGORY",
+      "id": "RSNB6MTKX6OFXVRYMAINBR7A",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "category_data": {
+        "name": "Small Screen Routing",
+        "category_type": "KITCHEN_CATEGORY",
+        "parent_category": {
+          "ordinal": -2251799444586496
+        },
+        "is_top_level": true,
+        "online_visibility": true
+      }
+    },
+    {
+      "type": "MODIFIER_LIST",
+      "id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "modifier_list_data": {
+        "name": "Heat Level",
+        "ordinal": 2,
+        "selection_type": "MULTIPLE",
+        "modifiers": [
+          {
+            "type": "MODIFIER",
+            "id": "JQRDMNKIGNQ7XSDAXT7KGGXY",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Plain",
+              "price_money": {
+                "amount": 0,
+                "currency": "USD"
+              },
+              "ordinal": 0,
+              "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "SP73TCNP2BTLJZLFB5N4SUWA",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Mild",
+              "ordinal": 1,
+              "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "2KX2OAQLHIXL3CDZZZ6O6FLO",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Spicy",
+              "ordinal": 2,
+              "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "SMSZKT5HP2D7QZGHU4M75IKG",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Blazin",
+              "ordinal": 3,
+              "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "A46LQNZUCGH2N4JATISMKZKI",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Carolina Reaper",
+              "ordinal": 4,
+              "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO"
+            }
+          }
+        ],
+        "is_conversational": false,
+        "modifier_type": "LIST"
+      }
+    },
+    {
+      "type": "MODIFIER_LIST",
+      "id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "modifier_list_data": {
+        "name": "Heat Level Choice",
+        "ordinal": 4,
+        "selection_type": "SINGLE",
+        "modifiers": [
+          {
+            "type": "MODIFIER",
+            "id": "B2QSRQZGVWUVIJIDQAQXEY3Z",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Plain",
+              "price_money": {
+                "amount": 0,
+                "currency": "USD"
+              },
+              "on_by_default": true,
+              "ordinal": 0,
+              "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "KGVEX7SKGDCSQ3CHPL5ULFCE",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Mild",
+              "price_money": {
+                "amount": 0,
+                "currency": "USD"
+              },
+              "on_by_default": false,
+              "ordinal": 1,
+              "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "SJSQLDQYATBABNSS3WIYK5VB",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Spicy",
+              "price_money": {
+                "amount": 0,
+                "currency": "USD"
+              },
+              "on_by_default": false,
+              "ordinal": 2,
+              "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "S4ESHBIBTVOPDC5PQ2U3FQDD",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Blazin",
+              "price_money": {
+                "amount": 0,
+                "currency": "USD"
+              },
+              "on_by_default": false,
+              "ordinal": 3,
+              "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "7W5JZ3BR32BKY36LJ7LD7WUX",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Carolina Reaper",
+              "price_money": {
+                "amount": 0,
+                "currency": "USD"
+              },
+              "on_by_default": false,
+              "ordinal": 4,
+              "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4"
+            }
+          }
+        ],
+        "is_conversational": false,
+        "modifier_type": "LIST"
+      }
+    },
+    {
+      "type": "MODIFIER_LIST",
+      "id": "H27LSXFZSKSDYWOV36XQ7EDV",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "modifier_list_data": {
+        "name": "Meal Upgrades",
+        "ordinal": 12,
+        "selection_type": "SINGLE",
+        "modifiers": [
+          {
+            "type": "MODIFIER",
+            "id": "VTY23Z6DKIN4P23MJJLL5WVD",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "fountain drink",
+              "price_money": {
+                "amount": 249,
+                "currency": "USD"
+              },
+              "ordinal": 0,
+              "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "BJZGTYAYAYXXA56FE4RFXD4H",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "Cheese Fries",
+              "price_money": {
+                "amount": 199,
+                "currency": "USD"
+              },
+              "ordinal": 1,
+              "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "4AEU3YFF2KYTS3FLJDPS4GJ7",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "deluxe slider instead of classic",
+              "price_money": {
+                "amount": 300,
+                "currency": "USD"
+              },
+              "ordinal": 2,
+              "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV"
+            }
+          }
+        ],
+        "allow_quantities": false,
+        "modifier_type": "LIST",
+        "internal_name": "Carolina Meals – Meal Upgrades"
+      }
+    },
+    {
+      "type": "MODIFIER_LIST",
+      "id": "ENCQ2BRNSIF2F2FEYGJFKZQD",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "modifier_list_data": {
+        "name": "Add-Ons",
+        "ordinal": 13,
+        "selection_type": "SINGLE",
+        "modifiers": [
+          {
+            "type": "MODIFIER",
+            "id": "QB5CIJKHZRTUYTLVUTY66GKU",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "+1 tender",
+              "price_money": {
+                "amount": 450,
+                "currency": "USD"
+              },
+              "ordinal": 0,
+              "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "HQNSKBUOHHGVS3OJS6ASQ72M",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "+5 Shrimp",
+              "price_money": {
+                "amount": 696,
+                "currency": "USD"
+              },
+              "ordinal": 1,
+              "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD"
+            }
+          }
+        ],
+        "allow_quantities": false,
+        "modifier_type": "LIST",
+        "internal_name": "Carolina Meals – Add-Ons"
+      }
+    },
+    {
+      "type": "MODIFIER_LIST",
+      "id": "JSD5MLJQPC224Q23CNXP4IT6",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "modifier_list_data": {
+        "name": "Heat Levels",
+        "ordinal": 14,
+        "selection_type": "SINGLE",
+        "modifiers": [
+          {
+            "type": "MODIFIER",
+            "id": "BNRKTYZ3RQ7RXI6DQKQEBCB2",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Blazin",
+              "price_money": {
+                "amount": 0,
+                "currency": "USD"
+              },
+              "on_by_default": true,
+              "ordinal": 0,
+              "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "H5M3Y22KN2AAQHBWKKZEPUTU",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Carolina Reaper",
+              "price_money": {
+                "amount": 0,
+                "currency": "USD"
+              },
+              "on_by_default": false,
+              "ordinal": 1,
+              "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "AMKV4P6PZXMCISZU36B7T7H6",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Mild",
+              "price_money": {
+                "amount": 0,
+                "currency": "USD"
+              },
+              "on_by_default": false,
+              "ordinal": 2,
+              "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "V27O6MUTD43R6KJRXUEOLJQP",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Plain",
+              "price_money": {
+                "amount": 0,
+                "currency": "USD"
+              },
+              "on_by_default": false,
+              "ordinal": 3,
+              "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "NOPNECBG6QSEIPTAZY445VKT",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "modifier_data": {
+              "name": "Spicy",
+              "price_money": {
+                "amount": 0,
+                "currency": "USD"
+              },
+              "on_by_default": false,
+              "ordinal": 4,
+              "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6"
+            }
+          }
+        ],
+        "is_conversational": false,
+        "modifier_type": "LIST"
+      }
+    },
+    {
+      "type": "MODIFIER_LIST",
+      "id": "FC3GSBRBFDP2VRCK4RZYY5T5",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "modifier_list_data": {
+        "name": "Wings sauce",
+        "ordinal": 15,
+        "selection_type": "SINGLE",
+        "modifiers": [
+          {
+            "type": "MODIFIER",
+            "id": "CFF7SUCMV4EW6TWJBF3S7NGP",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "Honey Hot",
+              "ordinal": 0,
+              "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "MNTKD2DAQX6VCI6VLTPP4L6B",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "Lemon Pepper",
+              "ordinal": 1,
+              "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "RRESGS63PXM3F7NUYLZVSZC4",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "Hot Buffalo",
+              "ordinal": 2,
+              "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "GJG36MIRPSQK75NYAA7PXZVU",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "Garlic Parm",
+              "ordinal": 3,
+              "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "GA5SQBCCAPLLOA5SJ5QH4TTN",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "BBQ",
+              "ordinal": 4,
+              "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "PTEXSXRG7XRRPT77YEF6KBB6",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "Mango Habanero",
+              "ordinal": 5,
+              "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+            }
+          }
+        ],
+        "allow_quantities": false,
+        "is_conversational": false,
+        "modifier_type": "LIST"
+      }
+    },
+    {
+      "type": "MODIFIER_LIST",
+      "id": "H6LUIX7MTMQGL2ZNOR7BFIXW",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "modifier_list_data": {
+        "name": "Breading",
+        "ordinal": 16,
+        "selection_type": "SINGLE",
+        "modifiers": [
+          {
+            "type": "MODIFIER",
+            "id": "IA74Z6XDLMV24RE2UYENHXWJ",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "Breaded",
+              "ordinal": 0,
+              "modifier_list_id": "H6LUIX7MTMQGL2ZNOR7BFIXW"
+            }
+          },
+          {
+            "type": "MODIFIER",
+            "id": "ID52OVVZSRWHDX7ATS6LGMBQ",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "modifier_data": {
+              "name": "Not Breaded",
+              "ordinal": 1,
+              "modifier_list_id": "H6LUIX7MTMQGL2ZNOR7BFIXW"
+            }
+          }
+        ],
+        "allow_quantities": false,
+        "modifier_type": "LIST"
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "WVKHWHETFOWPIA7COU23UDF2",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "item_data": {
+        "name": "Combo 1",
+        "description": "2 Tenders + Fries + Bread + Pickles + Sauce",
+        "abbreviation": "Co",
+        "is_taxable": true,
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "VAKN5A667IKQYXM36NTOPGNJ",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "WVKHWHETFOWPIA7COU23UDF2",
+              "name": "Regular",
+              "ordinal": 0,
+              "pricing_type": "VARIABLE_PRICING",
+              "price_description": "",
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "categories": [
+          {
+            "id": "YBX2D32VGABWUBUC6PNSGI6N",
+            "ordinal": -2251799796908032
+          }
+        ],
+        "description_plaintext": "2 Tenders + Fries + Bread + Pickles + Sauce",
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "N5PI4PBVLV3NH2KXQUUE3YA2",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "item_data": {
+        "name": "Carolina 2",
+        "description": "3 tenders, fries, bread, pickles, and sauce",
+        "is_taxable": true,
+        "modifier_list_info": [
+          {
+            "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 4
+          },
+          {
+            "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 5
+          },
+          {
+            "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 6
+          }
+        ],
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "UHVGQT2JU54F6T7DUMHJGPS6",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "N5PI4PBVLV3NH2KXQUUE3YA2",
+              "name": "Regular",
+              "ordinal": 0,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 1245,
+                "currency": "USD"
+              },
+              "price_description": "",
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "ecom_visibility": "VISIBLE",
+        "categories": [
+          {
+            "id": "5LAW2XHV4UEZHUTY7DT4OZ2U",
+            "ordinal": -8388608
+          },
+          {
+            "id": "OVUMFLYCLJJBJC2VDOVM7N3F",
+            "ordinal": 1
+          }
+        ],
+        "description_plaintext": "3 tenders, fries, bread, pickles, and sauce",
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "ER2JFN7HAEWXENHNPJCKUS7J",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "item_data": {
+        "name": "Tenders",
+        "is_taxable": true,
+        "modifier_list_info": [
+          {
+            "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 4
+          }
+        ],
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "RJI2JTMIHX5TQF4HAL6KCCA2",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "ER2JFN7HAEWXENHNPJCKUS7J",
+              "name": "3 Pieces",
+              "ordinal": 1,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 895,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "AS7DYXR4RVM3Z3BFG36ZA4OQ",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "ER2JFN7HAEWXENHNPJCKUS7J",
+              "name": "5 Pieces",
+              "ordinal": 2,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 1245,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "OY5IQIXO36VW44JPWA74NKKB",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "ER2JFN7HAEWXENHNPJCKUS7J",
+              "name": "8 Pieces",
+              "ordinal": 3,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 1995,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "ecom_visibility": "VISIBLE",
+        "categories": [
+          {
+            "id": "DVVGURL2YLQ4OH5SUTS3NUVT",
+            "ordinal": 0
+          },
+          {
+            "id": "5GPX5PQGXUKQUHYGHIW6SB2C",
+            "ordinal": 0
+          }
+        ],
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "EYMJ5YWJ4EB6GYUI7RS7ERUJ",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "item_data": {
+        "name": "Inferno Mix Bowl",
+        "description": "Includes 2 chopped chicken tenders",
+        "is_taxable": true,
+        "modifier_list_info": [
+          {
+            "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 4
+          }
+        ],
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "3OPSBOJKFEPQ5IJRNN54ZNVV",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "EYMJ5YWJ4EB6GYUI7RS7ERUJ",
+              "name": "Regular",
+              "ordinal": 0,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 1399,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "description_plaintext": "Includes 2 chopped chicken tenders",
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "item_data": {
+        "name": "Wings",
+        "is_taxable": true,
+        "modifier_list_info": [
+          {
+            "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 4
+          },
+          {
+            "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 5
+          },
+          {
+            "modifier_list_id": "H6LUIX7MTMQGL2ZNOR7BFIXW",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 6
+          }
+        ],
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "6K3X66ZTZRQIL3W2ELYCDGIW",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+              "name": "6 Pieces",
+              "ordinal": 0,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 895,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "744CYX2ADOIC63GRV643YQPA",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+              "name": "10 Pieces",
+              "ordinal": 1,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 1295,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "BFNM4V6S4ATLHOVDLVX3HEAI",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+              "name": "15 Pieces",
+              "ordinal": 2,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 1795,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "SZDUJKJZRCRZMJ2EZ2YYI2WJ",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+              "name": "24 Pieces",
+              "ordinal": 3,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 2995,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "MKBTSW3524TVVNOD7WKYW7V6",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+              "name": "48 Pieces",
+              "ordinal": 4,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 5795,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "categories": [
+          {
+            "id": "PT3XZ7KZHTJBD7RY7DXSCGDR",
+            "ordinal": 0
+          },
+          {
+            "id": "RSNB6MTKX6OFXVRYMAINBR7A",
+            "ordinal": 337348
+          }
+        ],
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "3F7ROIYCYGRUN7R6MVVW4VUS",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "item_data": {
+        "name": "Fries",
+        "is_taxable": true,
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "TSJVOJ4V4H2HAEIVYWBOKLPV",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "3F7ROIYCYGRUN7R6MVVW4VUS",
+              "name": "Regular",
+              "ordinal": 0,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 395,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "categories": [
+          {
+            "id": "MJDNEJRGH4GOTHKHVYUCQSMQ",
+            "ordinal": 1
+          },
+          {
+            "id": "R55IX6WRNHYHLLNPZ33U2RJW",
+            "ordinal": 1
+          }
+        ],
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "CPPMSFHPOSD6VKBUMKNF4HOU",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "item_data": {
+        "name": "Carolina 1",
+        "description": "1 Classic slider , Fries, Cole Slaw & carolina's sauce",
+        "abbreviation": "Ca",
+        "is_taxable": true,
+        "modifier_list_info": [
+          {
+            "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 1
+          },
+          {
+            "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 2
+          },
+          {
+            "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 3
+          }
+        ],
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "YBCHQYOSFZ5GBB6RKK4RBP74",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "item_variation_data": {
+              "item_id": "CPPMSFHPOSD6VKBUMKNF4HOU",
+              "name": "Regular",
+              "ordinal": 0,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 995,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "categories": [
+          {
+            "id": "5LAW2XHV4UEZHUTY7DT4OZ2U",
+            "ordinal": -16777216
+          },
+          {
+            "id": "OVUMFLYCLJJBJC2VDOVM7N3F",
+            "ordinal": 0
+          }
+        ],
+        "description_plaintext": "1 Classic slider , Fries, Cole Slaw & carolina's sauce",
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "6AUTKAD6ELCIRI3QKHKLINAB",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "item_data": {
+        "name": "Carolina Trio",
+        "description": "2 Tenders, 1 Classic Slider, 1 Mac & Cheese, Fries, Texas Toast, Pickles, Cole Slaw & Carolina's Sauce",
+        "is_taxable": true,
+        "modifier_list_info": [
+          {
+            "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 0
+          },
+          {
+            "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 1
+          },
+          {
+            "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 2
+          },
+          {
+            "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": false,
+            "hidden_from_customer": false,
+            "ordinal": 3
+          }
+        ],
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "PXPGKZJHDI3MROQAOOVSXYXI",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "6AUTKAD6ELCIRI3QKHKLINAB",
+              "name": "Regular",
+              "ordinal": 0,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 1495,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "ecom_visibility": "VISIBLE",
+        "categories": [
+          {
+            "id": "YBX2D32VGABWUBUC6PNSGI6N",
+            "ordinal": -2251799780130816
+          },
+          {
+            "id": "5LAW2XHV4UEZHUTY7DT4OZ2U",
+            "ordinal": 14680064
+          },
+          {
+            "id": "OVUMFLYCLJJBJC2VDOVM7N3F",
+            "ordinal": 4
+          }
+        ],
+        "description_plaintext": "2 Tenders, 1 Classic Slider, 1 Mac & Cheese, Fries, Texas Toast, Pickles, Cole Slaw & Carolina's Sauce",
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "KWVQ5X7WJ36A43GLJBTPBOI5",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "item_data": {
+        "name": "Cheese Fries",
+        "is_taxable": true,
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "Q6TVBUYOJHZPPHHV72H7EF3B",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "KWVQ5X7WJ36A43GLJBTPBOI5",
+              "name": "Regular",
+              "ordinal": 0,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 645,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "categories": [
+          {
+            "id": "EYLJPGHPT2YKHM4LMLTIUCQU",
+            "ordinal": -2251799796908032
+          },
+          {
+            "id": "MJDNEJRGH4GOTHKHVYUCQSMQ",
+            "ordinal": 16777219
+          }
+        ],
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "CAHU64ZN4BHZFM4V5WS5DWH2",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "item_data": {
+        "name": "Carolina Fire Mozz",
+        "is_taxable": true,
+        "modifier_list_info": [
+          {
+            "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 1
+          }
+        ],
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "VEG2WYEIKOH4AHMXX2LG4PVH",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "CAHU64ZN4BHZFM4V5WS5DWH2",
+              "name": "1 PC",
+              "ordinal": 0,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 295,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "HSGF6LD4KS5P7OXSKKZUJYD4",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "CAHU64ZN4BHZFM4V5WS5DWH2",
+              "name": "3 PC",
+              "ordinal": 1,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 795,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "3IYL55HLRTKMBQTB35AOXO6R",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "CAHU64ZN4BHZFM4V5WS5DWH2",
+              "name": "5 PC",
+              "ordinal": 2,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 1295,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "categories": [
+          {
+            "id": "MJDNEJRGH4GOTHKHVYUCQSMQ",
+            "ordinal": 33554435
+          },
+          {
+            "id": "6CHACNLYHQJOOF7O4XWTNN56",
+            "ordinal": 0
+          }
+        ],
+        "kitchen_name": "FRMZ",
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "H3K5RMCPILMWADRQEPAZJRRG",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "item_data": {
+        "name": "Bites",
+        "is_taxable": true,
+        "modifier_list_info": [
+          {
+            "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 1
+          }
+        ],
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "ICGWI2UR62FQM67SUMJNJ3OA",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "item_variation_data": {
+              "item_id": "H3K5RMCPILMWADRQEPAZJRRG",
+              "name": "6 Bites",
+              "ordinal": 0,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 695,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "WCUHDEBFCSJPAWXZTE63AV4T",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "item_variation_data": {
+              "item_id": "H3K5RMCPILMWADRQEPAZJRRG",
+              "name": "10 Bites",
+              "ordinal": 1,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 995,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "RATDSFUBLGJHK5NMUYHDCST4",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "item_variation_data": {
+              "item_id": "H3K5RMCPILMWADRQEPAZJRRG",
+              "name": "20 Bites",
+              "ordinal": 2,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 1795,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "categories": [
+          {
+            "id": "UOEGYVIA367NWBHC3BCJ2LRY",
+            "ordinal": -2251799796908032
+          },
+          {
+            "id": "RSNB6MTKX6OFXVRYMAINBR7A",
+            "ordinal": 316846
+          }
+        ],
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+      "is_deleted": false,
+      "present_at_all_locations": false,
+      "present_at_location_ids": ["L_CAROLINA"],
+      "item_data": {
+        "name": "Bone-In Wings",
+        "description": "Mix of flats & drumettes, cooked crispy and tossed in your favorite heat level",
+        "is_taxable": true,
+        "modifier_list_info": [
+          {
+            "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6",
+            "min_selected_modifiers": -1,
+            "max_selected_modifiers": -1,
+            "enabled": true,
+            "hidden_from_customer": false,
+            "ordinal": 1
+          }
+        ],
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "Y3Q7OKG5OVXL5YAUOMYCLYO7",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+              "name": "10 Pieces",
+              "ordinal": 0,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 1295,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "BDQAWRAJK3PGNZSLAJCLSPR2",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+              "name": "15 Pieces",
+              "ordinal": 1,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 1795,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "XCA6UTTUQ4MAWSUA5PV6NZ5P",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+              "name": "24 Pieces",
+              "ordinal": 2,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 2995,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "RUBOXBZXU6UNF7XNAZK6KO6Y",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+              "name": "48 Pieces",
+              "ordinal": 3,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 5795,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          },
+          {
+            "type": "ITEM_VARIATION",
+            "id": "C2OF2OLSN2NKVCH2XHB6GC5U",
+            "is_deleted": false,
+            "present_at_all_locations": false,
+            "present_at_location_ids": ["L_CAROLINA"],
+            "item_variation_data": {
+              "item_id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+              "name": "6 Pieces",
+              "ordinal": 4,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 895,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "categories": [
+          {
+            "id": "CKXKTZJYERM45TH67RBMADA3",
+            "ordinal": 0
+          }
+        ],
+        "description_plaintext": "Mix of flats & drumettes, cooked crispy and tossed in your favorite heat level",
+        "is_archived": false
+      }
+    },
+    {
+      "type": "ITEM",
+      "id": "ILJF3QFVAS67356FYBC23FAB",
+      "is_deleted": false,
+      "present_at_all_locations": true,
+      "item_data": {
+        "name": "Fountain Small",
+        "is_taxable": true,
+        "variations": [
+          {
+            "type": "ITEM_VARIATION",
+            "id": "XCF6AVAJDLMNHAPSDEFTX7GT",
+            "is_deleted": false,
+            "present_at_all_locations": true,
+            "item_variation_data": {
+              "item_id": "ILJF3QFVAS67356FYBC23FAB",
+              "name": "",
+              "ordinal": 0,
+              "pricing_type": "FIXED_PRICING",
+              "price_money": {
+                "amount": 199,
+                "currency": "USD"
+              },
+              "sellable": true
+            }
+          }
+        ],
+        "product_type": "FOOD_AND_BEV",
+        "skip_modifier_screen": false,
+        "categories": [
+          {
+            "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+            "ordinal": -2251799780130816
+          }
+        ],
+        "is_archived": false
+      }
+    }
+  ],
+  "location": {
+    "id": "L_CAROLINA",
+    "name": "CAROLINA HOT CHICKEN",
+    "currency": "USD",
+    "status": "ACTIVE",
+    "address": {
+      "address_line_1": "2800 Highway 17 S",
+      "locality": "North Myrtle Beach",
+      "administrative_district_level_1": "SC",
+      "postal_code": "29582-5564",
+      "country": "US"
+    },
+    "coordinates": {
+      "latitude": 33.807147,
+      "longitude": -78.7166852
+    },
+    "phone_number": "+1 201-993-9199",
+    "business_hours": {
+      "periods": [
+        {
+          "day_of_week": "MON",
+          "start_local_time": "11:00:00",
+          "end_local_time": "21:00:00"
+        },
+        {
+          "day_of_week": "SAT",
+          "start_local_time": "11:00:00",
+          "end_local_time": "22:00:00"
+        }
+      ]
+    }
+  }
+}

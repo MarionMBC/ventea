@@ -18,6 +18,7 @@ import { PlatformModule } from './modules/platform/platform.module';
 import { PushModule } from './modules/push/push.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { RewardsModule } from './modules/rewards/rewards.module';
+import { SquareModule } from './modules/square/square.module';
 import {
   SUBSCRIPTION_OPEN_ROUTES,
   SubscriptionMiddleware,
@@ -51,6 +52,7 @@ import { PrismaModule } from './prisma/prisma.module';
     MailModule,
     NotificationsModule,
     ReportsModule,
+    SquareModule,
   ],
   // Formato de error uniforme `{statusCode, message, error}` en toda la API.
   providers: [{ provide: APP_FILTER, useClass: HttpExceptionFilter }],
