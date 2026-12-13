@@ -6,6 +6,7 @@ import { PublicBaseUrl } from '@/common/decorators/public-base-url.decorator';
 import { CurrentTenant } from '@/common/tenant.context';
 import { absoluteMediaUrl } from '@/modules/media/media-url';
 import { StaffRewardsService, toProgram } from '@/modules/rewards/staff-rewards.service';
+import { SquareSettings } from '@/modules/square/square.settings';
 import type { PrismaClientExtended } from '@/prisma/prisma.client';
 import { PRISMA } from '@/prisma/prisma.module';
 
@@ -16,6 +17,7 @@ export class TenantController {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
     private readonly rewards: StaffRewardsService,
+    private readonly square: SquareSettings,
   ) {}
 
   @Get()
@@ -52,6 +54,8 @@ export class TenantController {
       },
       // Catálogo de recompensas (TASK-023): lo que la app muestra para canjear en el local.
       rewards: await this.rewards.publicCatalog(tenant.id, program.isEnabled),
+      // TASK-038: la app cobra al pedir con Square, o se paga en el local.
+      onlinePayment: this.square.enabledFor(tenant.slug) ? 'square' : null,
     };
   }
 }

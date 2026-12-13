@@ -15,7 +15,9 @@ import { ApiError } from '@/lib/api';
 
 import {
   ACTIVE_ORDERS_QUERY_KEY,
+  AWAITING_PAYMENT_QUERY_KEY,
   fetchActiveOrders,
+  fetchAwaitingPayment,
   fetchHistory,
   historyQueryKey,
   ORDERS_QUERY_KEY,
@@ -39,6 +41,16 @@ export function useActiveOrders() {
     refetchInterval: mutating > 0 ? false : BOARD_REFRESH_MS,
     // La pestaña del panel puede quedar detrás de otra: el contador del título sigue.
     refetchIntervalInBackground: true,
+  });
+}
+
+/** Pedidos esperando el pago online: solo informativo, se refresca con el tablero. */
+export function useAwaitingPayment() {
+  const client = useApi();
+  return useQuery({
+    queryKey: AWAITING_PAYMENT_QUERY_KEY,
+    queryFn: ({ signal }) => fetchAwaitingPayment(client, signal),
+    refetchInterval: BOARD_REFRESH_MS,
   });
 }
 

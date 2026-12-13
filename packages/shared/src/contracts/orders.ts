@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { FULFILLMENT_TYPE, ORDER_STATUS, PAYMENT_STATUS } from '../domain/enums.js';
+import {
+  FULFILLMENT_TYPE,
+  ONLINE_PAYMENT_PROVIDER,
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+} from '../domain/enums.js';
 import { moneySchema } from './catalog.js';
 
 export const cartLineSchema = z.object({
@@ -70,6 +75,18 @@ export const orderSchema = z.object({
   pointsRedeemed: z.number().int().nonnegative(),
   placedAt: z.coerce.date(),
   scheduledFor: z.coerce.date().nullable(),
+  /**
+   * Cobro online (TASK-038, docs/square-integration.md). Null/ausente = se paga en el local.
+   * `checkoutUrl` solo mientras el pedido está `pending_payment`.
+   */
+  payment: z
+    .object({
+      provider: z.enum(ONLINE_PAYMENT_PROVIDER),
+      checkoutUrl: z.string().nullable(),
+      expiresAt: z.coerce.date().nullable(),
+    })
+    .nullable()
+    .optional(),
 });
 
 /**

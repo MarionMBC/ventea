@@ -6,6 +6,7 @@ import { ACTIVE_STATUSES, HISTORY_STATUSES } from './transitions';
 
 export const ORDERS_QUERY_KEY = ['orders'] as const;
 export const ACTIVE_ORDERS_QUERY_KEY = [...ORDERS_QUERY_KEY, 'active'] as const;
+export const AWAITING_PAYMENT_QUERY_KEY = [...ORDERS_QUERY_KEY, 'awaiting-payment'] as const;
 export const historyQueryKey = (since: string) => [...ORDERS_QUERY_KEY, 'history', since] as const;
 
 const staffOrderListSchema = staffOrderSchema.array();
@@ -36,6 +37,18 @@ export async function fetchActiveOrders(
     ACTIVE_STATUSES.map((status) => listByStatus(client, status, {}, signal)),
   );
   return lists.flat();
+}
+
+/**
+ * Pedidos de la app esperando el pago online (TASK-038). No son de la cocina todavía: se
+ * muestran aparte, sin acciones, del más viejo al más nuevo.
+ */
+export async function fetchAwaitingPayment(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<StaffOrder[]> {
+  const orders = await listByStatus(client, 'pending_payment', {}, signal);
+  return orders.sort((a, b) => a.placedAt.getTime() - b.placedAt.getTime());
 }
 
 /** Medianoche local del dispositivo: «hoy» es el día del mostrador, no el de la API. */

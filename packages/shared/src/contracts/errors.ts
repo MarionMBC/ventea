@@ -23,7 +23,19 @@ export const planLimitSchema = z.object({
   max: z.number().int().nonnegative().nullable(),
 });
 
-export const API_ERROR_CODE = ['plan_limit'] as const;
+/**
+ * `plan_limit` (con `limit`) y los del cobro online (TASK-038, docs/square-integration.md):
+ * - `MENU_CHANGED` (409): el precio de Square no coincide; no quedó pedido, recargar el menú y
+ *   reintentar con otra Idempotency-Key.
+ * - `PAYMENT_PROVIDER_UNAVAILABLE` (502): Square no respondió; no quedó pedido.
+ * - `ORDER_ALREADY_PAID` (409): se pidió cancelar un pedido que Square ya cobró.
+ */
+export const API_ERROR_CODE = [
+  'plan_limit',
+  'MENU_CHANGED',
+  'PAYMENT_PROVIDER_UNAVAILABLE',
+  'ORDER_ALREADY_PAID',
+] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODE)[number];
 
 export const apiErrorBodySchema = z.object({

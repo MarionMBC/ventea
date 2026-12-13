@@ -103,6 +103,8 @@ export const en = {
   'board.refreshing': 'Refreshing…',
   'board.emptyTitle': 'No active orders',
   'board.emptyBody': 'New orders show up here automatically.',
+  'awaiting.title': 'Awaiting payment',
+  'awaiting.hint': 'App orders not paid yet. They move to New once the customer pays.',
   'board.columns': 'Column to show',
   'board.columnEmpty': 'No orders',
   'board.columnHint.confirmed': 'New orders land here.',

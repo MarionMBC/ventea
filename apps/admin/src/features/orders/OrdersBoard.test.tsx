@@ -86,13 +86,31 @@ describe('Tablero de pedidos', () => {
     expect(c.getByRole('button', { name: 'Start' })).toBeTruthy();
   });
 
-  it('pide los tres estados activos por separado', async () => {
+  it('pide los tres estados activos por separado (y los que esperan pago)', async () => {
     const { api } = renderPanel([makeOrder()]);
     await screen.findByText('Ana Pérez');
-    const statuses = api.calls
-      .filter((c) => c.path === '/api/staff/orders')
-      .map((c) => c.query.get('status'));
-    expect(statuses.sort()).toEqual(['confirmed', 'preparing', 'ready']);
+    await waitFor(() =>
+      expect(
+        api.calls
+          .filter((c) => c.path === '/api/staff/orders')
+          .map((c) => c.query.get('status'))
+          .sort(),
+      ).toEqual(['confirmed', 'pending_payment', 'preparing', 'ready']),
+    );
+  });
+
+  it('esperando pago (TASK-038): visible aparte, sin acciones de cocina', async () => {
+    renderPanel([
+      makeOrder({ code: 'CHC-9001', status: 'pending_payment' }),
+      makeOrder({ code: 'CHC-9002', status: 'confirmed' }),
+    ]);
+    const section = await screen.findByRole('region', { name: 'Awaiting payment' });
+    const s = within(section);
+    expect(s.getByText('CHC-9001')).toBeTruthy();
+    expect(s.queryByText('CHC-9002')).toBeNull();
+    expect(s.getByText('Awaiting payment', { selector: '.status-chip' })).toBeTruthy();
+    expect(s.queryByRole('button')).toBeNull();
+    expect(await screen.findByText('CHC-9002')).toBeTruthy();
   });
 
   it('avanza optimista: la tarjeta cambia de columna antes de que responda la API', async () => {

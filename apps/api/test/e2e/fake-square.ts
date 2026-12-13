@@ -103,8 +103,17 @@ export class FakeSquareClient implements SquareClient {
     const key = String(body.idempotency_key);
     const previous = this.byIdempotencyKey.get(key);
     if (previous) return Promise.resolve(structuredClone(previous));
-    this.linkBodies.push(body);
     const draft = body.order as Record<string, unknown>;
+    // Square real (sandbox, CA6): fulfillment y buyer_email juntos ⇒ 400 CONFLICTING_PARAMETERS.
+    const prepopulated = body.pre_populated_data as Record<string, unknown> | undefined;
+    if (Array.isArray(draft.fulfillments) && prepopulated?.buyer_email) {
+      return Promise.reject(
+        new SquareApiError(400, [
+          { code: 'CONFLICTING_PARAMETERS', category: 'INVALID_REQUEST_ERROR' },
+        ]),
+      );
+    }
+    this.linkBodies.push(body);
     const priced = this.price(draft);
     const orderId = `SQ_ORDER_${++this.seq}`;
     const order: SquareOrder = {

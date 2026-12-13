@@ -4,22 +4,26 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import type {
-  CreateOrderInput,
-  Order,
-  OrderStatus,
-  StaffOrder,
-  StaffOrdersQuery,
-  TenantContext,
+import {
+  TERMINAL_ORDER_STATUSES,
+  type CreateOrderInput,
+  type Order,
+  type OrderStatus,
+  type StaffOrder,
+  type StaffOrdersQuery,
+  type TenantContext,
 } from '@ventea/shared';
 
 import { isOrderPushStatus } from '@/modules/push/push-messages';
 import { PushService } from '@/modules/push/push.service';
 import { computeRedemption, type Redemption } from '@/modules/rewards/points';
 import { RewardsService } from '@/modules/rewards/rewards.service';
+import { SquareApiError } from '@/modules/square/square.client';
+import { SquareSettings } from '@/modules/square/square.settings';
 import type { PrismaClientExtended, PrismaDb } from '@/prisma/prisma.client';
 import { isForeignKeyViolation, isUniqueViolation } from '@/prisma/prisma-errors';
 import { PRISMA } from '@/prisma/prisma.module';
@@ -29,6 +33,7 @@ import { generateOrderCode, orderCodePrefix } from './order-code';
 import { orderInclude, staffOrderInclude, toOrder, toStaffOrder } from './order.mapper';
 import { canTransition } from './order-status';
 import { priceCart, type CatalogItem } from './pricing';
+import { providerUnavailable, SquareCheckoutService } from './square-checkout.service';
 
 /** Reintentos de la transacción completa si el código de pedido choca al insertar. */
 const CREATE_ATTEMPTS = 3;
@@ -41,6 +46,25 @@ interface OrderState {
   customerId: string | null;
   totalCents: number;
   pointsRedeemed: number;
+}
+
+/** Pedido con cobro online pendiente (TASK-038). */
+interface PendingPayment extends OrderState {
+  code: string;
+  paymentStatus: string;
+  squareOrderId: string | null;
+  squarePaymentLinkId: string | null;
+}
+
+/** Avance de cocina que llega de Square (webhook), en el orden del mostrador. */
+const KITCHEN_FLOW: OrderStatus[] = ['confirmed', 'preparing', 'ready', 'completed'];
+
+/** 409 `ORDER_ALREADY_PAID`: Square ya cobró el pedido que se quería cancelar. */
+function alreadyPaid(): ConflictException {
+  return new ConflictException({
+    message: 'El pedido ya está pagado: no se puede cancelar',
+    code: 'ORDER_ALREADY_PAID',
+  });
 }
 
 /** Resultado de crear: `created=false` si fue un reintento con la misma Idempotency-Key. */
@@ -59,12 +83,24 @@ const ORDER_STATE_SELECT = {
   createdAt: true,
 } as const;
 
+const PENDING_PAYMENT_SELECT = {
+  ...ORDER_STATE_SELECT,
+  code: true,
+  paymentStatus: true,
+  squareOrderId: true,
+  squarePaymentLinkId: true,
+} as const;
+
 @Injectable()
 export class OrdersService {
+  private readonly logger = new Logger(OrdersService.name);
+
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
     private readonly rewards: RewardsService,
     private readonly push: PushService,
+    private readonly square: SquareSettings,
+    private readonly checkout: SquareCheckoutService,
   ) {}
 
   /**
@@ -94,6 +130,8 @@ export class OrdersService {
     }
 
     const prefix = orderCodePrefix(tenant.slug);
+    // TASK-038: con Square el pedido nace esperando el pago y se cobra con un Payment Link.
+    const online = this.square.enabledFor(tenant.slug);
 
     for (let attempt = 1; ; attempt++) {
       try {
@@ -153,8 +191,12 @@ export class OrdersService {
               locationId: location.id,
               customerId,
               code,
-              status: 'confirmed',
+              status: online ? 'pending_payment' : 'confirmed',
               paymentStatus: 'pending',
+              paymentProvider: online ? 'square' : null,
+              paymentExpiresAt: online
+                ? new Date(Date.now() + this.square.paymentTtlMin * 60_000)
+                : null,
               fulfillmentType: input.fulfillmentType,
               subtotalCents: cart.subtotalCents,
               discountCents: redemption.discountCents,
@@ -165,7 +207,8 @@ export class OrdersService {
               idempotencyKey: idempotencyKey ?? null,
               idempotencyRequestHash: requestHash,
               scheduledFor: input.scheduledFor ?? null,
-              placedAt: new Date(),
+              // Con cobro online, `placedAt` se pone al pagar (reportes y cocina cuentan desde ahí).
+              placedAt: online ? null : new Date(),
               lines: {
                 create: cart.lines.map((line) => ({
                   tenantId,
@@ -201,6 +244,7 @@ export class OrdersService {
           return { id: order.id, created: true };
         });
 
+        if (online) await this.ensureCheckout(tenantId, result.id);
         return {
           order: await this.getOrThrow(tenantId, { id: result.id }),
           created: result.created,
@@ -216,6 +260,7 @@ export class OrdersService {
           );
           if (winner) {
             assertSameRequest(winner.idempotencyRequestHash, requestHash);
+            if (online) await this.ensureCheckout(tenantId, winner.id);
             return { order: await this.getOrThrow(tenantId, { id: winner.id }), created: false };
           }
         }
@@ -251,6 +296,11 @@ export class OrdersService {
       select: ORDER_STATE_SELECT,
     });
     if (!order) throw new NotFoundException('Pedido no encontrado');
+    // Esperando el pago: todavía no llegó a la cocina, se puede cancelar siempre (TASK-038).
+    if (order.status === 'pending_payment') {
+      await this.cancelPendingPayment(tenantId, order.id);
+      return this.getOrThrow(tenantId, { id: order.id });
+    }
     if (order.status !== 'confirmed') {
       throw new ConflictException('El pedido ya no se puede cancelar');
     }
@@ -300,11 +350,188 @@ export class OrdersService {
       select: ORDER_STATE_SELECT,
     });
     if (!order) throw new NotFoundException('Pedido no encontrado');
+    if (order.status === 'pending_payment' && to === 'cancelled') {
+      await this.cancelPendingPayment(tenantId, order.id);
+      return this.getStaffOrderOrThrow(tenantId, order.id);
+    }
     await this.transition(tenantId, order, to);
     // Después del commit y sin esperar: el aviso al cliente nunca demora ni rompe el cambio
     // de estado (TASK-016). La cancelación del propio cliente no le avisa a él mismo.
     if (isOrderPushStatus(to)) this.push.notifyOrderStatus(tenantId, order.id, to);
     return this.getStaffOrderOrThrow(tenantId, order.id);
+  }
+
+  /**
+   * `POST /api/orders/:id/payment/refresh`: consulta Square y, si ya cobró, el pedido pasa a
+   * `confirmed` + `paid`. Idempotente. 502 si Square no responde.
+   */
+  async refreshPayment(tenantId: string, customerId: string, orderId: string): Promise<Order> {
+    const order = await this.prisma.order.findFirst({
+      where: { tenantId, id: orderId, customerId },
+      select: PENDING_PAYMENT_SELECT,
+    });
+    if (!order) throw new NotFoundException('Pedido no encontrado');
+    if (order.status === 'pending_payment' && order.squareOrderId) {
+      try {
+        await this.settleFromSquare(tenantId, order);
+      } catch (error) {
+        if (error instanceof SquareApiError) throw providerUnavailable();
+        throw error;
+      }
+    }
+    return this.getOrThrow(tenantId, { id: order.id });
+  }
+
+  /**
+   * Relee el cobro en Square (fuente de verdad) y lo aplica: lo usan refresh, webhook,
+   * cancelación y vencimiento. Devuelve si Square lo muestra pagado. Lanza `SquareApiError`.
+   */
+  async settleFromSquare(tenantId: string, order: PendingPayment): Promise<boolean> {
+    if (!order.squareOrderId) return false;
+    const state = await this.checkout.paymentState(order.squareOrderId);
+    if (state !== 'paid') return false;
+    await this.markPaid(tenantId, order);
+    return true;
+  }
+
+  /** Pedido de la app por su orden de Square (webhook), o null si no es nuestro. */
+  findBySquareOrder(tenantId: string, squareOrderId: string): Promise<PendingPayment | null> {
+    return this.prisma.order.findFirst({
+      where: { tenantId, squareOrderId },
+      select: PENDING_PAYMENT_SELECT,
+    });
+  }
+
+  /**
+   * Estado de cocina que marca Square (POS/KDS) para un pedido YA pagado: avanza paso a paso
+   * por el flujo normal (`transition`: puntos en completed, devolución en cancelled) y avisa
+   * por push el estado final. Idempotente: un estado igual o anterior no hace nada.
+   */
+  async applyKitchenStatus(tenantId: string, orderId: string, target: OrderStatus): Promise<void> {
+    const order = await this.prisma.order.findFirst({
+      where: { tenantId, id: orderId },
+      select: ORDER_STATE_SELECT,
+    });
+    if (!order || order.status === 'pending_payment' || order.status === 'draft') return;
+    if (TERMINAL_ORDER_STATUSES.includes(order.status) || order.status === target) return;
+    let current: OrderState = order;
+    if (target === 'cancelled') {
+      await this.transition(tenantId, current, 'cancelled');
+    } else {
+      const from = KITCHEN_FLOW.indexOf(current.status);
+      const to = KITCHEN_FLOW.indexOf(target);
+      if (from < 0 || to <= from) return;
+      for (const step of KITCHEN_FLOW.slice(from + 1, to + 1)) {
+        await this.transition(tenantId, current, step);
+        current = { ...current, status: step };
+      }
+    }
+    if (isOrderPushStatus(target)) this.push.notifyOrderStatus(tenantId, order.id, target);
+  }
+
+  /**
+   * Vence los cobros pendientes pasados de hora (job cada minuto). Antes de cancelar borra el
+   * link y vuelve a mirar Square: un pedido pagado nunca se cancela. Si Square no responde, el
+   * pedido queda para la próxima vuelta. Devuelve cuántos canceló.
+   */
+  async expirePendingPayments(tenantId: string, now = new Date()): Promise<number> {
+    const due = await this.prisma.order.findMany({
+      where: { tenantId, status: 'pending_payment', paymentExpiresAt: { lte: now } },
+      select: PENDING_PAYMENT_SELECT,
+      take: 100,
+    });
+    let cancelled = 0;
+    for (const order of due) {
+      try {
+        await this.checkout.deactivate(order.squarePaymentLinkId);
+        if (await this.settleFromSquare(tenantId, order)) continue;
+        await this.transition(tenantId, order, 'cancelled');
+        cancelled += 1;
+      } catch (error) {
+        this.logger.warn(
+          `Vencimiento de ${order.code} pospuesto: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+    return cancelled;
+  }
+
+  /**
+   * Crea (o recupera) el link de pago del pedido recién creado. Si Square falla o cotiza otro
+   * precio, el pedido se DESCARTA (borrado, puntos devueltos): no queda nada colgado para el
+   * cliente y la app reintenta con otra Idempotency-Key.
+   */
+  private async ensureCheckout(tenantId: string, orderId: string): Promise<void> {
+    const order = await this.prisma.order.findFirst({
+      where: { tenantId, id: orderId },
+      select: { status: true, squareCheckoutUrl: true },
+    });
+    if (order?.status !== 'pending_payment' || order.squareCheckoutUrl) return;
+    try {
+      await this.checkout.start(tenantId, orderId);
+    } catch (error) {
+      await this.discardUnpaid(tenantId, orderId);
+      throw error;
+    }
+  }
+
+  /** Borra un pedido sin orden de Square (nunca se pudo cobrar) devolviendo los puntos. */
+  private async discardUnpaid(tenantId: string, orderId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const order = await tx.order.findFirst({
+        where: { tenantId, id: orderId, status: 'pending_payment', squareOrderId: null },
+        select: ORDER_STATE_SELECT,
+      });
+      if (!order) return;
+      await this.rewards.refundRedemption(tx, tenantId, order);
+      await tx.order.deleteMany({ where: { tenantId, id: order.id, squareOrderId: null } });
+    });
+  }
+
+  /**
+   * Cancela un pedido que espera el pago: primero el link deja de servir y después se vuelve
+   * a mirar Square. Si ya cobró, queda pagado y responde 409 `ORDER_ALREADY_PAID`.
+   */
+  private async cancelPendingPayment(tenantId: string, orderId: string): Promise<void> {
+    const order = await this.prisma.order.findFirst({
+      where: { tenantId, id: orderId },
+      select: PENDING_PAYMENT_SELECT,
+    });
+    if (!order) throw new NotFoundException('Pedido no encontrado');
+    await this.checkout.deactivate(order.squarePaymentLinkId);
+    let paid: boolean;
+    try {
+      paid = await this.settleFromSquare(tenantId, order);
+    } catch (error) {
+      // Sin saber si cobró, no se cancela.
+      if (error instanceof SquareApiError) throw providerUnavailable();
+      throw error;
+    }
+    if (paid) throw alreadyPaid();
+    await this.transition(tenantId, order, 'cancelled');
+  }
+
+  /**
+   * Square cobró: `pending_payment → confirmed` + `paid` + `placedAt` (condicional sobre el
+   * estado: refresh y webhook simultáneos no se pisan). Si el pedido ya estaba CANCELADO en
+   * Ventea (pagó justo después de vencer), no se reabre: queda `cancelled` + `paid`, la marca
+   * de "reembolsar en Square", y se registra el error.
+   */
+  private async markPaid(tenantId: string, order: PendingPayment): Promise<void> {
+    const { count } = await this.prisma.order.updateMany({
+      where: { tenantId, id: order.id, status: 'pending_payment' },
+      data: { status: 'confirmed', paymentStatus: 'paid', placedAt: new Date() },
+    });
+    if (count > 0) return;
+    const marked = await this.prisma.order.updateMany({
+      where: { tenantId, id: order.id, status: 'cancelled', paymentStatus: { not: 'paid' } },
+      data: { paymentStatus: 'paid' },
+    });
+    if (marked.count > 0) {
+      this.logger.error(
+        `NEEDS REFUND: el pedido ${order.code} (Square ${order.squareOrderId}) se pagó estando cancelado. Reembolsar en Square.`,
+      );
+    }
   }
 
   /**

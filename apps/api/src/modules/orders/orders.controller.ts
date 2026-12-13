@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -75,6 +76,16 @@ export class OrdersController {
   @Get(':id')
   get(@CurrentCustomer() customer: CustomerPrincipal, @Param('id') id: string): Promise<Order> {
     return this.orders.getForCustomer(customer.tenantId, customer.customerId, id);
+  }
+
+  /** Consulta el cobro en Square (TASK-038): pagado ⇒ `confirmed` + `paid`. */
+  @Post(':id/payment/refresh')
+  @HttpCode(HttpStatus.OK)
+  refreshPayment(
+    @CurrentCustomer() customer: CustomerPrincipal,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<Order> {
+    return this.orders.refreshPayment(customer.tenantId, customer.customerId, id);
   }
 
   @Post(':id/cancel')
