@@ -4,7 +4,7 @@
  *   node apps/api/dist/scripts/square-sync.js --tenant carolina-hot-chicken [--dry-run] [--force]
  *
  * Lee la config de Square del entorno (`SQUARE_ACCESS_TOKEN`, `SQUARE_ENV`,
- * `SQUARE_LOCATION_ID`, `SQUARE_MENU_NAME`) y `DATABASE_URL`. `--tenant` tiene que coincidir
+ * `SQUARE_LOCATION_ID`, `SQUARE_MENU_NAME`, `SQUARE_MENU_ONLY`) y `DATABASE_URL`. `--tenant` tiene que coincidir
  * con `SQUARE_TENANT_SLUG` (o `TENANT_SLUG`): una instalación sincroniza una sola marca.
  *
  * `--dry-run` aplica todo en una transacción y la revierte: imprime exactamente qué cambiaría

@@ -410,7 +410,8 @@ export class SquareCatalogError extends Error {
 }
 
 /**
- * Normaliza el catálogo para la location. Lo que no está acá (ausente en la location,
+ * Normaliza el catálogo para la location. Con `onlyMenu` entran solo los ítems de las secciones
+ * del menú elegido (sin categorías comunes, de otros menús ni "More"). Lo que no está acá (ausente en la location,
  * archivado, oculto online, sin variaciones de precio fijo, duplicado) desaparece del menú de
  * Ventea (soft delete). Lo que está pero no se vende ahora (agotado, no disponible online)
  * queda `isAvailable=false`.
@@ -420,6 +421,7 @@ export function normalizeCatalog(
   locationId: string,
   menuName: string,
   linkedCategoryIds: ReadonlySet<string> = new Set(),
+  onlyMenu = false,
 ): NormalizedMenu {
   const live = objects.filter((o) => typeof o.id === 'string' && presentAt(o, locationId));
   const images = new Map<string, string>();
@@ -582,6 +584,8 @@ export function normalizeCatalog(
       .filter((c): c is { id: string; ordinal?: number } => !!c.id && display.keyOf.has(c.id))
       .map((c) => ({ id: c.id, ordinal: ordinalOf(c.ordinal) }));
     const inChosen = refs.some((c) => display.chosen.has(c.id));
+    // `SQUARE_MENU_ONLY`: lo que no está en una sección del menú elegido no entra.
+    if (onlyMenu && !inChosen) continue;
     candidates.push({
       item: {
         squareItemId: square.id!,
