@@ -116,6 +116,14 @@ img {
   background: var(--surface-2);
 }
 
+/* Un fantasma blanco atenuado no se distingue de uno activo: desactivado se ve apagado. */
+.btn--ghost:disabled {
+  background: var(--surface-3);
+  border-color: var(--border);
+  color: var(--text-subtle);
+  box-shadow: none;
+}
+
 .btn--ghost[aria-pressed='true'] {
   background: var(--text);
   border-color: var(--text);

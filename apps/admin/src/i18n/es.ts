@@ -326,7 +326,24 @@ export const es: Messages = {
     'Este menú se administra en Square; los cambios a los productos hechos aquí se reemplazan en la próxima sincronización.',
   'menu.squareManagedCreate': 'Agrega productos y categorías en Square.',
   'menu.managedInSquare': 'Se administra en Square',
-  'menu.squareSyncError': 'La última sincronización con Square ({when}) no se aplicó: {message}',
+  'squareSync.notApplied': 'La última sincronización con Square no se aplicó: {reason}',
+  'squareSync.tooManyRemovals':
+    'quitaría {removed} de {total} productos. Revisa tus productos en Square, o aplícala igual.',
+  'squareSync.emptyMenu':
+    'tu menú de Square no tiene productos a la venta. Revisa tus productos en Square, o aplícala igual.',
+  'squareSync.menuNotFound': 'el menú «{menu}» no existe en Square. Revisa su nombre en Square.',
+  'squareSync.currencyMismatch':
+    'tu local de Square cobra en {square} y tu marca usa {brand}. Escribe a soporte de Ventea.',
+  'squareSync.locationsUnlinked':
+    'no pudimos saber cuál de tus {count} sucursales es la de Square. Escribe a soporte de Ventea.',
+  'squareSync.locationNoCoordinates':
+    'tu local de Square no tiene ubicación en el mapa. Agrega su dirección en Square o escribe a soporte de Ventea.',
+  'squareSync.planLimit': 'tu plan no permite otra sucursal. Revisa tu plan en Facturación.',
+  'squareSync.unavailable': 'Square no respondió. Lo volvemos a intentar solos.',
+  'squareSync.failed': 'algo salió mal. Lo volvemos a intentar solos.',
+  'squareSync.applyAnyway': 'Aplicar igual',
+  'squareSync.applying': 'Aplicando…',
+  'squareSync.applied': 'Menú de Square aplicado.',
   'menu.reorderHint': 'Arrastra para ordenar, o usa las flechas de subir y bajar.',
   'menu.dragHint': 'Arrastra para ordenar',
   'menu.moveUp': 'Subir {name}',

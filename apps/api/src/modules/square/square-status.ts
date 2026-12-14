@@ -1,11 +1,7 @@
 import { Injectable, Module } from '@nestjs/common';
+import type { SquareSyncError, SquareSyncErrorCode } from '@ventea/shared';
 
 import { SquareSettings } from './square.settings';
-
-export interface SquareSyncErrorInfo {
-  message: string;
-  at: Date;
-}
 
 /**
  * Resultado del último sync de Square que corrió en ESTA réplica (en memoria: sin migración).
@@ -15,14 +11,17 @@ export interface SquareSyncErrorInfo {
  */
 @Injectable()
 export class SquareSyncStatus {
-  private error: SquareSyncErrorInfo | null = null;
+  private error: SquareSyncError | null = null;
 
-  get lastError(): SquareSyncErrorInfo | null {
+  get lastError(): SquareSyncError | null {
     return this.error;
   }
 
-  failed(message: string, at = new Date()): void {
-    this.error = { message, at };
+  failed(
+    reason: { code: SquareSyncErrorCode; params: Record<string, string | number> },
+    at = new Date(),
+  ): void {
+    this.error = { ...reason, at };
   }
 
   succeeded(): void {

@@ -21,10 +21,12 @@ import {
   useSaveCategory,
   useSetAvailability,
   useStaffMenu,
+  useForceSquareSync,
 } from './api';
 import { ItemDrawer } from './ItemDrawer';
 import { MenuTree, type MoveDir, type TreeHandlers } from './MenuTree';
 import { GroupDrawer, ModifierGroups } from './ModifierGroups';
+import { SquareSyncNotice } from './SquareSyncNotice';
 
 type Tab = 'items' | 'groups';
 
@@ -96,6 +98,7 @@ export function MenuPage() {
   const setAvailability = useSetAvailability();
   const reorderCategories = useReorderCategories();
   const reorderItems = useReorderItems();
+  const forceSquareSync = useForceSquareSync();
 
   useEffect(() => {
     document.title = t('menu.pageTitle');
@@ -376,12 +379,17 @@ export function MenuPage() {
         </p>
       )}
       {squareManaged && data.squareSyncError && (
-        <p className="banner banner--warn" role="alert">
-          {t('menu.squareSyncError', {
-            when: i18n.dateTime(data.squareSyncError.at),
-            message: data.squareSyncError.message,
-          })}
-        </p>
+        <SquareSyncNotice
+          error={data.squareSyncError}
+          canForce={role === 'owner'}
+          forcing={forceSquareSync.isPending}
+          onForce={() =>
+            forceSquareSync.mutate(undefined, {
+              onSuccess: () => ok(t('squareSync.applied')),
+              onError: fail,
+            })
+          }
+        />
       )}
       {!canEdit && <p className="banner banner--info">{t('menu.readOnly')}</p>}
 

@@ -51,6 +51,13 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
   agotar, ordenar o borrar lo que vino de Square. La API responde `409` con `code: "SQUARE_MANAGED_MENU"` a:
   `POST` de ítems, categorías, grupos y opciones; disponibilidad, orden o borrado de un ítem vinculado; orden de una
   categoría vinculada. Ocultar una categoría o editar textos sigue permitido (los textos los reemplaza el próximo sync).
+  Como con Square activo todo lo que queda en el menú está vinculado, en la práctica el arrastre y las flechas de orden
+  quedan bloqueados en todo el panel (categorías e ítems).
+- **`squareSyncError` es por réplica**: se guarda en memoria del proceso que corrió el sync (`code` + `params`, el panel
+  lo traduce) y se pierde al reiniciar. Limitación aceptada: hoy la instalación de Carolina corre una sola réplica; con
+  varias, el aviso puede aparecer o no según la réplica que atienda el panel. Una foto que el staff reemplaza en el
+  panel deja de contar como de Square: si Square quita la suya, la del panel se conserva (mientras Square tenga foto, el
+  próximo sync vuelve a poner la de Square).
 - **Freno de vaciado**: si el menú de Square llega sin ítems, o el sync sacaría más del 50 % de los ítems ya vinculados,
   no se aplica nada (`409` en el panel y queda como `squareSyncError`). Si el cambio es real: el dueño desde el panel
   (`POST /api/staff/square/sync` con body `{ "force": true }`; un encargado recibe `403`) o el CLI

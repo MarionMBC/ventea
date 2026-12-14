@@ -1,3 +1,5 @@
+import type { SquareSyncErrorCode } from '@ventea/shared';
+
 /**
  * Catálogo de Square → menú de Ventea (TASK-037). Funciones PURAS: el servicio de sync lee
  * Square y aplica el resultado; acá no hay base ni red.
@@ -322,8 +324,19 @@ export function menuNames(objects: CatalogObject[]): string[] {
     .map((c) => text(c.category_data?.name, NAME_MAX));
 }
 
-/** Error de datos de Square que impide sincronizar (menú inexistente, moneda distinta…). */
-export class SquareCatalogError extends Error {}
+/**
+ * Error de datos de Square que impide sincronizar (menú inexistente, moneda distinta, freno de
+ * vaciado…). `message` va al log y al 409 del endpoint; `code` + `params`, al aviso del panel.
+ */
+export class SquareCatalogError extends Error {
+  constructor(
+    message: string,
+    readonly code: SquareSyncErrorCode = 'SYNC_FAILED',
+    readonly params: Record<string, string | number> = {},
+  ) {
+    super(message);
+  }
+}
 
 /**
  * Normaliza el catálogo para la location. Lo que no está acá (fuera del menú, archivado, sin
@@ -356,6 +369,8 @@ export function normalizeCatalog(
   if (!root) {
     throw new SquareCatalogError(
       `No existe el menú "${menuName}" en Square. Menús: ${menuNames(objects).join(', ') || '(ninguno)'}`,
+      'SQUARE_MENU_NOT_FOUND',
+      { menu: menuName },
     );
   }
   const categories: NormalizedCategory[] = children

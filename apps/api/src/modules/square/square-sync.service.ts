@@ -1,11 +1,12 @@
 import {
-  HttpException,
+  ForbiddenException,
   Inject,
   Injectable,
   Logger,
   type BeforeApplicationShutdown,
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
+import type { SquareSyncErrorCode } from '@ventea/shared';
 
 import { BillingLockService, type LockResult } from '@/modules/billing/billing-lock.service';
 import { MediaService } from '@/modules/media/media.service';
@@ -194,24 +195,26 @@ export class SquareSyncService implements BeforeApplicationShutdown {
   }
 
   async sync(options: SquareSyncOptions = {}): Promise<SquareSyncResult> {
-    if (!this.settings.enabled) {
-      throw new SquareCatalogError('Square no está configurado (SQUARE_ACCESS_TOKEN)');
-    }
-    const tenant = await this.prisma.tenant.findUnique({
-      where: { slug: this.settings.tenantSlug },
-      select: { id: true, currency: true },
-    });
-    if (!tenant) throw new SquareCatalogError(`No existe la marca "${this.settings.tenantSlug}"`);
-
     const dryRun = options.dryRun ?? false;
     let locked: LockResult<SquareSyncResult>;
     try {
+      if (!this.settings.enabled) {
+        throw new SquareCatalogError('Square no está configurado (SQUARE_ACCESS_TOKEN)');
+      }
+      const tenant = await this.prisma.tenant.findUnique({
+        where: { slug: this.settings.tenantSlug },
+        select: { id: true, currency: true },
+      });
+      if (!tenant) {
+        throw new SquareCatalogError(`No existe la marca "${this.settings.tenantSlug}"`);
+      }
       locked = await this.locks.withTryLock(syncLockKey(tenant.id), () =>
         this.run(tenant, dryRun, options.force ?? false),
       );
     } catch (error) {
-      // El panel muestra el último sync real que no se aplicó (el dry-run no cuenta).
-      if (!dryRun) this.status.failed(statusMessage(error));
+      // El panel muestra el último sync real que no se aplicó (el dry-run no cuenta), también si
+      // falló antes del lock (Square sin configurar, marca inexistente).
+      if (!dryRun) this.status.failed(statusOf(error));
       throw error;
     }
     if (!locked.acquired) {
@@ -243,6 +246,8 @@ export class SquareSyncService implements BeforeApplicationShutdown {
     if (location.currency && location.currency !== tenant.currency.trim()) {
       throw new SquareCatalogError(
         `La location de Square cobra en ${location.currency} y la marca está en ${tenant.currency}`,
+        'SQUARE_CURRENCY_MISMATCH',
+        { square: location.currency, brand: tenant.currency.trim() },
       );
     }
 
@@ -290,6 +295,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       throw new SquareCatalogError(
         `El menú "${menu.menuName ?? ''}" de Square no tiene ítems a la venta: no se sincroniza ` +
           '(revisa Square, o fuérzalo: el dueño desde el panel o el CLI con --force)',
+        'SYNC_GUARD_EMPTY_MENU',
       );
     }
     const linked = await this.prisma.menuItem.findMany({
@@ -303,6 +309,8 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       throw new SquareCatalogError(
         `El sync sacaría ${removed} de ${linked.length} ítems del menú: no se sincroniza ` +
           '(revisa Square, o fuérzalo: el dueño desde el panel o el CLI con --force)',
+        'SYNC_GUARD_TOO_MANY_REMOVALS',
+        { removed, total: linked.length },
       );
     }
   }
@@ -631,6 +639,8 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         throw new SquareCatalogError(
           `Hay ${unlinked.length} sucursales activas sin vincular a Square: vincula a mano la que ` +
             `corresponde a la location ${location.squareLocationId} (ver docs/square-integration.md)`,
+          'SQUARE_LOCATIONS_UNLINKED',
+          { count: unlinked.length },
         );
       }
       if (unlinked.length === 1) {
@@ -654,6 +664,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         throw new SquareCatalogError(
           `La location ${location.squareLocationId} de Square no tiene coordenadas: crea la ` +
             'sucursal en el panel y vincúlala a mano (ver docs/square-integration.md)',
+          'SQUARE_LOCATION_NO_COORDINATES',
         );
       }
       await this.limits.assertCanAddLocation(tenantId, tx);
@@ -722,13 +733,16 @@ function emptyResult(dryRun: boolean): SquareSyncResult {
   };
 }
 
-/** Texto para el panel: los errores de datos y de Square tal cual; el resto, genérico. */
-function statusMessage(error: unknown): string {
-  // Datos de Square o límite del plan al crear la sucursal: el mensaje ya es para el dueño.
-  if (error instanceof SquareCatalogError || error instanceof HttpException) return error.message;
-  if (error instanceof SquareApiError)
-    return 'Square no respondió bien; se reintenta en el próximo sync';
-  return 'Error interno al sincronizar con Square (ver logs de la API)';
+/** Motivo para el panel (código + números); el texto lo pone el panel en su idioma. */
+function statusOf(error: unknown): {
+  code: SquareSyncErrorCode;
+  params: Record<string, string | number>;
+} {
+  if (error instanceof SquareCatalogError) return { code: error.code, params: error.params };
+  if (error instanceof SquareApiError) return { code: 'SQUARE_UNAVAILABLE', params: {} };
+  // Límite del plan al crear la sucursal de Square.
+  if (error instanceof ForbiddenException) return { code: 'PLAN_LIMIT', params: {} };
+  return { code: 'SYNC_FAILED', params: {} };
 }
 
 function fmt(c: EntityCounts): string {

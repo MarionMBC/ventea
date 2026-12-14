@@ -169,6 +169,30 @@ export const staffMenuCategorySchema = z.object({
   items: z.array(staffMenuItemSchema),
 });
 
+/**
+ * Por qué no se aplicó un sync de Square (TASK-037). El panel lo traduce; `params` lleva los
+ * números del caso. Los dos `SYNC_GUARD_*` son el freno de vaciado: el dueño puede forzarlo.
+ */
+export const SQUARE_SYNC_ERROR_CODE = [
+  'SYNC_GUARD_EMPTY_MENU',
+  'SYNC_GUARD_TOO_MANY_REMOVALS',
+  'SQUARE_MENU_NOT_FOUND',
+  'SQUARE_CURRENCY_MISMATCH',
+  'SQUARE_LOCATIONS_UNLINKED',
+  'SQUARE_LOCATION_NO_COORDINATES',
+  'PLAN_LIMIT',
+  'SQUARE_UNAVAILABLE',
+  'SYNC_FAILED',
+] as const;
+export type SquareSyncErrorCode = (typeof SQUARE_SYNC_ERROR_CODE)[number];
+
+export const squareSyncErrorSchema = z.object({
+  code: z.enum(SQUARE_SYNC_ERROR_CODE),
+  params: z.record(z.string(), z.union([z.string(), z.number()])),
+  at: z.coerce.date(),
+});
+export type SquareSyncError = z.infer<typeof squareSyncErrorSchema>;
+
 /** `GET /api/staff/menu`: árbol completo, con inactivos y no disponibles (sin borrados). */
 export const staffMenuSchema = z.object({
   currency: z.string().length(3),
@@ -182,7 +206,7 @@ export const staffMenuSchema = z.object({
    * Último sync de Square que no se aplicó (freno de vaciado, Square caído, error de datos);
    * `null` si el último salió bien o el menú no es de Square. Se limpia con el próximo sync bueno.
    */
-  squareSyncError: z.object({ message: z.string(), at: z.coerce.date() }).nullable(),
+  squareSyncError: squareSyncErrorSchema.nullable(),
   categories: z.array(staffMenuCategorySchema),
   modifierGroups: z.array(staffModifierGroupSchema),
 });

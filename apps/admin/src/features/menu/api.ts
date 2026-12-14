@@ -93,6 +93,16 @@ export function useSaveCategory() {
   );
 }
 
+/**
+ * Aplica el sync de Square aunque lo frene el freno de vaciado (`force`, solo el dueño). Al
+ * terminar se recarga el menú (y con él `squareSyncError`).
+ */
+export function useForceSquareSync() {
+  return useMenuMutation((client) =>
+    client.request('/staff/square/sync', { method: 'POST', body: { force: true } }),
+  );
+}
+
 export function useDeleteCategory() {
   return useMenuMutation((client, id: string) =>
     client.request(`/staff/menu/categories/${enc(id)}`, { method: 'DELETE' }),

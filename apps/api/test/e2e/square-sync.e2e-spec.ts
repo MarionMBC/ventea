@@ -304,6 +304,64 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
     }
   });
 
+  it('foto de Square reemplazada en el panel: si Square quita la suya, la del panel se conserva', async () => {
+    const squarePng = await sharp({
+      create: { width: 300, height: 300, channels: 3, background: '#2e7de2' },
+    })
+      .png()
+      .toBuffer();
+    const panelPng = await sharp({
+      create: { width: 300, height: 300, channels: 3, background: '#2ee27d' },
+    })
+      .png()
+      .toBuffer();
+    const originalFetch = square.fetchImage.bind(square);
+    square.fetchImage = () => Promise.resolve({ buffer: squarePng, contentType: 'image/png' });
+    const image: SquareImage = {
+      type: 'IMAGE',
+      id: 'IMG_WINGS',
+      image_data: {
+        url: 'https://items-images-production.s3.us-west-2.amazonaws.com/files/wings.png',
+      },
+    };
+    square.objects.push(image);
+    const wings = square.item('Wings').item_data!;
+    wings.image_ids = ['IMG_WINGS'];
+    const wingsId = item(await fetchMenu(), 'Wings').id;
+    const stored = () =>
+      prisma.menuItem.findFirstOrThrow({ where: { tenantId: tenant.id, id: wingsId } });
+    try {
+      expect((await sync()).images.imported).toBe(1);
+      expect((await stored()).squareImageUrl).not.toBeNull();
+
+      const upload = await http()
+        .post('/api/staff/media')
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .attach('file', panelPng, { filename: 'wings.png', contentType: 'image/png' })
+        .expect(201);
+      await http()
+        .patch(`/api/staff/menu/items/${wingsId}`)
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({ imageUrl: (upload.body as { url: string }).url })
+        .expect(204);
+      const panelPhoto = (await stored()).imageUrl;
+      expect((await stored()).squareImageUrl).toBeNull();
+
+      // Square quita su foto: la del panel no se toca ni se libera.
+      wings.image_ids = [];
+      expect((await sync()).changes).toBe(0);
+      expect((await stored()).imageUrl).toBe(panelPhoto);
+      const hash = panelPhoto!.split('/').pop()!.replace('.webp', '');
+      expect(await prisma.mediaAsset.count({ where: { tenantId: tenant.id, hash } })).toBe(1);
+    } finally {
+      square.fetchImage = originalFetch;
+      square.objects = square.objects.filter((o) => o !== image);
+      delete wings.image_ids;
+    }
+  });
+
   it('freno de vaciado: 409 sin tocar nada, queda como aviso en el panel; force solo el dueño', async () => {
     const before = square.objects;
     const live = await prisma.menuItem.count({
@@ -330,7 +388,10 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
         }),
       ).toBe(live);
       const panel = staffMenuSchema.parse((await staffMenu(ownerToken)).body);
-      expect(panel.squareSyncError?.message).toMatch(/sacaría .* ítems/);
+      expect(panel.squareSyncError).toMatchObject({
+        code: 'SYNC_GUARD_TOO_MANY_REMOVALS',
+        params: { removed: Math.floor(live / 2) + 1, total: live },
+      });
 
       // Ningún ítem a la venta en el menú de Square.
       square.objects = before.filter((o) => o.type !== 'ITEM');
@@ -486,7 +547,8 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
 
     expect((await sync()).changes).toBe(0);
     expect((await stored()).imageUrl).toBe(photo);
-    expect(await prisma.mediaAsset.count({ where: { tenantId: tenant.id } })).toBe(1);
+    const hash = photo!.split('/').pop()!.replace('.webp', '');
+    expect(await prisma.mediaAsset.count({ where: { tenantId: tenant.id, hash } })).toBe(1);
   });
 
   it('lo que vino de Square: agotar, ordenar o borrar ítems y ordenar categorías → 409; grupos y opciones nuevos → 409', async () => {

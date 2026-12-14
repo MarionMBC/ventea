@@ -204,6 +204,20 @@
   background: var(--surface-3);
 }
 
+/* Aviso del último sync de Square que no se aplicó, con «Aplicar igual» (solo el dueño). */
+.square-sync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.square-sync p {
+  margin: 0;
+  flex: 1 1 320px;
+}
+
 /* Desactivado (menú administrado en Square): se ve el estado, atenuado y sin hover. */
 .switch:disabled {
   cursor: not-allowed;

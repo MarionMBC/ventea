@@ -357,6 +357,9 @@ export class StaffMenuService {
         data.imageUrl = imageRef
           ? await this.media.resolveOwnedRef(tenantId, imageRef, 'imageUrl', tx)
           : null;
+        // La foto deja de ser la de Square (TASK-037): si Square después quita la suya, el sync
+        // no toca esta. Mientras Square tenga foto, el próximo sync vuelve a poner la de Square.
+        data.squareImageUrl = null;
       }
       await tx.menuItem.updateMany({ where: { tenantId, id }, data });
 
