@@ -1,0 +1,2 @@
+Ledger TASK-037: rama agentic/TASK-037-2026-12-12-api-pedidos-web-de-invitado-pagados-con- @ c7d1329 · main antes del merge: 4b50daf
+revertir: git revert -m 1 c555347 · re-aplicar tras revertir: git revert <hash-del-revert>
