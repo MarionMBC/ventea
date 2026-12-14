@@ -19,6 +19,7 @@ import { ToastProvider } from './components/feedback/ToastProvider';
 import { AppStateProvider } from './features/AppStateProvider';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { t } from './i18n';
+import { payments } from './native/payment';
 import { push } from './native/push';
 import {
   CartPage,
@@ -69,11 +70,14 @@ import './theme/utilities.css';
 
 setupIonicReact();
 
-/** Tapping a push notification opens that order's tracking. */
-const PushBridge = () => {
+/** Tapping a push notification, or the app's own order link, opens that order's tracking. */
+const NativeBridge = () => {
   const navigate = useNavigate();
   useEffect(() => {
-    void push.init((orderId) => navigate(`/orders/${encodeURIComponent(orderId)}`));
+    const openOrder = (orderId: string) => navigate(`/orders/${encodeURIComponent(orderId)}`);
+    void push.init(openOrder);
+    /* `<bundleId>://orders/<id>`: the payment provider's return page (TASK-039). */
+    void payments.init(openOrder);
   }, [navigate]);
   return null;
 };
@@ -146,7 +150,7 @@ const App = () => {
         <AppStateProvider>
           <ToastProvider>
             <IonReactRouter>
-              <PushBridge />
+              <NativeBridge />
               <AppShell />
             </IonReactRouter>
           </ToastProvider>

@@ -33,6 +33,8 @@ export const SUBSCRIPTION_OPEN_ROUTES: { path: string; method: RequestMethod }[]
   { path: 'billing/{*path}', method: RequestMethod.ALL },
   { path: 'orders', method: RequestMethod.GET },
   { path: 'orders/:id', method: RequestMethod.GET },
+  // TASK-038: confirmar un pago que Square ya cobró.
+  { path: 'orders/:id/payment/refresh', method: RequestMethod.POST },
   { path: 'me', method: RequestMethod.GET },
   { path: 'devices/:id', method: RequestMethod.DELETE },
 ];

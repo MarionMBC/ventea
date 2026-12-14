@@ -43,6 +43,15 @@ export function toOrder(row: OrderRow): Order {
     pointsRedeemed: row.pointsRedeemed,
     placedAt: row.placedAt ?? row.createdAt,
     scheduledFor: row.scheduledFor,
+    // Cobro online (TASK-038): el link solo sirve mientras se espera el pago.
+    payment:
+      row.paymentProvider === 'square'
+        ? {
+            provider: 'square',
+            checkoutUrl: row.status === 'pending_payment' ? row.squareCheckoutUrl : null,
+            expiresAt: row.paymentExpiresAt,
+          }
+        : null,
   };
 }
 

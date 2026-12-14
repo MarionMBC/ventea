@@ -14,12 +14,14 @@ export type FindProduct = (id: string | undefined) => Product | undefined;
  * pickup", because every order is pickup for now.
  *   confirmed → received · preparing → kitchen · ready → onTheWay
  *   completed → delivered · cancelled → cancelled
- * `draft` and `pending_payment` never reach a customer today; if one ever
- * does, it sits on the first step rather than breaking the screen.
+ * `pending_payment` (online payment, TASK-039) is a state of its own —
+ * "Waiting for payment" — off the timeline: the kitchen has not got it yet.
+ * `draft` never reaches a customer; if one ever does, it sits on the first
+ * step rather than breaking the screen.
  */
 const statusMap: Record<ApiOrderStatus, OrderStatus> = {
   draft: 'received',
-  pending_payment: 'received',
+  pending_payment: 'awaitingPayment',
   confirmed: 'received',
   preparing: 'kitchen',
   ready: 'onTheWay',
@@ -29,8 +31,13 @@ const statusMap: Record<ApiOrderStatus, OrderStatus> = {
 
 export const mapOrderStatus = (status: ApiOrderStatus): OrderStatus => statusMap[status];
 
-/** The Orders "Active" filter: what the kitchen still has to hand over. */
-export const ACTIVE_ORDER_STATUSES: readonly ApiOrderStatus[] = ['confirmed', 'preparing', 'ready'];
+/** The Orders "Active" filter: what the kitchen still has to hand over, or the guest to pay. */
+export const ACTIVE_ORDER_STATUSES: readonly ApiOrderStatus[] = [
+  'pending_payment',
+  'confirmed',
+  'preparing',
+  'ready',
+];
 
 export const isActiveOrder = (order: Pick<ApiOrder, 'status'>): boolean =>
   ACTIVE_ORDER_STATUSES.includes(order.status);
@@ -70,6 +77,13 @@ export const mapOrderLine = (line: ApiOrderLine, findProduct?: FindProduct): Car
   lineTotal: line.totalCents / 100,
 });
 
+/**
+ * Already charged by Square (TASK-038): the API answers 409 ORDER_ALREADY_PAID to a cancel —
+ * the money would need a refund in Square — so the app never offers it.
+ */
+export const isPaidOnline = (order: Pick<ApiOrder, 'paymentStatus' | 'payment'>): boolean =>
+  order.paymentStatus === 'paid' || order.payment?.provider === 'square';
+
 export const mapOrder = (order: ApiOrder, findProduct?: FindProduct): Order => ({
   id: order.id,
   reference: order.code,
@@ -83,5 +97,11 @@ export const mapOrder = (order: ApiOrder, findProduct?: FindProduct): Order => (
   discount: order.discountCents / 100,
   pointsEarned: order.pointsEarned,
   pointsRedeemed: order.pointsRedeemed,
-  cancellable: order.status === 'confirmed',
+  cancellable: order.status === 'confirmed' && !isPaidOnline(order),
+  ...(order.status === 'pending_payment' && order.payment?.checkoutUrl
+    ? {
+        paymentUrl: order.payment.checkoutUrl,
+        ...(order.payment.expiresAt ? { paymentExpiresAt: order.payment.expiresAt } : {}),
+      }
+    : {}),
 });

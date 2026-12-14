@@ -155,6 +155,14 @@ export const en = {
   'checkout.tryLater': 'Please try again later.',
   'checkout.payAtPickup': 'Pay at pickup',
   'checkout.payAtPickupDescription': 'You pay at the counter when you collect your order.',
+  'checkout.pay': 'Pay {amount}',
+  'checkout.paying': 'Opening the payment',
+  'checkout.paymentInProgress': 'Finishing your payment',
+  'checkout.paymentInProgressDescription':
+    'Pay on Square’s page and come back to the app. We will show your order as soon as the payment is checked.',
+  'checkout.payOnline': 'Pay online with Square',
+  'checkout.payOnlineDescription':
+    'You pay on Square’s secure page; the app never sees your card. The restaurant starts your order once it is paid.',
   'checkout.points.title': 'Points',
   'checkout.points.toggle': 'Use my points',
   'checkout.points.redeeming': 'Redeeming {points} points on this order.',
@@ -180,10 +188,25 @@ export const en = {
     "We couldn't confirm this order automatically. Check your orders before starting over.",
   'order.error.menuChanged':
     'The menu changed while your order was being sent. Check your cart and place it again.',
+  'order.error.paymentUnavailable':
+    'The payment service is not answering. Retry in a moment — it won’t be charged twice.',
   'order.outcome.confirmed': 'Order {code} confirmed',
   'order.outcome.cancelled': 'Order {code} was cancelled',
   'order.outcome.completed': 'Order {code} was already picked up',
   'order.outcome.pending': 'Order {code} is not confirmed yet',
+  'order.outcome.awaitingPayment': 'Order {code} is waiting for your payment',
+  'order.payment.paid': 'Payment received. Order {code} confirmed',
+  'order.payment.notYet': 'We have not received the payment for order {code} yet',
+  'order.payNow': 'Pay now',
+  'order.payFailed': 'We could not open the payment',
+  'order.awaitingPaymentTitle': 'Complete your payment',
+  'order.confirmingPaymentTitle': 'We’re confirming your payment…',
+  'order.confirmingPaymentDescription':
+    'We’re checking your payment with the restaurant. This screen updates by itself.',
+  'order.awaitingPaymentDescription':
+    'The restaurant starts preparing your order once it is paid. Unpaid orders are cancelled automatically.',
+  'order.awaitingPaymentUntil':
+    'Pay before {time}, or the order is cancelled. The restaurant starts preparing it once it is paid.',
   'order.reference': 'Order #{code}',
   'order.details': 'Details',
   'order.reorder': 'Reorder',
@@ -216,6 +239,7 @@ export const en = {
   'orders.noActive': 'No active orders',
   'orders.noHistory': 'No past orders yet',
   'orders.emptyDescription': 'Once you place an order you will follow it here.',
+  'status.awaitingPayment': 'Waiting for payment',
   'status.received': 'Received',
   'status.kitchen': 'In the kitchen',
   'status.ready': 'Ready for pickup',

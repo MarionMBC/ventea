@@ -406,6 +406,29 @@ describe('api client', () => {
     });
   });
 
+  test.each([
+    [409, 'MENU_CHANGED'],
+    [502, 'PAYMENT_PROVIDER_UNAVAILABLE'],
+    [409, 'ORDER_ALREADY_PAID'],
+  ])('a %i with code %s keeps the code (TASK-039)', async (status, code) => {
+    const { client, fetchMock } = setup();
+    fetchMock.mockResolvedValueOnce(
+      json(status, { statusCode: status, message: 'Algo pasó', code }),
+    );
+
+    await expect(client.post('/api/orders', {})).rejects.toMatchObject({
+      status,
+      code,
+      serverMessages: ['Algo pasó'],
+    });
+  });
+
+  test('an error without a code has none', async () => {
+    const { client, fetchMock } = setup();
+    fetchMock.mockResolvedValueOnce(json(409, { statusCode: 409, message: 'x' }));
+    await expect(client.post('/api/orders', {})).rejects.toMatchObject({ code: undefined });
+  });
+
   test('a body that is not JSON still yields a readable error', async () => {
     const { client, fetchMock } = setup();
     fetchMock.mockResolvedValueOnce(new Response('<html>Bad gateway</html>', { status: 502 }));

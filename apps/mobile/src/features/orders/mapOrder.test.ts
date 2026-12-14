@@ -53,16 +53,16 @@ describe('order status mapping', () => {
     ['completed', 'delivered'],
     ['cancelled', 'cancelled'],
     ['draft', 'received'],
-    ['pending_payment', 'received'],
+    ['pending_payment', 'awaitingPayment'],
   ])('%s → %s', (api, view) => {
     expect(mapOrderStatus(api)).toBe(view);
   });
 
-  test('active = confirmed, preparing, ready', () => {
-    const active = (['confirmed', 'preparing', 'ready', 'completed', 'cancelled'] as const).filter(
-      (status) => isActiveOrder({ status }),
-    );
-    expect(active).toEqual(['confirmed', 'preparing', 'ready']);
+  test('active = waiting for payment, confirmed, preparing, ready', () => {
+    const active = (
+      ['pending_payment', 'confirmed', 'preparing', 'ready', 'completed', 'cancelled'] as const
+    ).filter((status) => isActiveOrder({ status }));
+    expect(active).toEqual(['pending_payment', 'confirmed', 'preparing', 'ready']);
   });
 
   test('tracking stops polling only on completed and cancelled', () => {
@@ -110,6 +110,31 @@ describe('mapOrder', () => {
   test('only a confirmed order can be cancelled', () => {
     expect(mapOrder(order()).cancellable).toBe(true);
     expect(mapOrder(order({ status: 'preparing' })).cancellable).toBe(false);
+  });
+
+  test('a confirmed order paid with Square cannot be cancelled (TASK-038)', () => {
+    const paid = { provider: 'square' as const, checkoutUrl: null, expiresAt: null };
+    expect(mapOrder(order({ paymentStatus: 'paid', payment: paid })).cancellable).toBe(false);
+    expect(mapOrder(order({ payment: paid })).cancellable).toBe(false);
+    expect(mapOrder(order({ paymentStatus: 'paid' })).cancellable).toBe(false);
+    expect(mapOrder(order({ payment: paid })).paymentUrl).toBeUndefined();
+  });
+
+  test('an order waiting for its online payment carries its checkout link (TASK-039)', () => {
+    const payment = {
+      provider: 'square' as const,
+      checkoutUrl: 'https://square.link/u/abc',
+      expiresAt: '2026-10-08T15:30:00.000Z',
+    };
+    const view = mapOrder(order({ status: 'pending_payment', paymentStatus: 'pending', payment }));
+    expect(view).toMatchObject({
+      status: 'awaitingPayment',
+      paymentUrl: 'https://square.link/u/abc',
+      paymentExpiresAt: '2026-10-08T15:30:00.000Z',
+      cancellable: false,
+    });
+    /* Once paid the link is gone, even if an API still sends it. */
+    expect(mapOrder(order({ payment })).paymentUrl).toBeUndefined();
   });
 
   test('lines take their photo from the current menu; a dish that left it keeps none', () => {

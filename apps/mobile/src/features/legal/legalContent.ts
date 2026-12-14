@@ -28,7 +28,7 @@ export interface LegalText {
 export const LEGAL_OPERATOR = 'Ventea';
 export const LEGAL_CONTACT_EMAIL = 'hola@ventea.tech';
 /** ISO date of the current version. */
-export const LEGAL_UPDATED = '2026-11-26';
+export const LEGAL_UPDATED = '2026-12-13';
 
 const en: Record<LegalDoc, LegalText> = {
   privacy: {
@@ -69,7 +69,7 @@ const en: Record<LegalDoc, LegalText> = {
       {
         title: 'Who we share it with',
         paragraphs: [
-          'We do not sell or rent personal data. We share it only with the providers the service needs, who process it on our behalf under confidentiality: cloud hosting for servers and databases, and the push notification services of Apple (APNs) and Google (Firebase Cloud Messaging). We may also disclose data when a competent authority requires it by law.',
+          'We do not sell or rent personal data. We share it only with the providers the service needs, who process it on our behalf under confidentiality: cloud hosting for servers and databases, the push notification services of Apple (APNs) and Google (Firebase Cloud Messaging) and, when the restaurant takes online payments, Square, which processes the payment and receives the order, its amount and the email and phone of your account. We may also disclose data when a competent authority requires it by law.',
         ],
       },
       {
@@ -135,7 +135,7 @@ const en: Record<LegalDoc, LegalText> = {
           'Prices, products and opening hours are set by the restaurant and may change; the price that applies is the one shown when you confirm the order.',
           'An order is accepted when the app confirms it. The restaurant may cancel an order it cannot prepare, and will tell you through the app.',
           'If the restaurant allows it, you can cancel an order from the app within the time shown on the order.',
-          'Payment is made at the restaurant, according to its methods.',
+          'If the restaurant takes online payments, you pay in the app on Square’s secure page when you place the order, and the restaurant starts preparing it once it is paid; an order left unpaid is cancelled automatically. Otherwise, payment is made at the restaurant, according to its methods.',
         ],
       },
       {
@@ -188,7 +188,7 @@ const en: Record<LegalDoc, LegalText> = {
       {
         title: 'Orders',
         bullets: [
-          'Orders are for pickup: choose the location, add your items and place the order. You pay at the restaurant; the app does not charge your card.',
+          'Orders are for pickup: choose the location, add your items and place the order. If the restaurant takes online payments, you pay on Square’s secure page right after (the app never sees your card); otherwise you pay at the restaurant.',
           'Open Orders in the app to follow the status of your order live. If you allowed notifications, we also tell you when it changes, for example when it is ready.',
           'To change or cancel an order, contact the restaurant or write to us as soon as possible.',
         ],
@@ -256,7 +256,7 @@ const es: Record<LegalDoc, LegalText> = {
       {
         title: 'Con quién los compartimos',
         paragraphs: [
-          'No vendemos ni alquilamos datos personales. Solo los compartimos con los proveedores que el servicio necesita, que los tratan por cuenta nuestra y con confidencialidad: el alojamiento en la nube de servidores y bases de datos, y los servicios de notificaciones de Apple (APNs) y Google (Firebase Cloud Messaging). También podemos entregarlos cuando una autoridad competente lo exija conforme a la ley.',
+          'No vendemos ni alquilamos datos personales. Solo los compartimos con los proveedores que el servicio necesita, que los tratan por cuenta nuestra y con confidencialidad: el alojamiento en la nube de servidores y bases de datos, los servicios de notificaciones de Apple (APNs) y Google (Firebase Cloud Messaging) y, cuando el restaurante cobra en línea, Square, que procesa el pago y recibe el pedido, su monto y el correo y el teléfono de tu cuenta. También podemos entregarlos cuando una autoridad competente lo exija conforme a la ley.',
         ],
       },
       {
@@ -322,7 +322,7 @@ const es: Record<LegalDoc, LegalText> = {
           'Los precios, productos y horarios los fija el restaurante y pueden cambiar; vale el precio que se muestra al confirmar el pedido.',
           'Un pedido queda aceptado cuando la app lo confirma. El restaurante puede cancelar un pedido que no pueda preparar, y te avisará por la app.',
           'Si el restaurante lo permite, puedes cancelar un pedido desde la app dentro del tiempo que indica el pedido.',
-          'El pago se hace en el restaurante, según sus medios de pago.',
+          'Si el restaurante cobra en línea, pagas en la app, en la página segura de Square, al hacer el pedido, y el restaurante lo prepara cuando está pagado; un pedido sin pagar se cancela solo. Si no, el pago se hace en el restaurante, según sus medios de pago.',
         ],
       },
       {
@@ -375,7 +375,7 @@ const es: Record<LegalDoc, LegalText> = {
       {
         title: 'Pedidos',
         bullets: [
-          'Los pedidos son para recoger: elige la sucursal, agrega tus productos y haz el pedido. El pago se hace en el restaurante; la app no cobra tu tarjeta.',
+          'Los pedidos son para recoger: elige la sucursal, agrega tus productos y haz el pedido. Si el restaurante cobra en línea, pagas justo después en la página segura de Square (la app nunca ve tu tarjeta); si no, pagas en el restaurante.',
           'Entra a Pedidos en la app para seguir el estado de tu pedido en vivo. Si permitiste las notificaciones, también te avisamos cuando cambia, por ejemplo cuando está listo.',
           'Para cambiar o cancelar un pedido, comunícate con el restaurante o escríbenos lo antes posible.',
         ],

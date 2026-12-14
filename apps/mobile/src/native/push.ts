@@ -92,7 +92,7 @@ export interface PushController {
 }
 
 /** Order ids are UUIDs; anything else in a notification is ignored. */
-const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Order id from a notification's data, or null when absent or malformed. */
 export const orderIdFromNotification = (

@@ -39,7 +39,8 @@ export function squareSettings(values: Record<string, string>): SquareSettings {
   return new SquareSettings(config);
 }
 
-type FailingMethod = 'calculateOrder' | 'createPaymentLink' | 'retrieveOrder' | 'listCatalog';
+type FailingMethod =
+  'calculateOrder' | 'createPaymentLink' | 'deletePaymentLink' | 'retrieveOrder' | 'listCatalog';
 
 /**
  * Square en memoria para los e2e (TASK-037/038). Calcula totales como Square (precio de la
@@ -103,8 +104,17 @@ export class FakeSquareClient implements SquareClient {
     const key = String(body.idempotency_key);
     const previous = this.byIdempotencyKey.get(key);
     if (previous) return Promise.resolve(structuredClone(previous));
-    this.linkBodies.push(body);
     const draft = body.order as Record<string, unknown>;
+    // Square real (sandbox, CA6): fulfillment y buyer_email juntos ⇒ 400 CONFLICTING_PARAMETERS.
+    const prepopulated = body.pre_populated_data as Record<string, unknown> | undefined;
+    if (Array.isArray(draft.fulfillments) && prepopulated?.buyer_email) {
+      return Promise.reject(
+        new SquareApiError(400, [
+          { code: 'CONFLICTING_PARAMETERS', category: 'INVALID_REQUEST_ERROR' },
+        ]),
+      );
+    }
+    this.linkBodies.push(body);
     const priced = this.price(draft);
     const orderId = `SQ_ORDER_${++this.seq}`;
     const order: SquareOrder = {
@@ -134,6 +144,7 @@ export class FakeSquareClient implements SquareClient {
   }
 
   deletePaymentLink(linkId: string): Promise<void> {
+    if (this.failing.has('deletePaymentLink')) return Promise.reject(new SquareApiError(500));
     const link = this.links.get(linkId);
     if (link) link.deleted = true;
     return Promise.resolve();
@@ -155,14 +166,17 @@ export class FakeSquareClient implements SquareClient {
   }
 
   /** El cliente paga la orden (lo que hace el checkout de Square). */
-  pay(orderId: string, amountCents?: number, status = 'COMPLETED'): SquarePayment {
+  /** Pago de la orden; `tipCents` va aparte como en Square (amount_money = sin propina). */
+  pay(orderId: string, amountCents?: number, status = 'COMPLETED', tipCents = 0): SquarePayment {
     const order = this.orders.get(orderId);
     if (!order) throw new Error(`No existe la orden ${orderId}`);
+    const amount = amountCents ?? order.total_money?.amount ?? 0;
     const payment: SquarePayment = {
       id: `PAY_${orderId}`,
       status,
       order_id: orderId,
-      amount_money: { amount: amountCents ?? order.total_money?.amount ?? 0, currency: 'USD' },
+      amount_money: { amount: amount - tipCents, currency: 'USD' },
+      total_money: { amount, currency: 'USD' },
     };
     this.payments.set(payment.id!, payment);
     order.tenders = [

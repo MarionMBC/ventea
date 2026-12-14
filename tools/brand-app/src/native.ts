@@ -99,7 +99,7 @@ export function setAndroidStrings(xml: string, appName: string, bundleId: string
     app_name: androidStringValue(appName),
     title_activity_main: androidStringValue(appName),
     package_name: bundleId,
-    custom_url_scheme: bundleId,
+    custom_url_scheme: appUrlScheme(bundleId),
   };
   let out = xml;
   for (const [name, value] of Object.entries(values)) {
@@ -176,6 +176,105 @@ export function setInfoPlistDisplayName(plist: string, appName: string): string 
     'Info.plist',
     'CFBundleDisplayName',
   );
+}
+
+/*
+ * Esquema de URL de la app = bundle id (TASK-039): la página de retorno del pago (Square) abre
+ * `<bundleId>://orders/<id>`. Sin él el pago no vuelve a la app (queda el webhook y el sondeo).
+ */
+
+const ANDROID_URL_SCHEME_FILTER = [
+  '            <intent-filter>',
+  '                <action android:name="android.intent.action.VIEW" />',
+  '                <category android:name="android.intent.category.DEFAULT" />',
+  '                <category android:name="android.intent.category.BROWSABLE" />',
+  '                <data android:scheme="@string/custom_url_scheme" />',
+  '            </intent-filter>',
+].join('\n');
+
+/**
+ * `AndroidManifest.xml`: intent-filter VIEW/BROWSABLE de MainActivity con el esquema
+ * `@string/custom_url_scheme` (que {@link setAndroidStrings} llena con el bundle id). La plantilla
+ * ya lo trae; si una copia vieja no, se agrega. Idempotente.
+ */
+export function ensureAndroidUrlScheme(manifest: string): string {
+  if (manifest.includes('android:scheme="@string/custom_url_scheme"')) return manifest;
+  const match = /(android:name="\.MainActivity"[\s\S]*?)\n[ \t]*<\/activity>/.exec(manifest);
+  if (!match?.[1]) throw new TemplateDriftError('AndroidManifest.xml', 'la activity .MainActivity');
+  const end = match.index + match[1].length;
+  return `${manifest.slice(0, end)}\n\n${ANDROID_URL_SCHEME_FILTER}${manifest.slice(end)}`;
+}
+
+/** Lo que RFC 3986 admite como esquema: letra inicial, luego letras, dígitos, `+`, `.` o `-`. */
+const URL_SCHEME = /^[a-z][a-z0-9+.-]*$/;
+
+/**
+ * Esquema de URL de la app a partir del bundle id, en minúsculas: los navegadores bajan el esquema
+ * a minúsculas y el intent-filter de Android lo compara tal cual. Falla con un bundle id que no
+ * sirve de esquema (p. ej. con `_`): el build saldría bien, pero el pago nunca volvería a la app.
+ */
+export function appUrlScheme(bundleId: string): string {
+  const scheme = bundleId.toLowerCase();
+  if (!URL_SCHEME.test(scheme)) {
+    throw new UsageError(
+      `El bundleId "${bundleId}" no sirve como esquema de URL (RFC 3986: empieza con letra y ` +
+        'solo usa a-z, 0-9, "+", "." o "-"; sin "_"). La página de pago de Square vuelve a ' +
+        '<bundleId>://orders/<id>: cambia el bundleId de la marca antes de generar la app.',
+    );
+  }
+  return scheme;
+}
+
+/** Nombres con que la entrada del esquema propio puede estar en `CFBundleURLTypes`. */
+const ownUrlTypeNames = (bundleId: string) =>
+  new Set(['$(PRODUCT_BUNDLE_IDENTIFIER)', bundleId, appUrlScheme(bundleId)]);
+
+/**
+ * `ios/App/App/Info.plist`: entrada de `CFBundleURLTypes` con el esquema de la app (bundle id en
+ * minúsculas, literal en vez del `$(PRODUCT_BUNDLE_IDENTIFIER)` de la plantilla). Solo toca su
+ * propia entrada (por `CFBundleURLName`): otros esquemas (Google Sign-In, etc.) quedan. Idempotente.
+ */
+export function setIosUrlScheme(plist: string, bundleId: string): string {
+  const scheme = plistEscape(appUrlScheme(bundleId));
+  const entry =
+    '<dict>\n' +
+    `\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>${plistEscape(bundleId)}</string>\n` +
+    '\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n' +
+    `\t\t\t\t<string>${scheme}</string>\n` +
+    '\t\t\t</array>\n\t\t</dict>';
+  const open = /<key>CFBundleURLTypes<\/key>\s*<array>/.exec(plist);
+  if (!open) {
+    return replaceRequired(
+      plist,
+      /<key>CFBundleShortVersionString<\/key>/,
+      `<key>CFBundleURLTypes</key>\n\t<array>\n\t\t${entry}\n\t</array>\n\t<key>CFBundleShortVersionString</key>`,
+      'Info.plist',
+      'CFBundleShortVersionString',
+    );
+  }
+  /* Las entradas son <dict> sin dicts adentro; la lista termina en el primer </array> suelto. */
+  const names = ownUrlTypeNames(bundleId);
+  let pos = open.index + open[0].length;
+  for (;;) {
+    const rest = plist.slice(pos);
+    const lead = rest.length - rest.trimStart().length;
+    if (rest.startsWith('</array>', lead)) {
+      /* No estaba: se agrega al final de la lista. */
+      return `${plist.slice(0, pos)}\n\t\t${entry}${plist.slice(pos)}`;
+    }
+    if (!rest.startsWith('<dict>', lead)) {
+      throw new TemplateDriftError('Info.plist', 'CFBundleURLTypes con entradas <dict>');
+    }
+    const start = pos + lead;
+    const end = plist.indexOf('</dict>', start);
+    if (end < 0) throw new TemplateDriftError('Info.plist', 'CFBundleURLTypes cerrado');
+    const dict = plist.slice(start, end + '</dict>'.length);
+    const name = /<key>CFBundleURLName<\/key>\s*<string>([^<]*)<\/string>/.exec(dict)?.[1];
+    if (name !== undefined && names.has(name.replace(/&amp;/g, '&'))) {
+      return `${plist.slice(0, start)}${entry}${plist.slice(end + '</dict>'.length)}`;
+    }
+    pos = end + '</dict>'.length;
+  }
 }
 
 const GOOGLE_PLIST_FILE_REF = 'FB0C0DE72FEB00010072D4E8';

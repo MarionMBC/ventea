@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ONLINE_PAYMENT_PROVIDER } from '../domain/enums.js';
 import { orderCancellationSchema } from './order-settings.js';
 import { rewardProgramSchema } from './rewards.js';
 import { publicRewardSchema } from './rewards-admin.js';
@@ -30,6 +31,11 @@ export const publicTenantSchema = z.object({
    * manda, y con el programa apagado viene vacío.
    */
   rewards: z.array(publicRewardSchema).optional(),
+  /**
+   * Cobro online de los pedidos de la app (TASK-038): `"square"` = se paga con Square al
+   * pedir; null = se paga en el local. Opcional: una API anterior no lo manda.
+   */
+  onlinePayment: z.enum(ONLINE_PAYMENT_PROVIDER).nullable().optional(),
 });
 
 export const openingHoursSchema = z.array(

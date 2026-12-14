@@ -2,6 +2,7 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  Logger,
   SetMetadata,
   type CanActivate,
   type ExecutionContext,
@@ -66,6 +67,8 @@ export class RateLimitStore {
  */
 @Injectable()
 export class RateLimitGuard implements CanActivate {
+  private readonly logger = new Logger(RateLimitGuard.name);
+
   constructor(
     private readonly reflector: Reflector,
     private readonly config: ConfigService,
@@ -112,12 +115,9 @@ export class RateLimitGuard implements CanActivate {
       .switchToHttp()
       .getResponse<Response>()
       .setHeader('Retry-After', String(Math.ceil(blocked.retryInMs! / 1000)));
-    throw new HttpException(
-      blocked.options.key === 'tenant'
-        ? 'Demasiados intentos para esta marca. Intenta de nuevo más tarde.'
-        : 'Demasiados intentos desde esta conexión. Intenta de nuevo más tarde.',
-      HttpStatus.TOO_MANY_REQUESTS,
-    );
+    // Sin la clave (IP o sesión): solo qué regla frenó, para ver ataques o topes cortos.
+    this.logger.warn(`429 en ${blocked.options.bucket} (${blocked.options.key ?? 'ip'})`);
+    throw new HttpException(rateLimitMessage(blocked.options.key), HttpStatus.TOO_MANY_REQUESTS);
   }
 
   private limitFor(options: RateLimitOptions): number {
@@ -125,6 +125,13 @@ export class RateLimitGuard implements CanActivate {
     const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
     return Number.isInteger(parsed) && parsed > 0 ? parsed : options.defaultPerHour;
   }
+}
+
+function rateLimitMessage(key: RateLimitOptions['key']): string {
+  if (key === 'tenant') return 'Demasiados intentos para esta marca. Intenta de nuevo más tarde.';
+  // Por sesión: el tope es de la cuenta, no de la conexión.
+  if (key === 'principal') return 'Demasiadas solicitudes. Intenta de nuevo en un momento.';
+  return 'Demasiados intentos desde esta conexión. Intenta de nuevo más tarde.';
 }
 
 function ipKey(request: Request): string {

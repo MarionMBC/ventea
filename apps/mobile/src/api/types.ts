@@ -50,6 +50,8 @@ export interface ApiErrorBody {
   statusCode: number;
   message: string | string[];
   error?: string;
+  /** Stable code for the client, e.g. `MENU_CHANGED`, `PAYMENT_PROVIDER_UNAVAILABLE` (TASK-039). */
+  code?: string;
 }
 
 /* ── Auth (contracts/auth.ts) ────────────────────────────────────────── */
@@ -137,6 +139,11 @@ export interface Tenant {
   orderCancellation?: { enabled: boolean; windowMinutes: number | null };
   /** Active catalog rewards (TASK-023); missing on older APIs, empty with the programme off. */
   rewards?: RewardCatalogEntry[];
+  /**
+   * Online payment (TASK-039): `square` = orders are paid in the app with a Square payment link
+   * before the kitchen gets them. null or missing (older APIs) = paid at the restaurant.
+   */
+  onlinePayment?: 'square' | null;
 }
 
 export interface OpeningHours {
@@ -241,6 +248,15 @@ export interface ApiOrderLine {
   notes: string | null;
 }
 
+/** Hosted checkout of an order waiting for its online payment (TASK-039). */
+export interface OrderPayment {
+  provider: 'square';
+  /** Square payment link, opened in the system browser; null once the order left `pending_payment`. */
+  checkoutUrl: string | null;
+  /** After this the API cancels the unpaid order. */
+  expiresAt: string | null;
+}
+
 export interface ApiOrder {
   id: string;
   /** Short code the counter calls out, e.g. `DB-4821`. */
@@ -258,6 +274,8 @@ export interface ApiOrder {
   pointsRedeemed: number;
   placedAt: string;
   scheduledFor: string | null;
+  /** Orders paid online (TASK-038): stays after payment, with `checkoutUrl` null. Absent on older APIs. */
+  payment?: OrderPayment | null;
 }
 
 /* ── Rewards (contracts/rewards.ts) ──────────────────────────────────── */

@@ -786,6 +786,57 @@
   color: var(--st-ready);
 }
 
+.status-chip--pending_payment {
+  background: var(--surface-3);
+  color: var(--text-muted);
+}
+
+/* Cobrado en Square y cancelado: el local tiene que reembolsar (TASK-038). */
+.refund-row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.refund-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--st-cancelled-bg);
+  color: var(--st-cancelled);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+/* Pedidos de la app esperando el pago online (TASK-038): informativo, sin acciones. */
+.awaiting {
+  margin-bottom: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.awaiting__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 12px 16px 4px;
+}
+
+.awaiting__head h2 {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.awaiting__hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
 .status-chip--cancelled {
   background: var(--st-cancelled-bg);
   color: var(--st-cancelled);

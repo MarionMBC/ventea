@@ -30,6 +30,9 @@ import { TenantMiddleware } from './modules/tenants/tenant.middleware';
 import { TenantsModule } from './modules/tenants/tenants.module';
 import { PrismaModule } from './prisma/prisma.module';
 
+/** Rutas de Square sin tenant en el request (sin prefijo `api`, regla de Nest 12). */
+const SQUARE_PUBLIC_ROUTES = ['webhooks/square', 'payments/square/return'];
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: ['../../.env'] }),
@@ -67,9 +70,11 @@ export class AppModule implements NestModule {
     //   platform/*  — registro y administración de la plataforma: cruzan tenants por definición
     //   media/*     — archivos públicos de medios (TASK-016): la marca va en la ruta, y un
     //                 `<img>` de la app nativa no puede mandar `X-Tenant-Slug`
+    //   webhooks/square, payments/square/return — Square (TASK-038): la marca sale de
+    //                 `SQUARE_TENANT_SLUG`; Square y el navegador no mandan `X-Tenant-Slug`
     consumer
       .apply(TenantMiddleware)
-      .exclude('health', 'platform/{*path}', 'media/{*path}')
+      .exclude('health', 'platform/{*path}', 'media/{*path}', ...SQUARE_PUBLIC_ROUTES)
       .forRoutes('*');
 
     // 402 a la API de una marca suspendida (ADR 0007). Corren después del de tenant (orden
@@ -78,7 +83,13 @@ export class AppModule implements NestModule {
     // Misma regla de Nest 12: sin prefijo `api`.
     consumer
       .apply(SubscriptionMiddleware)
-      .exclude('health', 'platform/{*path}', 'media/{*path}', ...SUBSCRIPTION_OPEN_ROUTES)
+      .exclude(
+        'health',
+        'platform/{*path}',
+        'media/{*path}',
+        ...SQUARE_PUBLIC_ROUTES,
+        ...SUBSCRIPTION_OPEN_ROUTES,
+      )
       .forRoutes('*');
     consumer.apply(SubscriptionStateMiddleware).forRoutes(...SUBSCRIPTION_OPEN_ROUTES);
   }

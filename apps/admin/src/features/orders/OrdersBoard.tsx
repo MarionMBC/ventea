@@ -5,6 +5,7 @@ import { IconAlert, IconInbox, IconRefresh, IconVolume, IconVolumeOff } from '@/
 
 import { useStaffLocations } from '@/features/locations/api';
 
+import { AwaitingPayment } from './AwaitingPayment';
 import { useNow, usePendingOrderIds } from './hooks';
 import { OrderCard } from './OrderCard';
 import { useOrdersContext } from './OrdersSection';
@@ -152,6 +153,8 @@ export function OrdersBoard() {
           </button>
         </div>
       </div>
+
+      <AwaitingPayment currency={currency} />
 
       {orders.length === 0 ? (
         <div className="state state--empty board__empty">
