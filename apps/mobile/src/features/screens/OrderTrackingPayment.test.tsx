@@ -154,15 +154,18 @@ describe('tracking an order waiting for its payment (TASK-039)', () => {
     expect(screen.queryByText('Complete your payment')).toBeNull();
   });
 
-  test('Pay now without a link on an order paid meanwhile shows it paid, no error', async () => {
-    const { calls } = mockApi({ current: apiOrder('pending_payment') });
+  test('no link (the API retired it, TASK-038): no Pay now, Cancel order still there', async () => {
+    mockApi({
+      current: apiOrder('pending_payment', {
+        payment: { provider: 'square', checkoutUrl: null, expiresAt: null },
+      }),
+    });
     renderTracking();
-    fireEvent.click(await screen.findByRole('button', { name: 'Pay now' }));
-
-    await waitFor(() => expect(calls).toContain(`POST /api/orders/${ORDER_ID}/payment/refresh`));
-    expect(await screen.findAllByText('Received')).not.toHaveLength(0);
+    expect(await screen.findByRole('button', { name: 'Cancel order' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pay now' })).toBeNull();
+    expect(screen.getByText('We’re confirming your payment…')).toBeInTheDocument();
+    expect(screen.queryByText('Complete your payment')).toBeNull();
     expect(browser.open).not.toHaveBeenCalled();
-    expect(screen.queryByText('We could not open the payment')).toBeNull();
   });
 
   test('a paid order shows no payment actions', async () => {

@@ -10,8 +10,10 @@ import { productionOrigins } from './cors-origins';
 
 async function bootstrap(): Promise<void> {
   // Logger con redacción de PAN/CVV (TASK-005): red de seguridad para cualquier log.
+  // rawBody: la firma del webhook de Square (TASK-038) va sobre el cuerpo crudo.
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: new RedactingLogger(),
+    rawBody: true,
   });
   const config = app.get(ConfigService);
 

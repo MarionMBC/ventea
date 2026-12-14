@@ -103,6 +103,13 @@ export const en = {
   'board.refreshing': 'Refreshing…',
   'board.emptyTitle': 'No active orders',
   'board.emptyBody': 'New orders show up here automatically.',
+  'awaiting.title': 'Awaiting payment',
+  'history.refundInSquare': 'Refund in Square',
+  'history.markRefunded': 'Mark refunded',
+  'history.markRefundedTitle': 'Mark order {code} as refunded?',
+  'history.markRefundedBody':
+    'Do this only after refunding {amount} in Square. Ventea does not move the money.',
+  'awaiting.hint': 'App orders not paid yet. They move to New once the customer pays.',
   'board.columns': 'Column to show',
   'board.columnEmpty': 'No orders',
   'board.columnHint.confirmed': 'New orders land here.',

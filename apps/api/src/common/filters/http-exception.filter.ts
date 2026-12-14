@@ -9,6 +9,14 @@ import {
   type ExceptionFilter,
 } from '@nestjs/common';
 import { planLimitSchema, type ApiErrorCode, type PlanLimit } from '@ventea/shared';
+
+/** Códigos sin detalle que pasan tal cual al cliente (cobro online, TASK-038). Lista blanca. */
+const PLAIN_ERROR_CODES: readonly ApiErrorCode[] = [
+  'MENU_CHANGED',
+  'PAYMENT_PROVIDER_UNAVAILABLE',
+  'ORDER_ALREADY_PAID',
+  'SQUARE_MANAGED_MENU',
+];
 import type { Response } from 'express';
 
 interface ErrorBody {
@@ -61,8 +69,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
         if (fields.code === 'plan_limit' && limit.success) {
           body.code = 'plan_limit';
           body.limit = limit.data;
-        } else if (fields.code === 'SQUARE_MANAGED_MENU') {
-          body.code = 'SQUARE_MANAGED_MENU';
+        } else if (PLAIN_ERROR_CODES.includes(fields.code as ApiErrorCode)) {
+          body.code = fields.code as ApiErrorCode;
         }
       }
       return body;

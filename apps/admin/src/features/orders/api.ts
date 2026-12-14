@@ -6,6 +6,7 @@ import { ACTIVE_STATUSES, HISTORY_STATUSES } from './transitions';
 
 export const ORDERS_QUERY_KEY = ['orders'] as const;
 export const ACTIVE_ORDERS_QUERY_KEY = [...ORDERS_QUERY_KEY, 'active'] as const;
+export const AWAITING_PAYMENT_QUERY_KEY = [...ORDERS_QUERY_KEY, 'awaiting-payment'] as const;
 export const historyQueryKey = (since: string) => [...ORDERS_QUERY_KEY, 'history', since] as const;
 
 const staffOrderListSchema = staffOrderSchema.array();
@@ -38,6 +39,18 @@ export async function fetchActiveOrders(
   return lists.flat();
 }
 
+/**
+ * Pedidos de la app esperando el pago online (TASK-038). No son de la cocina todavía: se
+ * muestran aparte, sin acciones, del más viejo al más nuevo.
+ */
+export async function fetchAwaitingPayment(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<StaffOrder[]> {
+  const orders = await listByStatus(client, 'pending_payment', {}, signal);
+  return orders.sort((a, b) => a.placedAt.getTime() - b.placedAt.getTime());
+}
+
 /** Medianoche local del dispositivo: «hoy» es el día del mostrador, no el de la API. */
 export function startOfLocalDay(now: Date): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -58,6 +71,14 @@ export async function fetchHistory(
     .flat()
     .filter((order) => order.placedAt.getTime() >= since.getTime())
     .sort((a, b) => b.placedAt.getTime() - a.placedAt.getTime());
+}
+
+/** El local ya reembolsó en Square el cobro de un pedido cancelado (TASK-038). */
+export function markOrderRefunded(client: ApiClient, orderId: string): Promise<StaffOrder> {
+  return client.request(`/staff/orders/${encodeURIComponent(orderId)}/refunded`, {
+    method: 'POST',
+    schema: staffOrderSchema,
+  });
 }
 
 export function updateOrderStatus(

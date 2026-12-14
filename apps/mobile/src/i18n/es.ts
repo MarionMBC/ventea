@@ -184,8 +184,10 @@ export const es: Record<MessageKey, string> = {
   'order.payment.notYet': 'Todavía no recibimos el pago del pedido {code}',
   'order.payNow': 'Pagar ahora',
   'order.payFailed': 'No pudimos abrir el pago',
-  'order.payRetry': 'Desliza hacia abajo para actualizar e inténtalo de nuevo.',
   'order.awaitingPaymentTitle': 'Completa tu pago',
+  'order.confirmingPaymentTitle': 'Estamos confirmando tu pago…',
+  'order.confirmingPaymentDescription':
+    'Estamos revisando tu pago con el restaurante. Esta pantalla se actualiza sola.',
   'order.awaitingPaymentDescription':
     'El restaurante prepara tu pedido cuando está pagado. Los pedidos sin pagar se cancelan solos.',
   'order.awaitingPaymentUntil':

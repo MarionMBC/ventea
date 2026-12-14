@@ -77,6 +77,13 @@ export const mapOrderLine = (line: ApiOrderLine, findProduct?: FindProduct): Car
   lineTotal: line.totalCents / 100,
 });
 
+/**
+ * Already charged by Square (TASK-038): the API answers 409 ORDER_ALREADY_PAID to a cancel —
+ * the money would need a refund in Square — so the app never offers it.
+ */
+export const isPaidOnline = (order: Pick<ApiOrder, 'paymentStatus' | 'payment'>): boolean =>
+  order.paymentStatus === 'paid' || order.payment?.provider === 'square';
+
 export const mapOrder = (order: ApiOrder, findProduct?: FindProduct): Order => ({
   id: order.id,
   reference: order.code,
@@ -90,8 +97,11 @@ export const mapOrder = (order: ApiOrder, findProduct?: FindProduct): Order => (
   discount: order.discountCents / 100,
   pointsEarned: order.pointsEarned,
   pointsRedeemed: order.pointsRedeemed,
-  cancellable: order.status === 'confirmed',
-  ...(order.status === 'pending_payment' && order.payment
-    ? { paymentUrl: order.payment.checkoutUrl, paymentExpiresAt: order.payment.expiresAt }
+  cancellable: order.status === 'confirmed' && !isPaidOnline(order),
+  ...(order.status === 'pending_payment' && order.payment?.checkoutUrl
+    ? {
+        paymentUrl: order.payment.checkoutUrl,
+        ...(order.payment.expiresAt ? { paymentExpiresAt: order.payment.expiresAt } : {}),
+      }
     : {}),
 });

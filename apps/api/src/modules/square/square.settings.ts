@@ -37,8 +37,11 @@ export class SquareSettings {
   readonly paymentTtlMin: number;
   /** Base pública de la API (`https://api.example.com`) para el `redirect_url` del cobro. */
   readonly publicApiUrl: string;
-  /** Esquema propio de la app para volver del navegador (`<scheme>://orders/<id>`). */
-  readonly appUrlScheme: string;
+  /**
+   * Esquema propio de la app para volver del navegador (`<scheme>://orders/<id>`): el bundle id
+   * en minúsculas (RFC 3986). null si `APP_URL_SCHEME` no es un esquema válido (sin link).
+   */
+  readonly appUrlScheme: string | null;
   /** Job de vencimiento de pagos (cada minuto). `false` en tests. */
   readonly paymentExpiryEnabled: boolean;
 
@@ -63,7 +66,8 @@ export class SquareSettings {
       1,
     );
     this.publicApiUrl = (get('PUBLIC_API_URL') || get('PUBLIC_ORIGIN')).replace(/\/+$/, '');
-    this.appUrlScheme = get('APP_URL_SCHEME') || DEFAULT_APP_URL_SCHEME;
+    const scheme = (get('APP_URL_SCHEME') || DEFAULT_APP_URL_SCHEME).toLowerCase();
+    this.appUrlScheme = /^[a-z][a-z0-9+.-]*$/.test(scheme) ? scheme : null;
     this.paymentExpiryEnabled = get('SQUARE_PAYMENT_EXPIRY_ENABLED') !== 'false';
   }
 

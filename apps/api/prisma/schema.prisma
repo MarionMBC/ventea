@@ -767,6 +767,10 @@ model Order {
   squareCheckoutUrl      String?
   /// Sin pagar a esta hora, el job de vencimiento lo cancela.
   paymentExpiresAt       DateTime?
+  /// Reembolso hecho en Square y marcado en el panel (TASK-038): cuándo y qué staff.
+  /// refundedByStaffId sin FK a propósito: es auditoría y debe sobrevivir al borrado del staff.
+  refundedAt             DateTime?
+  refundedByStaffId      String?
   placedAt               DateTime?
   completedAt            DateTime?
   createdAt              DateTime  @default(now())

@@ -1,4 +1,9 @@
-import { ConflictException, ForbiddenException, type ArgumentsHost } from '@nestjs/common';
+import {
+  BadGatewayException,
+  ConflictException,
+  ForbiddenException,
+  type ArgumentsHost,
+} from '@nestjs/common';
 
 import { HttpExceptionFilter } from '@/common/filters/http-exception.filter';
 
@@ -44,6 +49,26 @@ describe('HttpExceptionFilter', () => {
     expect(
       bodyOf(new ConflictException({ message: 'x', code: 'plan_limit', limit: { max: 'mucho' } })),
     ).toEqual({ statusCode: 409, message: 'x', error: 'Conflict' });
+  });
+
+  it.each([
+    [new ConflictException({ message: 'El menú cambió', code: 'MENU_CHANGED' }), 409],
+    [new ConflictException({ message: 'Ya pagado', code: 'ORDER_ALREADY_PAID' }), 409],
+    [
+      new BadGatewayException({
+        message: 'Square no responde',
+        code: 'PAYMENT_PROVIDER_UNAVAILABLE',
+      }),
+      502,
+    ],
+  ])('cobro online: %s pasa su code', (exception, statusCode) => {
+    const raw = exception.getResponse() as { message: string; code: string };
+    expect(bodyOf(exception)).toEqual({
+      statusCode,
+      message: raw.message,
+      error: statusCode === 409 ? 'Conflict' : 'Bad Gateway',
+      code: raw.code,
+    });
   });
 
   it('error común: sin code', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { ApiError } from '../../api/client';
 import type { ApiOrder } from '../../api/types';
-import { cancelUnlessPaid, payNowTarget } from './unpaidOrder';
+import { cancelUnlessPaid } from './unpaidOrder';
 
 const order = (status: ApiOrder['status'], extra: Partial<ApiOrder> = {}) =>
   ({ id: 'o-1', code: 'CH-1', status, ...extra }) as ApiOrder;
@@ -53,46 +53,5 @@ describe('cancelUnlessPaid', () => {
       status: 0,
     });
     expect(offline.cancel).not.toHaveBeenCalled();
-  });
-});
-
-describe('payNowTarget', () => {
-  const link = 'https://square.link/u/abc';
-
-  test('the link from the last read, without asking', async () => {
-    const refresh = vi.fn();
-    await expect(payNowTarget({ id: 'o-1', paymentUrl: link }, refresh)).resolves.toEqual({
-      kind: 'link',
-      url: link,
-    });
-    expect(refresh).not.toHaveBeenCalled();
-  });
-
-  test('no link: the payment check gives it', async () => {
-    const refresh = vi.fn(async () =>
-      order('pending_payment', {
-        payment: { provider: 'square', checkoutUrl: link, expiresAt: '2030-01-01T00:00:00Z' },
-      }),
-    );
-    await expect(payNowTarget({ id: 'o-1' }, refresh)).resolves.toEqual({
-      kind: 'link',
-      url: link,
-    });
-  });
-
-  test.each<ApiOrder['status']>(['confirmed', 'cancelled'])(
-    'no link and the order is %s now → settled, no error',
-    async (status) => {
-      await expect(payNowTarget({ id: 'o-1' }, async () => order(status))).resolves.toMatchObject({
-        kind: 'settled',
-        order: { status },
-      });
-    },
-  );
-
-  test('still unpaid and no link anywhere → missing', async () => {
-    await expect(
-      payNowTarget({ id: 'o-1' }, async () => order('pending_payment')),
-    ).resolves.toEqual({ kind: 'missing' });
   });
 });

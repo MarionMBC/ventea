@@ -12,14 +12,20 @@ interface PanelOptions {
   loggedIn?: boolean;
   /** Prepara la API falsa antes del primer render (errores desde la primera carga). */
   before?: (api: ReturnType<typeof createFakeApi>) => void;
+  /** Rol de la sesión (default: el de STAFF_SESSION, owner). */
+  role?: 'owner' | 'manager' | 'staff';
 }
 
 function renderPanel(orders: StaffOrder[], options: PanelOptions = {}) {
-  const { path = '/admin/orders', loggedIn = true, before } = options;
+  const { path = '/admin/orders', loggedIn = true, before, role } = options;
   const api = createFakeApi(orders);
   before?.(api);
   const session = createSessionStore(null);
-  if (loggedIn) session.set(STAFF_SESSION);
+  if (loggedIn) {
+    session.set(
+      role ? { ...STAFF_SESSION, staff: { ...STAFF_SESSION.staff, role } } : STAFF_SESSION,
+    );
+  }
   const client = createApiClient({ session, fetch: api.fetch });
   const queryClient = createQueryClient();
   queryClient.setDefaultOptions({ queries: { retry: false } });
@@ -86,13 +92,31 @@ describe('Tablero de pedidos', () => {
     expect(c.getByRole('button', { name: 'Start' })).toBeTruthy();
   });
 
-  it('pide los tres estados activos por separado', async () => {
+  it('pide los tres estados activos por separado (y los que esperan pago)', async () => {
     const { api } = renderPanel([makeOrder()]);
     await screen.findByText('Ana Pérez');
-    const statuses = api.calls
-      .filter((c) => c.path === '/api/staff/orders')
-      .map((c) => c.query.get('status'));
-    expect(statuses.sort()).toEqual(['confirmed', 'preparing', 'ready']);
+    await waitFor(() =>
+      expect(
+        api.calls
+          .filter((c) => c.path === '/api/staff/orders')
+          .map((c) => c.query.get('status'))
+          .sort(),
+      ).toEqual(['confirmed', 'pending_payment', 'preparing', 'ready']),
+    );
+  });
+
+  it('esperando pago (TASK-038): visible aparte, sin acciones de cocina', async () => {
+    renderPanel([
+      makeOrder({ code: 'CHC-9001', status: 'pending_payment' }),
+      makeOrder({ code: 'CHC-9002', status: 'confirmed' }),
+    ]);
+    const section = await screen.findByRole('region', { name: 'Awaiting payment' });
+    const s = within(section);
+    expect(s.getByText('CHC-9001')).toBeTruthy();
+    expect(s.queryByText('CHC-9002')).toBeNull();
+    expect(s.getByText('Awaiting payment', { selector: '.status-chip' })).toBeTruthy();
+    expect(s.queryByRole('button')).toBeNull();
+    expect(await screen.findByText('CHC-9002')).toBeTruthy();
   });
 
   it('avanza optimista: la tarjeta cambia de columna antes de que responda la API', async () => {
@@ -303,6 +327,101 @@ describe('Tablero de pedidos', () => {
     const since = new Date(historyCalls[0]!.query.get('since')!);
     expect(since.getHours()).toBe(0);
     expect(since.getMinutes()).toBe(0);
+  });
+});
+
+describe('Reembolso pendiente (TASK-038)', () => {
+  it('historial: cancelado + cobrado por Square muestra "Refund in Square"; los demás no', async () => {
+    const square = { provider: 'square' as const, checkoutUrl: null, expiresAt: null };
+    renderPanel(
+      [
+        makeOrder({
+          code: 'CHC-8101',
+          status: 'cancelled',
+          paymentStatus: 'paid',
+          payment: square,
+        }),
+        makeOrder({
+          code: 'CHC-8102',
+          status: 'cancelled',
+          paymentStatus: 'pending',
+          payment: square,
+        }),
+        makeOrder({
+          code: 'CHC-8103',
+          status: 'completed',
+          paymentStatus: 'paid',
+          payment: square,
+        }),
+      ],
+      { path: '/admin/orders/history' },
+    );
+    const refunded = (await screen.findByText('CHC-8101')).closest('li')!;
+    expect(within(refunded).getByText('Refund in Square')).toBeTruthy();
+    expect(screen.getAllByText('Refund in Square')).toHaveLength(1);
+  });
+
+  it('"Mark refunded" avisa a la API y el aviso desaparece', async () => {
+    const square = { provider: 'square' as const, checkoutUrl: null, expiresAt: null };
+    const order = makeOrder({
+      code: 'CHC-8201',
+      status: 'cancelled',
+      paymentStatus: 'paid',
+      payment: square,
+    });
+    const { api } = renderPanel([order], { path: '/admin/orders/history' });
+    api.setOverride((req) => {
+      if (req.method === 'POST' && req.path === `/api/staff/orders/${order.id}/refunded`) {
+        const stored = api.state.orders.find((o) => o.id === order.id)!;
+        stored.paymentStatus = 'refunded';
+        return json(stored);
+      }
+      return undefined;
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark refunded' }));
+    // Confirmación antes de tocar la API.
+    const dialog = await screen.findByRole('dialog', { name: 'Mark order CHC-8201 as refunded?' });
+    expect(api.count('POST', `/api/staff/orders/${order.id}/refunded`)).toBe(0);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Mark refunded' }));
+    await waitFor(() => expect(screen.queryByText('Refund in Square')).toBeNull());
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(api.count('POST', `/api/staff/orders/${order.id}/refunded`)).toBe(1);
+  });
+
+  it('si la API falla, el diálogo muestra el error y el aviso sigue', async () => {
+    const square = { provider: 'square' as const, checkoutUrl: null, expiresAt: null };
+    const order = makeOrder({
+      code: 'CHC-8301',
+      status: 'cancelled',
+      paymentStatus: 'paid',
+      payment: square,
+    });
+    const { api } = renderPanel([order], { path: '/admin/orders/history', role: 'manager' });
+    api.setOverride((req) =>
+      req.method === 'POST' ? apiError(409, 'El pedido no tiene un cobro de Square') : undefined,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark refunded' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Mark refunded' }));
+    expect(await within(dialog).findByRole('alert')).toBeTruthy();
+    expect(screen.getByText('Refund in Square')).toBeTruthy();
+  });
+
+  it('rol staff: ve el aviso pero no "Mark refunded"', async () => {
+    const square = { provider: 'square' as const, checkoutUrl: null, expiresAt: null };
+    renderPanel(
+      [
+        makeOrder({
+          code: 'CHC-8401',
+          status: 'cancelled',
+          paymentStatus: 'paid',
+          payment: square,
+        }),
+      ],
+      { path: '/admin/orders/history', role: 'staff' },
+    );
+    expect(await screen.findByText('Refund in Square')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Mark refunded' })).toBeNull();
   });
 });
 

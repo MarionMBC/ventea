@@ -4,7 +4,7 @@ import { ORDER_ALREADY_PAID } from './placeOrder';
 
 /**
  * Guest actions on an order waiting for its online payment (TASK-039). The poll can be seconds
- * behind the provider (the webhook not in yet), so both ask the API to check the payment before
+ * behind the provider (the webhook not in yet), so cancelling asks the API to check the payment before
  * acting on "unpaid".
  */
 
@@ -39,22 +39,4 @@ export const cancelUnlessPaid = async (
     }
     throw error;
   }
-};
-
-/** Where "Pay now" goes: the checkout link, or the order itself if it is no longer unpaid. */
-export type PayNowTarget =
-  | { kind: 'link'; url: string }
-  | { kind: 'settled'; order: Pick<ApiOrder, 'code' | 'status'> }
-  | { kind: 'missing' };
-
-/** The link the last read carried, else the payment check's (which may say it was paid). */
-export const payNowTarget = async (
-  order: { id: string; paymentUrl?: string },
-  refresh: UnpaidDeps['refresh'],
-): Promise<PayNowTarget> => {
-  if (order.paymentUrl) return { kind: 'link', url: order.paymentUrl };
-  const checked = await refresh(order.id);
-  if (checked.status !== 'pending_payment') return { kind: 'settled', order: checked };
-  const url = checked.payment?.checkoutUrl;
-  return url ? { kind: 'link', url } : { kind: 'missing' };
 };

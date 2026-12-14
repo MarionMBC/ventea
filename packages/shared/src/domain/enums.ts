@@ -24,6 +24,10 @@ export type FulfillmentType = (typeof FULFILLMENT_TYPE)[number];
 export const PAYMENT_STATUS = ['pending', 'authorized', 'paid', 'refunded', 'failed'] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUS)[number];
 
+/** Pasarela del cobro online del pedido (TASK-038). */
+export const ONLINE_PAYMENT_PROVIDER = ['square'] as const;
+export type OnlinePaymentProvider = (typeof ONLINE_PAYMENT_PROVIDER)[number];
+
 /**
  * Roles dentro de un tenant. `platform_admin` es el único rol que cruza tenants
  * (nosotros, los que vendemos el SaaS) y vive fuera de la membresía a un tenant.

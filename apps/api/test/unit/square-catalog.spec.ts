@@ -12,6 +12,7 @@ import {
   type SquareLocation,
   type SquareModifierList,
 } from '@/modules/square/square-catalog';
+import { SquareSettings } from '@/modules/square/square.settings';
 
 const LOC = 'L_CAROLINA';
 const fixture = JSON.parse(
@@ -239,5 +240,21 @@ describe('safeImageUrl', () => {
     ['https://items-images-production.s3-s3.amazonaws.com/a.png', false],
   ])('%s → %s', (url, ok) => {
     expect(safeImageUrl(url) !== null).toBe(ok);
+  });
+});
+
+describe('SquareSettings.appUrlScheme', () => {
+  const settingsWith = (scheme: string) =>
+    new SquareSettings({
+      get: (key: string) => (key === 'APP_URL_SCHEME' ? scheme : undefined),
+    } as never);
+
+  it('bundle id en minúsculas; inválido → null', () => {
+    expect(settingsWith('com.CarolinaHotChicken.App').appUrlScheme).toBe(
+      'com.carolinahotchicken.app',
+    );
+    expect(settingsWith('').appUrlScheme).toBe('com.carolinahotchicken.app');
+    expect(settingsWith('javascript:alert(1)//').appUrlScheme).toBeNull();
+    expect(settingsWith('1app').appUrlScheme).toBeNull();
   });
 });

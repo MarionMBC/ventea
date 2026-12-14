@@ -20,7 +20,7 @@ import { canCancelNow, useCancellationPolicy, useClock } from '../orders/cancell
 import { isTerminalOrder, mapOrder } from '../orders/mapOrder';
 import type { ApiOrder } from '../../api/types';
 import { paymentOutcome } from '../orders/placeOrder';
-import { cancelUnlessPaid, payNowTarget } from '../orders/unpaidOrder';
+import { cancelUnlessPaid } from '../orders/unpaidOrder';
 import { useMenu } from '../menu/useMenu';
 import { useResource } from '../useResource';
 import { ScreenShell } from './ScreenShell';
@@ -163,18 +163,14 @@ export const OrderTrackingScreen = ({
     showToast({ message: outcome.message, tone: outcome.tone });
   };
 
-  const pay = async () => {
+  /* "Pay now" only shows with a link (no link = the API retired it, TASK-038). */
+  const pay = async (url: string) => {
     setPaying(true);
     setPayError(undefined);
     try {
       /* Paid or cancelled meanwhile is news, not an error: say so and show it. */
-      const target = await payNowTarget(order, refreshOrderPayment);
-      if (target.kind === 'settled') showChecked(target.order);
-      else if (target.kind === 'missing') setPayError(t('order.payRetry'));
-      else {
-        const checked = await payments.pay(order.id, target.url);
-        if (checked) showChecked(checked);
-      }
+      const checked = await payments.pay(order.id, url);
+      if (checked) showChecked(checked);
     } catch (error) {
       setPayError(errorText(error));
     } finally {
@@ -228,7 +224,8 @@ export const OrderTrackingScreen = ({
             >
               {t('order.cancel')}
             </Button>
-            {awaitingPayment && (
+            {/* Sin link (la API ya lo retiró) no hay "Pay now": solo queda cancelar o esperar. */}
+            {awaitingPayment && order.paymentUrl && (
               <Button
                 variant="primary"
                 size="md"
@@ -236,7 +233,7 @@ export const OrderTrackingScreen = ({
                 loading={paying}
                 loadingLabel={t('checkout.paying')}
                 disabled={cancelling}
-                onClick={() => void pay()}
+                onClick={() => void pay(order.paymentUrl!)}
               >
                 {t('order.payNow')}
               </Button>
@@ -276,7 +273,13 @@ export const OrderTrackingScreen = ({
             {resource.error}
           </InlineAlert>
         )}
-        {awaitingPayment && (
+        {awaitingPayment && !order.paymentUrl && (
+          /* Link retired (being cancelled or expiring): the API is settling it with Square. */
+          <InlineAlert tone="info" title={t('order.confirmingPaymentTitle')}>
+            {t('order.confirmingPaymentDescription')}
+          </InlineAlert>
+        )}
+        {awaitingPayment && order.paymentUrl && (
           <InlineAlert tone="warning" title={t('order.awaitingPaymentTitle')}>
             {order.paymentExpiresAt
               ? t('order.awaitingPaymentUntil', {
