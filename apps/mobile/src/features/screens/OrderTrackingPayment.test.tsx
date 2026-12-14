@@ -163,6 +163,8 @@ describe('tracking an order waiting for its payment (TASK-039)', () => {
     renderTracking();
     expect(await screen.findByRole('button', { name: 'Cancel order' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Pay now' })).toBeNull();
+    expect(screen.getByText('We’re confirming your payment…')).toBeInTheDocument();
+    expect(screen.queryByText('Complete your payment')).toBeNull();
     expect(browser.open).not.toHaveBeenCalled();
   });
 

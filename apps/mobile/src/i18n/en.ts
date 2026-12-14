@@ -199,8 +199,10 @@ export const en = {
   'order.payment.notYet': 'We have not received the payment for order {code} yet',
   'order.payNow': 'Pay now',
   'order.payFailed': 'We could not open the payment',
-  'order.payRetry': 'Pull down to refresh and try again.',
   'order.awaitingPaymentTitle': 'Complete your payment',
+  'order.confirmingPaymentTitle': 'We’re confirming your payment…',
+  'order.confirmingPaymentDescription':
+    'We’re checking your payment with the restaurant. This screen updates by itself.',
   'order.awaitingPaymentDescription':
     'The restaurant starts preparing your order once it is paid. Unpaid orders are cancelled automatically.',
   'order.awaitingPaymentUntil':
