@@ -20,6 +20,8 @@ import { PAYMENT_GATEWAY, type PaymentGateway } from '@/modules/billing/gateway/
 import { importMenu, type MenuImportOptions } from '@/modules/catalog/menu-import';
 import { MAIL_TRANSPORT, type MailTransport } from '@/modules/mail/mail-transport';
 import { PUSH_TRANSPORT, type PushTransport } from '@/modules/push/push-transport';
+import { SQUARE_CLIENT, type SquareClient } from '@/modules/square/square.client';
+import { SquareSettings as SquareSettingsClass } from '@/modules/square/square.settings';
 
 export const STAFF_PASSWORD = 'staff-password-123';
 export const CUSTOMER_PASSWORD = 'customer-password-123';
@@ -29,16 +31,27 @@ export const CUSTOMER_PASSWORD = 'customer-password-123';
  * pasarela de cobro (FakeGateway); sin él rige `BILLING_MODE` (manual en env.cjs). `push`
  * reemplaza el transporte de notificaciones (FakePushTransport, TASK-016). `mail` reemplaza el
  * transporte de correo (FakeMailTransport, TASK-021); sin él rige `SMTP_URL` (vacía: no-op).
+ * `square` reemplaza el cliente y la config de Square (TASK-037/038); sin él Square está apagado.
  */
 export async function createApp(
-  options: { gateway?: PaymentGateway; push?: PushTransport; mail?: MailTransport } = {},
+  options: {
+    gateway?: PaymentGateway;
+    push?: PushTransport;
+    mail?: MailTransport;
+    square?: { client: SquareClient; settings: SquareSettingsClass };
+  } = {},
 ): Promise<INestApplication> {
   const builder = Test.createTestingModule({ imports: [AppModule] });
   if (options.gateway) builder.overrideProvider(PAYMENT_GATEWAY).useValue(options.gateway);
   if (options.push) builder.overrideProvider(PUSH_TRANSPORT).useValue(options.push);
   if (options.mail) builder.overrideProvider(MAIL_TRANSPORT).useValue(options.mail);
+  if (options.square) {
+    builder.overrideProvider(SQUARE_CLIENT).useValue(options.square.client);
+    builder.overrideProvider(SquareSettingsClass).useValue(options.square.settings);
+  }
   const moduleRef = await builder.compile();
-  const app = moduleRef.createNestApplication();
+  // rawBody como en main.ts: la firma del webhook de Square va sobre el cuerpo crudo.
+  const app = moduleRef.createNestApplication({ rawBody: true });
   app.setGlobalPrefix('api');
   await app.init();
   return app;

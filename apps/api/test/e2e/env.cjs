@@ -43,6 +43,14 @@ Object.assign(process.env, {
   MAIL_RATE_LIMIT_PER_MINUTE: '',
   MAIL_SCHEDULER_ENABLED: 'false',
   LIFECYCLE_EMAILS_INTERVAL_MINUTES: '',
+  // Square (TASK-037/038): apagado. Los tests que lo usan inyectan cliente fake y config propia.
+  SQUARE_ACCESS_TOKEN: '',
+  SQUARE_LOCATION_ID: '',
+  SQUARE_TENANT_SLUG: '',
+  SQUARE_SYNC_INTERVAL_MIN: '0',
+  SQUARE_PAYMENT_EXPIRY_ENABLED: 'false',
+  SQUARE_WEBHOOK_SIGNATURE_KEY: '',
+  SQUARE_WEBHOOK_URL: '',
 });
 
 module.exports = { E2E_DATABASE_URL };

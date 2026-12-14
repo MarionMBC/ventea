@@ -116,6 +116,15 @@ img {
   background: var(--surface-2);
 }
 
+/* Un fantasma blanco atenuado no se distingue de uno activo: desactivado pierde el relieve y
+   queda sobre gris. La atenuación es la de .btn:disabled y el color del texto no se toca (el
+   rojo de .btn--danger-text sigue rojo). */
+.btn--ghost:disabled {
+  background: var(--surface-3);
+  border-color: var(--border);
+  box-shadow: none;
+}
+
 .btn--ghost[aria-pressed='true'] {
   background: var(--text);
   border-color: var(--text);

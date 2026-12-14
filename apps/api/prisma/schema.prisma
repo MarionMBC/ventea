@@ -36,28 +36,28 @@ model PlatformAdmin {
 
 /// Una marca cliente del SaaS. Carolina Hot Chicken es el tenant #1, no un caso especial.
 model Tenant {
-  id              String           @id @default(uuid())
-  slug            String           @unique
-  name            String
-  currency        String           @db.Char(3)
-  timezone        String           @default("America/Santiago")
+  id                  String           @id @default(uuid())
+  slug                String           @unique
+  name                String
+  currency            String           @db.Char(3)
+  timezone            String           @default("America/Santiago")
   /// `false` = la marca no existe para nadie (404). La suspensión por falta de pago NO
   /// usa esto: es un estado de `Subscription` (402, el staff sigue entrando).
-  isActive        Boolean          @default(true)
+  isActive            Boolean          @default(true)
   /// Región donde vive la marca. La asigna la plataforma al registrarla (RegionService).
-  region          String           @default("hn-1")
-  createdVia      TenantCreatedVia @default(script)
+  region              String           @default("hn-1")
+  createdVia          TenantCreatedVia @default(script)
   /// Cancelación del pedido por el propio cliente desde la app. `customerCanCancel = false`
   /// la apaga; `cancelWindowMinutes` es el tiempo de gracia desde que se hizo el pedido
   /// (null = sin límite de tiempo, solo mientras el pedido siga «nuevo»).
-  customerCanCancel   Boolean @default(true)
-  cancelWindowMinutes Int?    @default(5)
+  customerCanCancel   Boolean          @default(true)
+  cancelWindowMinutes Int?             @default(5)
   /// Versión de términos y privacidad que aceptó el dueño al registrarse (TASK-007,
   /// `TERMS_VERSIONS` de @ventea/shared) y cuándo. Null en marcas creadas por script.
-  termsVersion    String?
-  termsAcceptedAt DateTime?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  termsVersion        String?
+  termsAcceptedAt     DateTime?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
 
   subscription        Subscription?
   billingEvents       BillingEvent[]
@@ -82,6 +82,7 @@ model Tenant {
   staffPasswordResets StaffPasswordReset[]
   emailMessages       EmailMessage[]
   rewardCatalog       RewardCatalogItem[]
+  squareWebhookEvents SquareWebhookEvent[]
 
   @@map("tenants")
 }
@@ -464,24 +465,27 @@ enum EmailStatus {
 // ─── Sucursales ──────────────────────────────────────────────────────────────
 
 model Location {
-  id            String   @id @default(uuid())
-  tenantId      String
-  name          String
-  address       String
-  latitude      Float
-  longitude     Float
-  phone         String?
+  id               String   @id @default(uuid())
+  tenantId         String
+  name             String
+  address          String
+  latitude         Float
+  longitude        Float
+  phone            String?
   /// Horario semanal como JSON: [{ day: 0-6, opens: "11:00", closes: "23:00" }]
-  openingHours  Json?
-  isActive      Boolean  @default(true)
+  openingHours     Json?
+  isActive         Boolean  @default(true)
   /// Recibe pedidos de la app (TASK-022). Activa pero sin pedidos = se muestra, no vende.
-  acceptsOrders Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  acceptsOrders    Boolean  @default(true)
+  /// Location de Square vinculada (TASK-037). La crea/actualiza el sync de catálogo.
+  squareLocationId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   tenant Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   orders Order[]
 
+  @@unique([tenantId, squareLocationId])
   @@index([tenantId, isActive])
   @@map("locations")
 }
@@ -496,10 +500,13 @@ model MenuCategory {
   isActive  Boolean   @default(true)
   /// Soft-delete (TASK-016): solo cuando conserva ítems borrados con pedidos (FK Restrict).
   deletedAt DateTime?
+  /// Categoría de Square de la que se sincroniza (TASK-037). Null = creada en Ventea.
+  squareId  String?
 
   tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   items  MenuItem[]
 
+  @@unique([tenantId, squareId])
   @@index([tenantId, sortOrder])
   @@map("menu_categories")
 }
@@ -521,6 +528,15 @@ model MenuItem {
   sortOrder           Int       @default(0)
   /// Soft-delete (TASK-016): un ítem con pedidos no se borra; sale del menú y del panel.
   deletedAt           DateTime?
+  /// Ítem de Square (TASK-037) y su variación por defecto (la más barata): lo que se manda a
+  /// Square al cobrar si el cliente no elige tamaño. Null = creado en Ventea.
+  squareItemId        String?
+  squareVariationId   String?
+  /// URL de la imagen de Square (la importada, o la que Square tiene si manda la del panel).
+  squareImageUrl      String?
+  /// La foto la puso el staff en el panel (TASK-037): gana sobre la de Square; el sync no la
+  /// toca ni la libera. Quitarla en el panel vuelve a `false` y la de Square regresa.
+  imageFromPanel      Boolean   @default(false)
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
@@ -530,22 +546,27 @@ model MenuItem {
   orderLines     OrderLine[]
   rewardItems    RewardCatalogItem[]
 
+  @@unique([tenantId, squareItemId])
   @@index([tenantId, categoryId])
   @@index([tenantId, isAvailable])
   @@map("menu_items")
 }
 
 model ModifierGroup {
-  id        String @id @default(uuid())
+  id        String  @id @default(uuid())
   tenantId  String
   name      String
-  minSelect Int    @default(0)
-  maxSelect Int    @default(1)
+  minSelect Int     @default(0)
+  maxSelect Int     @default(1)
+  /// Origen en Square (TASK-037): id de la lista de modificadores (`<id>` o `<id>@<min>-<max>`
+  /// si un ítem la usa con otro mínimo/máximo) o `<itemId>:size` para los tamaños.
+  squareId  String?
 
   tenant  Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   options ModifierOption[]
   items   MenuItemModifierGroup[]
 
+  @@unique([tenantId, squareId])
   @@index([tenantId])
   @@map("modifier_groups")
 }
@@ -559,11 +580,15 @@ model ModifierOption {
   priceDeltaCents Int     @default(0)
   isAvailable     Boolean @default(true)
   sortOrder       Int     @default(0)
+  /// Id del modificador de Square, o de la variación si el grupo es de tamaños (TASK-037).
+  /// Único dentro del grupo: una lista partida por min/max repite sus modificadores.
+  squareId        String?
 
   tenant           Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   group            ModifierGroup     @relation(fields: [groupId], references: [id], onDelete: Cascade)
   orderLineOptions OrderLineOption[]
 
+  @@unique([tenantId, groupId, squareId])
   @@index([tenantId, groupId])
   @@map("modifier_options")
 }
@@ -735,6 +760,13 @@ model Order {
   /// sha256 del cuerpo validado: misma clave con otro cuerpo es un error del cliente.
   idempotencyRequestHash String?
   scheduledFor           DateTime?
+  /// Cobro online (TASK-038). `paymentProvider` null = se paga en el local.
+  paymentProvider        String?
+  squareOrderId          String?
+  squarePaymentLinkId    String?
+  squareCheckoutUrl      String?
+  /// Sin pagar a esta hora, el job de vencimiento lo cancela.
+  paymentExpiresAt       DateTime?
   placedAt               DateTime?
   completedAt            DateTime?
   createdAt              DateTime  @default(now())
@@ -748,11 +780,14 @@ model Order {
 
   @@unique([tenantId, code])
   @@unique([tenantId, customerId, idempotencyKey])
+  @@unique([tenantId, squareOrderId])
   @@index([tenantId, status])
   @@index([tenantId, customerId, placedAt])
   @@index([tenantId, locationId, placedAt])
   /// Reportes (TASK-023): rango de fechas de toda la marca, sin filtro de sucursal.
   @@index([tenantId, placedAt])
+  /// Job de vencimiento de pagos (TASK-038).
+  @@index([status, paymentExpiresAt])
   @@map("orders")
 }
 
@@ -908,4 +943,18 @@ enum RewardLedgerReason {
   manual_adjustment
   expiration
   signup_bonus
+}
+
+/// Eventos de webhook de Square ya procesados (TASK-038): idempotencia por `event_id`.
+model SquareWebhookEvent {
+  id        String   @id @default(uuid())
+  tenantId  String
+  eventId   String
+  type      String
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, eventId])
+  @@map("square_webhook_events")
 }

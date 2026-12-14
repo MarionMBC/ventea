@@ -21,10 +21,12 @@ import {
   useSaveCategory,
   useSetAvailability,
   useStaffMenu,
+  useForceSquareSync,
 } from './api';
 import { ItemDrawer } from './ItemDrawer';
 import { MenuTree, type MoveDir, type TreeHandlers } from './MenuTree';
 import { GroupDrawer, ModifierGroups } from './ModifierGroups';
+import { SquareSyncNotice } from './SquareSyncNotice';
 
 type Tab = 'items' | 'groups';
 
@@ -96,6 +98,7 @@ export function MenuPage() {
   const setAvailability = useSetAvailability();
   const reorderCategories = useReorderCategories();
   const reorderItems = useReorderItems();
+  const forceSquareSync = useForceSquareSync();
 
   useEffect(() => {
     document.title = t('menu.pageTitle');
@@ -209,6 +212,10 @@ export function MenuPage() {
   const deletePending = deleteItem.isPending || deleteCategory.isPending || deleteGroup.isPending;
   const deleteError = deleteItem.error ?? deleteCategory.error ?? deleteGroup.error;
 
+  // Con Square el menú se crea allá (TASK-037): acá no se dan de alta ítems ni categorías.
+  const squareManaged = data?.menuSource === 'square';
+  const createDisabledTitle = squareManaged ? t('menu.squareManagedCreate') : undefined;
+
   const header = (
     <header className="page-head">
       <div className="page-head__text">
@@ -231,6 +238,8 @@ export function MenuPage() {
               <button
                 type="button"
                 className="btn btn--ghost"
+                disabled={squareManaged}
+                title={createDisabledTitle}
                 onClick={() => {
                   saveCategory.reset();
                   setCategoryForm({ category: null });
@@ -243,6 +252,8 @@ export function MenuPage() {
                 <button
                   type="button"
                   className="btn btn--primary"
+                  disabled={squareManaged}
+                  title={createDisabledTitle}
                   onClick={() =>
                     setEditing({ kind: 'item', item: null, categoryId: data.categories[0]!.id })
                   }
@@ -256,6 +267,8 @@ export function MenuPage() {
             <button
               type="button"
               className="btn btn--primary"
+              disabled={squareManaged}
+              title={createDisabledTitle}
               onClick={() => setEditing({ kind: 'group', group: null })}
             >
               <IconPlus size={18} />
@@ -360,6 +373,24 @@ export function MenuPage() {
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
+      {squareManaged && (
+        <p className="banner banner--info" role="note">
+          {t('menu.squareManaged')}
+        </p>
+      )}
+      {squareManaged && data.squareSyncError && (
+        <SquareSyncNotice
+          error={data.squareSyncError}
+          canForce={role === 'owner'}
+          forcing={forceSquareSync.isPending}
+          onForce={() =>
+            forceSquareSync.mutate(undefined, {
+              onSuccess: () => ok(t('squareSync.applied')),
+              onError: fail,
+            })
+          }
+        />
+      )}
       {!canEdit && <p className="banner banner--info">{t('menu.readOnly')}</p>}
 
       {tab === 'items' ? (
@@ -371,7 +402,7 @@ export function MenuPage() {
               </span>
               <h2>{t('menu.emptyTitle')}</h2>
               <p>{canEdit ? t('menu.emptyBody') : t('menu.emptyBodyReadOnly')}</p>
-              {canEdit && (
+              {canEdit && !squareManaged && (
                 <button
                   type="button"
                   className="btn btn--primary"
@@ -397,12 +428,16 @@ export function MenuPage() {
             </div>
           ) : (
             <>
-              {canEdit && !searching && <p className="menu__hint">{t('menu.reorderHint')}</p>}
+              {canEdit && !searching && !squareManaged && (
+                <p className="menu__hint">{t('menu.reorderHint')}</p>
+              )}
               <MenuTree
                 categories={visible}
                 allCategoryIds={data.categories.map((c) => c.id)}
                 currency={data.currency}
                 canEdit={canEdit}
+                canAddItems={canEdit && !squareManaged}
+                squareManaged={squareManaged}
                 canReorder={canEdit && !searching}
                 handlers={handlers}
               />
