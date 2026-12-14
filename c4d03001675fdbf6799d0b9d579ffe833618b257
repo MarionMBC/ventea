@@ -1,0 +1,2 @@
+Ledger TASK-038: rama agentic/TASK-038-2026-12-13-api-pagos-square-en-pedidos-de-la-app-pa @ 4a524a7 · main antes del merge: c555347
+revertir: git revert -m 1 c4d0300 · re-aplicar tras revertir: git revert <hash-del-revert>
