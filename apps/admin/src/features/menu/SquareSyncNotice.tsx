@@ -36,10 +36,15 @@ export function SquareSyncNotice({
   forcing: boolean;
   onForce: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, dateTime } = useI18n();
   return (
     <div className="banner banner--warn square-sync" role="alert">
-      <p>{t('squareSync.notApplied', { reason: t(REASON[error.code], error.params) })}</p>
+      <p>
+        {t('squareSync.notApplied', {
+          when: dateTime(error.at),
+          reason: t(REASON[error.code], error.params),
+        })}
+      </p>
       {canForce && FORCEABLE.has(error.code) && (
         <button
           type="button"

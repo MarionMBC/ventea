@@ -304,61 +304,101 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
     }
   });
 
-  it('foto de Square reemplazada en el panel: si Square quita la suya, la del panel se conserva', async () => {
-    const squarePng = await sharp({
-      create: { width: 300, height: 300, channels: 3, background: '#2e7de2' },
-    })
-      .png()
-      .toBuffer();
-    const panelPng = await sharp({
-      create: { width: 300, height: 300, channels: 3, background: '#2ee27d' },
-    })
-      .png()
-      .toBuffer();
+  it('la foto del panel gana sobre la de Square (reemplazo, cambio, baja en Square y baja en el panel)', async () => {
+    const png = (background: string) =>
+      sharp({ create: { width: 300, height: 300, channels: 3, background } })
+        .png()
+        .toBuffer();
+    const pngs = new Map([
+      ['wings-a.png', await png('#2e7de2')],
+      ['wings-b.png', await png('#e2b52e')],
+    ]);
+    const panelPng = await png('#2ee27d');
+    let downloads = 0;
     const originalFetch = square.fetchImage.bind(square);
-    square.fetchImage = () => Promise.resolve({ buffer: squarePng, contentType: 'image/png' });
-    const image: SquareImage = {
-      type: 'IMAGE',
-      id: 'IMG_WINGS',
-      image_data: {
-        url: 'https://items-images-production.s3.us-west-2.amazonaws.com/files/wings.png',
-      },
+    const image: SquareImage = { type: 'IMAGE', id: 'IMG_WINGS', image_data: {} };
+    const setSquareImage = (file: string) => {
+      image.image_data = {
+        url: `https://items-images-production.s3.us-west-2.amazonaws.com/files/${file}`,
+      };
     };
+    square.fetchImage = () => {
+      downloads += 1;
+      const file = image.image_data!.url!.split('/').pop()!;
+      return Promise.resolve({ buffer: pngs.get(file)!, contentType: 'image/png' });
+    };
+    setSquareImage('wings-a.png');
     square.objects.push(image);
     const wings = square.item('Wings').item_data!;
     wings.image_ids = ['IMG_WINGS'];
     const wingsId = item(await fetchMenu(), 'Wings').id;
     const stored = () =>
       prisma.menuItem.findFirstOrThrow({ where: { tenantId: tenant.id, id: wingsId } });
+    const assetExists = async (ref: string | null) =>
+      (await prisma.mediaAsset.count({
+        where: { tenantId: tenant.id, hash: ref!.split('/').pop()!.replace('.webp', '') },
+      })) === 1;
+    const patchImage = (imageUrl: string | null) =>
+      http()
+        .patch(`/api/staff/menu/items/${wingsId}`)
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({ imageUrl })
+        .expect(204);
     try {
       expect((await sync()).images.imported).toBe(1);
-      expect((await stored()).squareImageUrl).not.toBeNull();
+      const squarePhoto = (await stored()).imageUrl;
+      expect(squarePhoto).not.toBeNull();
 
+      // El panel reemplaza la foto de Square.
       const upload = await http()
         .post('/api/staff/media')
         .set('X-Tenant-Slug', tenant.slug)
         .set('Authorization', `Bearer ${ownerToken}`)
         .attach('file', panelPng, { filename: 'wings.png', contentType: 'image/png' })
         .expect(201);
-      await http()
-        .patch(`/api/staff/menu/items/${wingsId}`)
-        .set('X-Tenant-Slug', tenant.slug)
-        .set('Authorization', `Bearer ${ownerToken}`)
-        .send({ imageUrl: (upload.body as { url: string }).url })
-        .expect(204);
+      await patchImage((upload.body as { url: string }).url);
       const panelPhoto = (await stored()).imageUrl;
-      expect((await stored()).squareImageUrl).toBeNull();
+      expect(await stored()).toMatchObject({ imageFromPanel: true });
+      expect(panelPhoto).not.toBe(squarePhoto);
 
-      // Square quita su foto: la del panel no se toca ni se libera.
-      wings.image_ids = [];
+      // (a) Square conserva su foto: el sync no toca la del panel ni la libera.
       expect((await sync()).changes).toBe(0);
       expect((await stored()).imageUrl).toBe(panelPhoto);
-      const hash = panelPhoto!.split('/').pop()!.replace('.webp', '');
-      expect(await prisma.mediaAsset.count({ where: { tenantId: tenant.id, hash } })).toBe(1);
+      expect(await assetExists(panelPhoto)).toBe(true);
+
+      // (b) Square cambia su foto: sigue la del panel (ni se descarga la nueva).
+      setSquareImage('wings-b.png');
+      expect((await sync()).items.updated).toBe(1); // solo el seguimiento de la URL de Square
+      expect(await stored()).toMatchObject({
+        imageUrl: panelPhoto,
+        squareImageUrl: image.image_data!.url,
+      });
+      expect(downloads).toBe(1);
+      expect((await sync()).changes).toBe(0);
+
+      // (d) Square quita la suya: la del panel se conserva.
+      wings.image_ids = [];
+      await sync();
+      expect((await stored()).imageUrl).toBe(panelPhoto);
+      expect(await assetExists(panelPhoto)).toBe(true);
+
+      // (c) El panel quita su foto: el próximo sync trae la de Square.
+      wings.image_ids = ['IMG_WINGS'];
+      await patchImage(null);
+      expect(await stored()).toMatchObject({ imageUrl: null, imageFromPanel: false });
+      const back = await sync();
+      expect(back.images.imported).toBe(1);
+      const restored = await stored();
+      expect(restored.imageUrl).not.toBeNull();
+      expect(restored.imageUrl).not.toBe(panelPhoto);
+      expect(restored.squareImageUrl).toBe(image.image_data!.url);
+      expect((await sync()).changes).toBe(0);
     } finally {
       square.fetchImage = originalFetch;
       square.objects = square.objects.filter((o) => o !== image);
       delete wings.image_ids;
+      await sync();
     }
   });
 

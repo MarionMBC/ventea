@@ -39,9 +39,13 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
 ## Sync de catálogo (TASK-037): qué manda cada lado
 
 - **Square manda en el menú**: contenido (nombre, descripción, precio con `location_overrides.price_money` de la location
-  configurada, tamaños, modificadores en el `ordinal` del ítem, imagen), **disponibilidad** y **orden** de categorías e
-  ítems. Cada sync reemplaza lo editado en el panel para esos campos. Si Square quita una imagen que vino de Square, se
-  quita en Ventea y el medio se libera; si Square no tiene imagen, la foto subida en el panel se conserva.
+  configurada, tamaños, modificadores en el `ordinal` del ítem, imagen salvo la del panel), **disponibilidad** y
+  **orden** de categorías e ítems. Cada sync reemplaza lo editado en el panel para esos campos.
+- **La foto del panel gana** (decisión de producto): subir o reemplazar la foto de un ítem en el panel marca
+  `imageFromPanel`; desde ahí el sync no toca `imageUrl` aunque Square tenga, cambie o quite la suya (solo sigue la URL
+  de Square en `squareImageUrl`) y nunca libera esa foto. Quitar la foto en el panel apaga la marca y el próximo sync
+  trae la de Square. Sin foto del panel, Square manda: si cambia su imagen se reemplaza; si la quita, se quita y el
+  medio se libera. Solo se libera una foto que vino de Square.
 - **Propio de Ventea** (el sync lo fija solo al crear o vincular y después no lo pisa): la **pausa de la sucursal**
   (`isActive`/`acceptsOrders`) y **ocultar una categoría** (`isActive`). Al vincular o crear la sucursal de Square, las
   demás sucursales activas dejan de recibir pedidos; si después el staff reabre alguna, el sync no la vuelve a cerrar.
@@ -55,9 +59,7 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
   quedan bloqueados en todo el panel (categorías e ítems).
 - **`squareSyncError` es por réplica**: se guarda en memoria del proceso que corrió el sync (`code` + `params`, el panel
   lo traduce) y se pierde al reiniciar. Limitación aceptada: hoy la instalación de Carolina corre una sola réplica; con
-  varias, el aviso puede aparecer o no según la réplica que atienda el panel. Una foto que el staff reemplaza en el
-  panel deja de contar como de Square: si Square quita la suya, la del panel se conserva (mientras Square tenga foto, el
-  próximo sync vuelve a poner la de Square).
+  varias, el aviso puede aparecer o no según la réplica que atienda el panel.
 - **Freno de vaciado**: si el menú de Square llega sin ítems, o el sync sacaría más del 50 % de los ítems ya vinculados,
   no se aplica nada (`409` en el panel y queda como `squareSyncError`). Si el cambio es real: el dueño desde el panel
   (`POST /api/staff/square/sync` con body `{ "force": true }`; un encargado recibe `403`) o el CLI
@@ -71,6 +73,17 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
   ```
 
 ## Revertir la migración `20261213000000_square_integration`
+
+Primero la de la foto del panel (`20261214000000_menu_item_image_from_panel`), si se aplicó:
+
+```sql
+BEGIN;
+ALTER TABLE "menu_items" DROP COLUMN IF EXISTS "imageFromPanel";
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20261214000000_menu_item_image_from_panel';
+COMMIT;
+```
+
+Después la de la integración:
 
 La migración solo agrega columnas, índices y una tabla. Antes de revertir, apagar Square (sin `SQUARE_ACCESS_TOKEN`) y
 desplegar el código anterior. Se pierden los vínculos con Square, los ids de pago de Square de los pedidos y el registro

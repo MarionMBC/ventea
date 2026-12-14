@@ -329,7 +329,7 @@ export const en = {
     'This menu is managed in Square; edits to items here are replaced on the next sync.',
   'menu.squareManagedCreate': 'Add products and categories in Square.',
   'menu.managedInSquare': 'Managed in Square',
-  'squareSync.notApplied': 'The last Square sync was not applied: {reason}',
+  'squareSync.notApplied': 'The last Square sync ({when}) was not applied: {reason}',
   'squareSync.tooManyRemovals':
     'it would remove {removed} of {total} items. Check your items in Square, or apply it anyway.',
   'squareSync.emptyMenu':

@@ -316,8 +316,10 @@ export class SquareSyncService implements BeforeApplicationShutdown {
   }
 
   /**
-   * Descarga y pasa por el pipeline de medios (sharp → webp) solo las imágenes que cambiaron.
-   * Fuera de la transacción: son llamadas de red. Una imagen que falla no corta el sync.
+   * Descarga y pasa por el pipeline de medios (sharp → webp) solo las imágenes que cambiaron, o
+   * las que faltan (el staff quitó la foto del panel). Nunca para un ítem con foto del panel
+   * (`imageFromPanel`): esa gana. Fuera de la transacción: son llamadas de red. Una imagen que
+   * falla no corta el sync.
    */
   private async importImages(
     tenantId: string,
@@ -330,12 +332,14 @@ export class SquareSyncService implements BeforeApplicationShutdown {
     if (wanted.length === 0) return imported;
     const current = await this.prisma.menuItem.findMany({
       where: { tenantId, squareItemId: { in: wanted.map((item) => item.squareItemId) } },
-      select: { squareItemId: true, squareImageUrl: true },
+      select: { squareItemId: true, squareImageUrl: true, imageUrl: true, imageFromPanel: true },
     });
-    const known = new Map(current.map((row) => [row.squareItemId, row.squareImageUrl]));
+    const known = new Map(current.map((row) => [row.squareItemId, row]));
     for (const item of wanted) {
       const url = item.imageUrl!;
-      if (known.get(item.squareItemId) === url) continue;
+      const row = known.get(item.squareItemId);
+      if (row?.imageFromPanel) continue;
+      if (row && row.squareImageUrl === url && row.imageUrl !== null) continue;
       if (dryRun) {
         result.images.pending += 1;
         continue;
@@ -501,9 +505,13 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       const desiredGroups = item.groupIds.map((id) => groupIds.get(id)!);
       const image = ownedImages.get(item.squareItemId);
       const row = itemBySquare.get(item.squareItemId);
-      // Square quitó SU foto: se quita también acá (y se libera después del commit). Solo lo que
-      // vino de Square (`squareImageUrl`): sin imagen en Square, la foto subida en el panel queda.
-      const clearImage = item.imageUrl === null && !!row && row.squareImageUrl !== null;
+      // La foto del panel gana: el sync no toca `imageUrl`, solo sigue la URL de Square.
+      const fromPanel = !!row?.imageFromPanel;
+      const newImage = fromPanel ? undefined : image;
+      // Square quitó SU foto: se quita también acá (y se libera después del commit).
+      const clearImage =
+        !fromPanel && item.imageUrl === null && !!row && row.squareImageUrl !== null;
+      const trackSquare = fromPanel && row.squareImageUrl !== item.imageUrl;
       const data = {
         categoryId,
         name: item.name,
@@ -513,8 +521,11 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         sortOrder: item.sortOrder,
         squareVariationId: item.squareVariationId,
         deletedAt: null,
-        ...(image ? { imageUrl: image.imageUrl, squareImageUrl: image.squareImageUrl } : {}),
+        ...(newImage
+          ? { imageUrl: newImage.imageUrl, squareImageUrl: newImage.squareImageUrl }
+          : {}),
         ...(clearImage ? { imageUrl: null, squareImageUrl: null } : {}),
+        ...(trackSquare ? { squareImageUrl: item.imageUrl } : {}),
       };
       if (!row) {
         const created = await tx.menuItem.create({
@@ -552,7 +563,8 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         row.squareVariationId !== data.squareVariationId ||
         row.deletedAt !== null ||
         clearImage ||
-        (image !== undefined && row.imageUrl !== image.imageUrl);
+        trackSquare ||
+        (newImage !== undefined && row.imageUrl !== newImage.imageUrl);
       if (!changed) continue;
       await tx.menuItem.updateMany({
         where: { tenantId, id: row.id },
@@ -568,7 +580,10 @@ export class SquareSyncService implements BeforeApplicationShutdown {
           })),
         });
       }
-      if ((image && row.imageUrl !== image.imageUrl) || clearImage) {
+      // Solo se libera una foto que vino de Square; nunca una del panel ni una de antes.
+      const replacedOrCleared =
+        (newImage !== undefined && row.imageUrl !== newImage.imageUrl) || clearImage;
+      if (replacedOrCleared && row.squareImageUrl !== null && !row.imageFromPanel) {
         replacedImages.push(row.imageUrl);
       }
       result.items.updated += 1;

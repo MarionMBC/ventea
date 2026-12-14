@@ -95,7 +95,7 @@ describe('Menú: lectura', () => {
     // El último sync frenado, en palabras del dueño; «Apply anyway» lo fuerza (solo el dueño).
     expect(
       screen.getByText(
-        'The last Square sync was not applied: it would remove 6 of 8 items. Check your items in Square, or apply it anyway.',
+        /^The last Square sync \(Dec 13, 2026, .+\) was not applied: it would remove 6 of 8 items\. Check your items in Square, or apply it anyway\.$/,
       ),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Apply anyway' }));

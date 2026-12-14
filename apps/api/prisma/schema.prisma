@@ -532,8 +532,11 @@ model MenuItem {
   /// Square al cobrar si el cliente no elige tamaño. Null = creado en Ventea.
   squareItemId        String?
   squareVariationId   String?
-  /// URL de la imagen de Square ya importada: solo se vuelve a descargar si cambia.
+  /// URL de la imagen de Square (la importada, o la que Square tiene si manda la del panel).
   squareImageUrl      String?
+  /// La foto la puso el staff en el panel (TASK-037): gana sobre la de Square; el sync no la
+  /// toca ni la libera. Quitarla en el panel vuelve a `false` y la de Square regresa.
+  imageFromPanel      Boolean   @default(false)
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
