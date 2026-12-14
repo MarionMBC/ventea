@@ -92,6 +92,18 @@ export class MediaService {
     file: UploadedImage | undefined,
     base: string,
   ): Promise<MediaUploadResponse> {
+    return (await this.uploadTracked(tenantId, file, base)).result;
+  }
+
+  /**
+   * Como `upload`, y dice si esta subida creó el medio (`false`: ya existía uno idéntico). El
+   * sync de Square libera solo lo que creó, nunca un medio de la biblioteca que ya estaba.
+   */
+  async uploadTracked(
+    tenantId: string,
+    file: UploadedImage | undefined,
+    base: string,
+  ): Promise<{ result: MediaUploadResponse; created: boolean }> {
     if (!file) throw new BadRequestException('Falta el archivo (campo "file")');
     if (!(MEDIA_UPLOAD_TYPES as readonly string[]).includes(file.mimetype)) {
       throw new UnsupportedMediaTypeException('Solo se aceptan imágenes PNG, JPEG o WebP');
@@ -116,6 +128,7 @@ export class MediaService {
     const hash = createHash('sha256').update(main).digest('hex');
     const bytes = main.length + thumb.length;
 
+    let created = false;
     try {
       await this.prisma.$transaction(async (tx) => {
         // Serializa subidas, borrados y referencias de la marca: dos subidas no pasan la cuota
@@ -145,6 +158,7 @@ export class MediaService {
           await this.storage.remove(tenantId, mediaFileName(hash, true));
           throw error;
         }
+        created = true;
       });
     } catch (error) {
       // Carrera con la misma imagen: la otra subida ya la registró.
@@ -152,10 +166,13 @@ export class MediaService {
     }
 
     return {
-      url: `${base}${mediaPath(tenantId, hash)}`,
-      thumbUrl: `${base}${mediaPath(tenantId, hash, true)}`,
-      width,
-      height,
+      result: {
+        url: `${base}${mediaPath(tenantId, hash)}`,
+        thumbUrl: `${base}${mediaPath(tenantId, hash, true)}`,
+        width,
+        height,
+      },
+      created,
     };
   }
 

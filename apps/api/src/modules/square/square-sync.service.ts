@@ -52,6 +52,8 @@ export interface SquareSyncResult {
 interface ImportedImage {
   imageUrl: string;
   squareImageUrl: string;
+  /** Esta importación creó el medio (false: ya había uno idéntico en la biblioteca). */
+  created: boolean;
 }
 
 /** Freno de vaciado: más de esta fracción de los ítems vinculados a Square saldría del menú. */
@@ -241,7 +243,16 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       this.square.listCatalog(),
       this.square.retrieveLocation(this.settings.locationId),
     ]);
-    const menu = normalizeCatalog(objects, this.settings.locationId, this.settings.menuName);
+    const linkedCategories = await this.prisma.menuCategory.findMany({
+      where: { tenantId: tenant.id, deletedAt: null, squareId: { not: null } },
+      select: { squareId: true },
+    });
+    const menu = normalizeCatalog(
+      objects,
+      this.settings.locationId,
+      this.settings.menuName,
+      new Set(linkedCategories.map((c) => c.squareId!)),
+    );
     const location = normalizeLocation(squareLocation, this.settings.locationId);
     if (location.currency && location.currency !== tenant.currency.trim()) {
       throw new SquareCatalogError(
@@ -255,7 +266,8 @@ export class SquareSyncService implements BeforeApplicationShutdown {
 
     const result = emptyResult(dryRun);
     result.menuName = menu.menuName;
-    const images = await this.importImages(tenant.id, menu, dryRun, result);
+    const panelPhotos = new Set<string>();
+    const images = await this.importImages(tenant.id, menu, dryRun, result, panelPhotos);
 
     let replacedImages: (string | null)[];
     try {
@@ -276,15 +288,29 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       );
     } catch (error) {
       if (error instanceof DryRunRollback) return error.result;
-      // Nada se aplicó: las imágenes recién importadas de Square no las usa nadie.
+      // Nada se aplicó: los medios que creó esta importación no los usa nadie.
       await this.media.releaseUnused(
         tenant.id,
-        [...images.values()].map((image) => image.imageUrl),
+        [...images.values()].filter((image) => image.created).map((image) => image.imageUrl),
       );
       throw error;
     }
     // Después del commit: las fotos viejas que nadie usa se borran (como al editar desde el panel).
     await this.media.releaseUnused(tenant.id, replacedImages);
+    // El staff quitó la foto del panel mientras corría este sync (no se importó la de Square
+    // porque todavía era del panel): otra corrida la trae ya, sin esperar al intervalo.
+    if (!dryRun && panelPhotos.size > 0) {
+      const missing = await this.prisma.menuItem.count({
+        where: {
+          tenantId: tenant.id,
+          squareItemId: { in: [...panelPhotos] },
+          imageFromPanel: false,
+          imageUrl: null,
+          deletedAt: null,
+        },
+      });
+      if (missing > 0) this.trigger('foto del panel quitada durante el sync');
+    }
     return result;
   }
 
@@ -331,6 +357,8 @@ export class SquareSyncService implements BeforeApplicationShutdown {
     menu: NormalizedMenu,
     dryRun: boolean,
     result: SquareSyncResult,
+    /** Salida: ítems con foto de Square que no se importó porque el panel tenía la suya. */
+    panelPhotos: Set<string>,
   ): Promise<Map<string, ImportedImage>> {
     const imported = new Map<string, ImportedImage>();
     const wanted = menu.items.filter((item) => item.imageUrl);
@@ -343,7 +371,10 @@ export class SquareSyncService implements BeforeApplicationShutdown {
     for (const item of wanted) {
       const url = item.imageUrl!;
       const row = known.get(item.squareItemId);
-      if (row?.imageFromPanel) continue;
+      if (row?.imageFromPanel) {
+        panelPhotos.add(item.squareItemId);
+        continue;
+      }
       if (row && row.squareImageUrl === url && row.imageUrl !== null) continue;
       if (dryRun) {
         result.images.pending += 1;
@@ -351,12 +382,16 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       }
       try {
         const image = await this.square.fetchImage(url);
-        const uploaded = await this.media.upload(
+        const uploaded = await this.media.uploadTracked(
           tenantId,
           { buffer: image.buffer, size: image.buffer.length, mimetype: mimeOf(image) },
           '',
         );
-        imported.set(item.squareItemId, { imageUrl: uploaded.url, squareImageUrl: url });
+        imported.set(item.squareItemId, {
+          imageUrl: uploaded.result.url,
+          squareImageUrl: url,
+          created: uploaded.created,
+        });
         result.images.imported += 1;
       } catch (error) {
         result.images.failed += 1;
@@ -528,7 +563,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
             ? { squareImageUrl: item.imageUrl }
             : null;
       // Importada pero no aplicada (el panel tiene su foto): se libera después del commit.
-      if (image && !newImage) replacedImages.push(image.imageUrl);
+      if (image?.created && !newImage) replacedImages.push(image.imageUrl);
       const data = {
         categoryId,
         name: item.name,
@@ -593,7 +628,9 @@ export class SquareSyncService implements BeforeApplicationShutdown {
             data: imageData!,
           })
         ).count === 1;
-      if (imageChanged && !imageWritten && newImage) replacedImages.push(newImage.imageUrl);
+      if (imageChanged && !imageWritten && newImage?.created) {
+        replacedImages.push(newImage.imageUrl);
+      }
       if (linksChanged) {
         await tx.menuItemModifierGroup.deleteMany({ where: { menuItemId: row.id } });
         await tx.menuItemModifierGroup.createMany({

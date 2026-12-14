@@ -209,6 +209,8 @@ export const SIZE_GROUP_NAME = 'Size';
 export const MORE_CATEGORY = { squareId: 'MORE', name: 'More' } as const;
 /** Toda lista cuyo nombre empieza así es de picante (Heat Level, Heat Level Choice…). */
 const HEAT_LIST_PREFIX = 'heat level';
+const isHeatList = (list: SquareModifierList): boolean =>
+  text(list.modifier_list_data?.name, NAME_MAX).toLowerCase().startsWith(HEAT_LIST_PREFIX);
 
 const NAME_MAX = 120;
 const OPTION_NAME_MAX = 80;
@@ -271,7 +273,8 @@ const nonNegative = (value: number | undefined): number | undefined =>
 
 /**
  * Mínimo y máximo de una lista. Explícitos de Square (override del ítem > lista; -1 = sin
- * definir; máximo 0 = sin definir) mandan. Sin mínimo explícito rige la heurística de la
+ * definir; máximo 0 = sin definir) mandan. Sin mínimo explícito, una lista de picante
+ * ("Heat Level…") es elección obligatoria de UNA aunque sea MULTIPLE; el resto sigue la heurística de la
  * web, que cuadra con el catálogo real (ningún mínimo cargado): lista de selección única con
  * todas sus opciones a $0 = elección obligatoria de UNA (picante, salsa, empanizado, refresco
  * del combo); con precio, o de selección múltiple = extras opcionales (1 si SINGLE, todas si
@@ -285,6 +288,7 @@ export function selectionRange(
 ): { min: number; max: number } {
   const data = list.modifier_list_data;
   const multiple = data?.selection_type === 'MULTIPLE';
+  const heat = isHeatList(list);
   const explicitMin =
     nonNegative(info?.min_selected_modifiers) ?? nonNegative(data?.min_selected_modifiers);
   const positive = (value: number | undefined) =>
@@ -292,8 +296,9 @@ export function selectionRange(
   const explicitMax =
     positive(nonNegative(info?.max_selected_modifiers)) ??
     positive(nonNegative(data?.max_selected_modifiers));
+  // Picante (como `heatRequired` de la web): elegir UNO, sea cual sea `selection_type`.
   // $0 de selección única = elección obligatoria; $0 de selección múltiple = extras opcionales.
-  const choice = explicitMin === undefined && allFree && !multiple;
+  const choice = explicitMin === undefined && (heat || (allFree && !multiple));
   let min = explicitMin ?? (choice ? 1 : 0);
   let max = explicitMax ?? (choice || !multiple ? 1 : optionCount);
   max = Math.max(1, Math.min(max, optionCount));
@@ -302,7 +307,10 @@ export function selectionRange(
 }
 
 interface DisplayCategory {
-  /** Id de Square de la primera categoría con ese nombre (o `MORE`). */
+  /**
+   * Id de Square de la categoría ya vinculada en Ventea con ese nombre; si no hay, el de la
+   * primera con ese nombre (o `MORE`).
+   */
   squareId: string;
   name: string;
   key: string;
@@ -313,11 +321,14 @@ interface DisplayCategory {
  * (MENU_CATEGORY) elegido, en su orden; después el resto (comunes y de otros menús) en el orden
  * de Square, fusionadas por nombre sin mayúsculas ("Drinks" común y "Drinks" del otro menú son
  * una sola). Nunca las de cocina (KITCHEN_CATEGORY) ni los menús raíz. `keyOf`: categoría de
- * Square → categoría de Ventea; `srcRank`: orden de la categoría de origen.
+ * Square → categoría de Ventea; `srcRank`: orden de la categoría de origen. `linked`: ids de
+ * categorías ya vinculadas en Ventea, para que una fusionada conserve su id aunque Square
+ * reordene.
  */
 function displayCategories(
   categories: SquareCategory[],
   root: SquareCategory,
+  linked: ReadonlySet<string>,
 ): {
   list: DisplayCategory[];
   keyOf: Map<string, string>;
@@ -344,7 +355,9 @@ function displayCategories(
   [...chosenCategories, ...others].forEach((c, index) => {
     const name = text(c.category_data?.name, NAME_MAX);
     const key = name.toLowerCase();
-    if (!list.some((d) => d.key === key)) list.push({ squareId: c.id!, name, key });
+    const existing = list.find((d) => d.key === key);
+    if (!existing) list.push({ squareId: c.id!, name, key });
+    else if (linked.has(c.id!) && !linked.has(existing.squareId)) existing.squareId = c.id!;
     keyOf.set(c.id!, key);
     srcRank.set(c.id!, index);
   });
@@ -387,6 +400,7 @@ export function normalizeCatalog(
   objects: CatalogObject[],
   locationId: string,
   menuName: string,
+  linkedCategoryIds: ReadonlySet<string> = new Set(),
 ): NormalizedMenu {
   const live = objects.filter((o) => typeof o.id === 'string' && presentAt(o, locationId));
   const images = new Map<string, string>();
@@ -417,7 +431,7 @@ export function normalizeCatalog(
       { menu: menuName },
     );
   }
-  const display = displayCategories(allCategories, root);
+  const display = displayCategories(allCategories, root, linkedCategoryIds);
 
   const groups = new Map<string, NormalizedGroup>();
   interface Candidate {
@@ -449,7 +463,8 @@ export function normalizeCatalog(
           ? [{ v, vd, priceCents: priceCents! }]
           : [];
       })
-      .sort((a, b) => ordinalOf(a.vd?.ordinal) - ordinalOf(b.vd?.ordinal))
+      // Sin ordinal = 0, como la web.
+      .sort((a, b) => (a.vd?.ordinal ?? 0) - (b.vd?.ordinal ?? 0))
       .map(({ v, vd, priceCents }) => ({
         id: v.id!,
         name: text(vd?.name, OPTION_NAME_MAX) || 'Regular',
@@ -461,6 +476,7 @@ export function normalizeCatalog(
     // Base = la más barata (estable aunque se agote): los demás tamaños suman la diferencia.
     const cheapest = variations.reduce((min, v) => (v.priceCents < min.priceCents ? v : min));
     const groupIds: string[] = [];
+    let blocked = false;
     if (variations.length > 1) {
       const sizeId = `${square.id!}:size`;
       groups.set(sizeId, {
@@ -489,7 +505,7 @@ export function normalizeCatalog(
       const list = lists.get(info.modifier_list_id);
       if (!list) continue;
       const listName = text(list.modifier_list_data?.name, NAME_MAX);
-      const heat = listName.toLowerCase().startsWith(HEAT_LIST_PREFIX);
+      const heat = isHeatList(list);
       const modifiers = (list.modifier_list_data?.modifiers ?? [])
         .filter(
           (m) =>
@@ -502,13 +518,21 @@ export function normalizeCatalog(
         soldOutAt(m.modifier_data?.location_overrides, locationId);
       // Picante agotado en la location: no se ofrece (como la web); el resto queda no disponible.
       const offered = heat ? modifiers.filter((m) => !soldOut(m)) : modifiers;
-      if (offered.length === 0) continue;
       const priceOf = (m: SquareModifier) =>
         priceAt(m.modifier_data?.price_money, m.modifier_data?.location_overrides, locationId) ?? 0;
       // A propósito sobre todas: que se agote una opción no vuelve opcional una elección.
       const allFree = modifiers.every((m) => !priceOf(m));
+      if (offered.length === 0) {
+        // Todo el picante agotado: no se vende sin picante (la web lo oculta; acá no disponible).
+        if (modifiers.length > 0 && selectionRange(list, modifiers.length, allFree, info).min > 0) {
+          blocked = true;
+        }
+        continue;
+      }
       const own = selectionRange(list, offered.length, allFree, info);
       const base = selectionRange(list, offered.length, allFree);
+      // Elección obligatoria sin suficientes opciones disponibles: el ítem no se puede pedir.
+      if (offered.filter((m) => !soldOut(m)).length < own.min) blocked = true;
       const groupId =
         own.min === base.min && own.max === base.max
           ? list.id!
@@ -549,7 +573,8 @@ export function normalizeCatalog(
         description: text(data.description_plaintext ?? data.description, DESCRIPTION_MAX) || null,
         imageUrl: (data.image_ids ?? []).map((id) => images.get(id)).find(Boolean) ?? null,
         basePriceCents: cheapest.priceCents,
-        isAvailable: data.available_online !== false && variations.some((v) => v.available),
+        isAvailable:
+          !blocked && data.available_online !== false && variations.some((v) => v.available),
         sortOrder: 0,
         groupIds,
       },

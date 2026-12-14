@@ -123,4 +123,29 @@ describe('normalizeCatalog con el catálogo real de producción (TASK-040)', () 
         .map((g) => [g.name, g.maxSelect]),
     ).toEqual([['Kids Drink Addition', 1]]);
   });
+
+  it('picante "Heat Level" (MULTIPLE, sin mínimo) es elección obligatoria de UNO en los 9 ítems', () => {
+    for (const name of [
+      'Carolina 1',
+      'Carolina Party Pack',
+      'Loaded Carolina Fries',
+      'Loaded Carolina Mac',
+      'Dirty Carolina',
+      'Carolina Fire Mozz',
+      'Bites',
+      'Fried Shrimp Basket Meal',
+      'Carolina Bites',
+    ]) {
+      const heat = groupsOf(name).filter((g) => g.name.toLowerCase().startsWith('heat level'));
+      expect([name, heat.map((g) => [g.name, g.minSelect, g.maxSelect])]).toEqual([
+        name,
+        [['Heat Level', 1, 1]],
+      ]);
+    }
+    expect(groupsOf('Carolina 1').map((g) => [g.name, g.minSelect, g.maxSelect])).toContainEqual([
+      'Heat Level',
+      1,
+      1,
+    ]);
+  });
 });

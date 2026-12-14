@@ -119,6 +119,67 @@ describe('normalizeCatalog (catálogo real de Carolina)', () => {
     expect(outSauce!.options.find((o) => o.squareId === bbq.id)!.isAvailable).toBe(false);
   });
 
+  it('todo el picante agotado → ítem no disponible (no se vende sin picante)', () => {
+    const list = objects();
+    const heatId = groupsOf(menu, 'Wings').find((g) => g.name === 'Heat Level Choice')!.squareId;
+    const heat = list.find((o) => o.id === heatId) as SquareModifierList;
+    for (const m of heat.modifier_list_data!.modifiers!) {
+      m.modifier_data!.location_overrides = [{ location_id: LOC, sold_out: true }];
+    }
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(itemNamed(out, 'Wings').isAvailable).toBe(false);
+    expect(itemNamed(out, 'Wings').squareItemId).toBe(itemNamed(menu, 'Wings').squareItemId);
+  });
+
+  it('elección obligatoria con todas sus opciones agotadas → ítem no disponible', () => {
+    const list = objects();
+    const breadingId = groupsOf(menu, 'Wings').find((g) => g.name === 'Breading')!.squareId;
+    const breading = list.find((o) => o.id === breadingId) as SquareModifierList;
+    for (const m of breading.modifier_list_data!.modifiers!) {
+      m.modifier_data!.location_overrides = [{ location_id: LOC, sold_out: true }];
+    }
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(itemNamed(out, 'Wings').isAvailable).toBe(false);
+    expect(itemNamed(out, 'Tenders').isAvailable).toBe(true);
+  });
+
+  it('variación sin ordinal va primero (0, como la web)', () => {
+    const list = objects();
+    const tenders = squareItem(list, 'Tenders');
+    const variations = tenders.item_data!.variations!;
+    variations.forEach((v, index) => {
+      v.item_variation_data!.ordinal = index + 1;
+    });
+    delete variations[2]!.item_variation_data!.ordinal;
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(groupsOf(out, 'Tenders')[0]!.options.map((o) => o.name)).toEqual([
+      '8 Pieces',
+      '3 Pieces',
+      '5 Pieces',
+    ]);
+  });
+
+  it('categorías fusionadas conservan el id ya vinculado en Ventea aunque Square reordene', () => {
+    const list = objects();
+    list.push({
+      type: 'CATEGORY',
+      id: 'CAT_WINGS_REGULAR',
+      category_data: { name: 'Wings', category_type: 'REGULAR_CATEGORY' },
+    } as CatalogObject);
+    const chosenWings = menu.categories.find((c) => c.name === 'Wings')!.squareId;
+    expect(normalizeCatalog(list, LOC, 'Carolina Hot Chicken').categories).toContainEqual(
+      expect.objectContaining({ name: 'Wings', squareId: chosenWings }),
+    );
+    const linked = new Set(['CAT_WINGS_REGULAR']);
+    expect(normalizeCatalog(list, LOC, 'Carolina Hot Chicken', linked).categories).toContainEqual(
+      expect.objectContaining({ name: 'Wings', squareId: 'CAT_WINGS_REGULAR' }),
+    );
+    expect(
+      itemNamed(normalizeCatalog(list, LOC, 'Carolina Hot Chicken', linked), 'Wings')
+        .categorySquareId,
+    ).toBe('CAT_WINGS_REGULAR');
+  });
+
   it('lista $0 de selección múltiple = extras opcionales (no obligatoria)', () => {
     const list = objects();
     const sauceId = groupsOf(menu, 'Wings').find((g) => g.name === 'Wings sauce')!.squareId;

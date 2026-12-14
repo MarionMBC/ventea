@@ -39,17 +39,23 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
 ## Sync de catálogo (TASK-037): qué manda cada lado
 
 - **Qué entra (TASK-040, mismas reglas que la web de Carolina, main d2556d5)**: todo ítem vendible en la location
-  (presente, no archivado, no oculto online, con alguna variación de precio fijo). Categorías: primero las hijas del
-  menú `SQUARE_MENU_NAME` en su orden; después el resto de categorías comunes y de otros menús en el orden de Square,
-  fusionadas por nombre sin mayúsculas; al final "More" (la de Square si existe, si no una propia con `squareId`
-  `MORE`) para lo que no tiene categoría o cuelga directo de un menú raíz. Nunca categorías de cocina. Solo se crean
-  categorías con ítems. Cada ítem va en UNA categoría: la primera en ese orden (si está en el menú elegido, la de
-  ese menú). Duplicados (mismo nombre sin mayúsculas/espacios/signos y mismos precios) quedan una vez: gana el del
-  menú elegido, después el que tiene categoría, después el que tiene algo disponible. Precio y agotado de
-  modificadores por `location_overrides`; un nivel de picante agotado en la location no se ofrece. Elección
-  obligatoria: mínimo explícito de Square o, sin él, lista de selección única con todas las opciones a $0; una lista
-  $0 de selección múltiple son extras opcionales. Con el catálogo de producción del 2026-12-13: 63 ítems en 12
-  categorías (antes 26 en 10).
+  (presente, no archivado, no oculto online, con alguna variación de precio fijo). El precio de cada variación es el de
+  la location (`location_overrides.price_money`) si lo tiene, si no el general; sin `ordinal`, la variación va primera.
+  - **Categorías**: primero las hijas del menú `SQUARE_MENU_NAME` en su orden; después el resto de categorías comunes
+    y de otros menús en el orden de Square, fusionadas por nombre sin mayúsculas (la fusionada conserva el id ya
+    vinculado en Ventea, aunque Square reordene); al final "More" (la de Square si existe, si no una propia con
+    `squareId` `MORE`) para lo que no tiene categoría o cuelga directo de un menú raíz. Nunca categorías de cocina.
+    Solo se crean categorías con ítems. Cada ítem va en UNA categoría: la primera en ese orden (si está en el menú
+    elegido, la de ese menú).
+  - **Duplicados** (mismo nombre sin mayúsculas/espacios/signos y mismos precios) quedan una vez: gana el del menú
+    elegido, después el que tiene categoría, después el que tiene algo disponible.
+  - **Modificadores**: precio y agotado por `location_overrides`. Picante (listas "Heat Level…"): sin mínimo explícito
+    es elección obligatoria de UNO aunque la lista sea de selección múltiple; un nivel agotado en la location no se
+    ofrece. Resto: mínimo explícito de Square o, sin él, lista de selección única con todas las opciones a $0 =
+    obligatoria; una lista $0 de selección múltiple son extras opcionales.
+  - **No disponible** (sin perder el id): todas las variaciones agotadas, todo el picante agotado, o una elección
+    obligatoria con menos opciones disponibles que su mínimo.
+  - Con el catálogo de producción del 2026-12-13: 63 ítems en 12 categorías (antes 26 en 10).
 
 - **Square manda en el menú**: contenido (nombre, descripción, precio con `location_overrides.price_money` de la location
   configurada, tamaños, modificadores en el `ordinal` del ítem, imagen salvo la del panel), **disponibilidad** y
