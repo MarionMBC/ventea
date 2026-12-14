@@ -1,7 +1,11 @@
 import { jest } from '@jest/globals';
 
 import type { NormalizedMenu } from '@/modules/square/square-catalog';
-import { SquareSyncService, type SquareSyncResult } from '@/modules/square/square-sync.service';
+import {
+  logSafe,
+  SquareSyncService,
+  type SquareSyncResult,
+} from '@/modules/square/square-sync.service';
 
 /** TASK-041 CA5: nombre y error de Square no inyectan líneas en el log. */
 describe('SquareSyncService: log de imagen no importada', () => {
@@ -45,5 +49,15 @@ describe('SquareSyncService: log de imagen no importada', () => {
     const message = warn.mock.calls[0]![0] as string;
     expect(message).not.toMatch(/[\r\n]/);
     expect(message).toContain('"Wings\\r\\n[Nest] FAKE"');
+  });
+});
+
+describe('logSafe', () => {
+  it('entre comillas, sin saltos de línea ASCII ni Unicode', () => {
+    expect(logSafe('Wings')).toBe('"Wings"');
+    expect(logSafe(new Error('a\r\nb'))).toBe('"a\\r\\nb"');
+    const out = logSafe('a\u2028b\u2029c\u0085d\u001be');
+    expect(out).not.toMatch(/[\r\n\u0085\u2028\u2029\u001b]/);
+    expect(out).toBe('"a\\u2028b\\u2029c\\u0085d\\u001be"');
   });
 });

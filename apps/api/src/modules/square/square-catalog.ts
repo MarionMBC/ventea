@@ -279,7 +279,7 @@ export function dedupeName(name: string): string {
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]/gu, '');
+    .replace(/[^\p{L}\p{M}\p{N}]/gu, '');
   return key || name.trim().toLowerCase();
 }
 
@@ -317,7 +317,9 @@ export function selectionRange(
   // $0 de selección única = elección obligatoria; $0 de selección múltiple = extras opcionales.
   const choice = explicitMin === undefined && (heat || (allFree && !multiple));
   let min = heat ? Math.max(1, explicitMin ?? 1) : (explicitMin ?? (choice ? 1 : 0));
-  let max = explicitMax ?? (heat ? min : choice || !multiple ? 1 : optionCount);
+  // Picante de selección única: nunca más de UNO (un mínimo explícito mayor no se puede cumplir).
+  let max =
+    heat && !multiple ? 1 : (explicitMax ?? (heat ? min : choice || !multiple ? 1 : optionCount));
   max = Math.max(1, Math.min(max, optionCount));
   min = Math.min(min, max);
   return { min, max };
@@ -524,7 +526,8 @@ export function normalizeCatalog(
       const listName = text(list.modifier_list_data?.name, NAME_MAX);
       const heat = isHeatList(list);
       const named = (list.modifier_list_data?.modifiers ?? []).filter(
-        (m) => typeof m.id === 'string' && text(m.modifier_data?.name, OPTION_NAME_MAX),
+        (m) =>
+          typeof m.id === 'string' && !m.is_deleted && text(m.modifier_data?.name, OPTION_NAME_MAX),
       );
       const modifiers = named
         .filter((m) => presentAt(m, locationId))

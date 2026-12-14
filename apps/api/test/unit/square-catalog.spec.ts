@@ -410,6 +410,7 @@ describe('TASK-041: nits del sync (picante, obligatorias, duplicados)', () => {
     const list = objects();
     const heatId = groupId('Wings', 'Heat Level Choice');
     const heat = listOf(list, heatId);
+    heat.modifier_list_data!.selection_type = 'MULTIPLE';
     const levels = heat.modifier_list_data!.modifiers!;
     expect(levels.length).toBeGreaterThan(2);
     levels.slice(0, levels.length - 1).forEach(soldOut);
@@ -420,6 +421,7 @@ describe('TASK-041: nits del sync (picante, obligatorias, duplicados)', () => {
     expect(itemNamed(out, 'Wings').isAvailable).toBe(false);
     // Con dos libres alcanza.
     const list2 = objects();
+    listOf(list2, heatId).modifier_list_data!.selection_type = 'MULTIPLE';
     listOf(list2, heatId)
       .modifier_list_data!.modifiers!.slice(0, levels.length - 2)
       .forEach(soldOut);
@@ -495,6 +497,29 @@ describe('TASK-041: nits del sync (picante, obligatorias, duplicados)', () => {
     expect([heat2.minSelect, heat2.maxSelect]).toEqual([1, 1]);
   });
 
+  it('CA3: picante de selección única con mínimo explícito 2 queda 1-1 (no se puede elegir más)', () => {
+    const list = objects();
+    const heatId = groupId('Wings', 'Heat Level Choice');
+    Object.assign(infoOf(list, 'Wings', heatId), {
+      min_selected_modifiers: 2,
+      max_selected_modifiers: 2,
+    });
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    const heat = groupsOf(out, 'Wings').find((g) => g.name === 'Heat Level Choice')!;
+    expect([heat.minSelect, heat.maxSelect]).toEqual([1, 1]);
+    expect(itemNamed(out, 'Wings').isAvailable).toBe(true);
+  });
+
+  it('CA2: lista con solo opciones borradas cuenta como sin opciones (no bloquea)', () => {
+    const list = objects();
+    for (const m of listOf(list, groupId('Wings', 'Breading')).modifier_list_data!.modifiers!) {
+      m.is_deleted = true;
+    }
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(itemNamed(out, 'Wings').isAvailable).toBe(true);
+    expect(groupsOf(out, 'Wings').map((g) => g.name)).not.toContain('Breading');
+  });
+
   it('CA6: dedupeName quita acentos latinos y signos, conserva letras no latinas', () => {
     expect(dedupeName('Cole Slaw')).toBe(dedupeName('Coleslaw'));
     expect(dedupeName('Café')).toBe(dedupeName('cafe'));
@@ -502,6 +527,9 @@ describe('TASK-041: nits del sync (picante, obligatorias, duplicados)', () => {
     expect(dedupeName('鸡翅')).toBe('鸡翅');
     expect(dedupeName('鸡翅')).not.toBe(dedupeName('薯条'));
     expect(dedupeName('Крылья')).not.toBe(dedupeName('Соус'));
+    // Marcas no latinas distinguen: dakuten japonés, signos de vocal devanagari.
+    expect(dedupeName('ガム')).not.toBe(dedupeName('カム'));
+    expect(dedupeName('चाय')).not.toBe(dedupeName('चय'));
     expect(dedupeName(' ¡¿!! ')).toBe('¡¿!!');
     expect(dedupeName('!!')).not.toBe(dedupeName('??'));
   });
