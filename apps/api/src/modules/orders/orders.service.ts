@@ -374,7 +374,11 @@ export class OrdersService {
    * El local ya devolvió en Square el cobro de un pedido cancelado: `paid → refunded` y el
    * aviso "Refund in Square" del panel desaparece. Solo pedidos de Square cancelados y cobrados.
    */
-  async markRefundedByStaff(tenantId: string, orderId: string): Promise<StaffOrder> {
+  async markRefundedByStaff(
+    tenantId: string,
+    staffId: string,
+    orderId: string,
+  ): Promise<StaffOrder> {
     const { count } = await this.prisma.order.updateMany({
       where: {
         tenantId,
@@ -383,8 +387,11 @@ export class OrdersService {
         paymentStatus: 'paid',
         paymentProvider: 'square',
       },
-      data: { paymentStatus: 'refunded' },
+      data: { paymentStatus: 'refunded', refundedAt: new Date(), refundedByStaffId: staffId },
     });
+    if (count > 0) {
+      this.logger.log(`Pedido ${orderId} marcado reembolsado en Square por staff ${staffId}`);
+    }
     if (count === 0) {
       const exists = await this.prisma.order.findFirst({
         where: { tenantId, id: orderId },

@@ -20,7 +20,9 @@ import { FAKE_LOCATION_ID, FakeSquareClient, squareSettings } from './fake-squar
 import {
   createApp,
   createRawPrisma,
+  createStaffMember,
   loginStaff,
+  loginStaffAs,
   registerCustomer,
   seedTenant,
   type TestTenant,
@@ -563,10 +565,58 @@ describe('Pedidos de la app pagados con Square (TASK-038)', () => {
           .set('Authorization', `Bearer ${owner.accessToken}`);
       const marked = await staffPost(order.id).expect(200);
       expect(marked.body).toMatchObject({ status: 'cancelled', paymentStatus: 'refunded' });
+      const row = await rowOf(order.id);
+      expect(row.refundedAt).not.toBeNull();
+      expect(row.refundedByStaffId).toBe(owner.staff.id);
       await staffPost(order.id).expect(409);
       await staffPost(randomUUID()).expect(404);
 
       await webhook(paymentEvent(squareOrderId)).expect(200);
+      expect((await rowOf(order.id)).paymentStatus).toBe('refunded');
+    });
+
+    it('marcar reembolsado: solo owner/manager de la marca y solo cobros de Square', async () => {
+      const order = orderSchema.parse((await placeOrder(token).expect(201)).body);
+      await customerCall('post', `/api/orders/${order.id}/cancel`, token).expect(200);
+      await prisma.order.updateMany({
+        where: { tenantId: tenant.id, id: order.id },
+        data: { paymentStatus: 'paid' },
+      });
+      const post = (slug: string, bearer: string) =>
+        http()
+          .post(`/api/staff/orders/${order.id}/refunded`)
+          .set('X-Tenant-Slug', slug)
+          .set('Authorization', `Bearer ${bearer}`);
+
+      // Cliente: no es staff.
+      const asCustomer = await post(tenant.slug, token);
+      expect([401, 403]).toContain(asCustomer.status);
+      // Rol staff (mostrador): 403.
+      const staffToken = await loginStaffAs(
+        app,
+        tenant,
+        await createStaffMember(prisma, tenant, 'staff'),
+      );
+      await post(tenant.slug, staffToken).expect(403);
+      // Owner de otra marca: el pedido no existe para él.
+      const otherOwner = await loginStaff(app, other);
+      await post(other.slug, otherOwner.accessToken).expect(404);
+      // Manager sí puede; pero un cobro que no es de Square no se marca.
+      const manager = await loginStaffAs(
+        app,
+        tenant,
+        await createStaffMember(prisma, tenant, 'manager'),
+      );
+      await prisma.order.updateMany({
+        where: { tenantId: tenant.id, id: order.id },
+        data: { paymentProvider: null },
+      });
+      await post(tenant.slug, manager).expect(409);
+      await prisma.order.updateMany({
+        where: { tenantId: tenant.id, id: order.id },
+        data: { paymentProvider: 'square' },
+      });
+      await post(tenant.slug, manager).expect(200);
       expect((await rowOf(order.id)).paymentStatus).toBe('refunded');
     });
 

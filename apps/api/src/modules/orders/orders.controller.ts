@@ -34,6 +34,7 @@ import {
   CurrentCustomer,
   CurrentStaff,
   CustomerAuth,
+  Roles,
   StaffAuth,
 } from '@/common/decorators/auth.decorators';
 import { CurrentTenant } from '@/common/tenant.context';
@@ -133,14 +134,15 @@ export class StaffOrdersController {
     return this.orders.listForStaff(staff.tenantId, query);
   }
 
-  /** Reembolso hecho en Square (TASK-038): quita el aviso "Refund in Square". */
+  /** Reembolso hecho en Square (TASK-038): quita el aviso "Refund in Square". Dueño o gerente. */
   @Post(':id/refunded')
+  @Roles('owner', 'manager')
   @HttpCode(HttpStatus.OK)
   markRefunded(
     @CurrentStaff() staff: StaffPrincipal,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<StaffOrder> {
-    return this.orders.markRefundedByStaff(staff.tenantId, id);
+    return this.orders.markRefundedByStaff(staff.tenantId, staff.staffId, id);
   }
 
   @Patch(':id/status')
