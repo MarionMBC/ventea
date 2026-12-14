@@ -15,6 +15,7 @@ const PLAIN_ERROR_CODES: readonly ApiErrorCode[] = [
   'MENU_CHANGED',
   'PAYMENT_PROVIDER_UNAVAILABLE',
   'ORDER_ALREADY_PAID',
+  'SQUARE_MANAGED_MENU',
 ];
 import type { Response } from 'express';
 
@@ -23,7 +24,7 @@ interface ErrorBody {
   message: string | string[];
   error: string;
   issues?: unknown[];
-  /** Código estable para que el cliente traduzca (hoy `plan_limit`), con su detalle. */
+  /** Código estable para que el cliente traduzca (`plan_limit` con su detalle, `SQUARE_MANAGED_MENU`). */
   code?: ApiErrorCode;
   limit?: PlanLimit;
 }

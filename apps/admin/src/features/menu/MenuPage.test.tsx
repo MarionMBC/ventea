@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { App, createQueryClient } from '@/app/App';
 import { createApiClient } from '@/lib/api';
 import { createSessionStore } from '@/lib/session';
-import { apiError, createFakeApi, STAFF_SESSION, type Handler } from '@/test/fixtures';
+import { apiError, createFakeApi, json, STAFF_SESSION, type Handler } from '@/test/fixtures';
 import { CAT_SANDWICHES, GROUP_SPICE, makeMenu, menuHandler } from '@/test/menu-fixtures';
 
 function renderMenu({
@@ -61,6 +61,88 @@ describe('Menú: lectura', () => {
     expect(screen.getAllByText('Available').length).toBe(3);
   });
 
+  it('menú de Square: aviso fijo, sin altas, y lo que vino de Square no se agota, ordena ni borra', async () => {
+    const base = makeMenu();
+    const menu: StaffMenu = {
+      ...base,
+      menuSource: 'square',
+      squareSyncError: {
+        code: 'SYNC_GUARD_TOO_MANY_REMOVALS',
+        params: { removed: 6, total: 8 },
+        at: new Date('2026-12-13T15:00:00Z'),
+      },
+      categories: base.categories.map((category) => ({
+        ...category,
+        squareLinked: true,
+        items: category.items.map((item) => ({ ...item, squareLinked: true })),
+      })),
+    };
+    const synced: unknown[] = [];
+    const { api } = renderMenu({
+      menu,
+      before: (req) => {
+        if (req.method !== 'POST' || req.path !== '/api/staff/square/sync') return undefined;
+        synced.push(req.body);
+        return json({ ran: true });
+      },
+    });
+    await screen.findByText('Reaper Sandwich');
+    expect(
+      screen.getByText(
+        'This menu is managed in Square; edits to items here are replaced on the next sync.',
+      ),
+    ).toBeTruthy();
+    // El último sync frenado, en palabras del dueño; «Apply anyway» lo fuerza (solo el dueño).
+    expect(
+      screen.getByText(
+        /^The last Square sync \(Dec 13, 2026, .+\) was not applied: it would remove 6 of 8 items\. Check your items in Square, or apply it anyway\.$/,
+      ),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Apply anyway' }));
+    await screen.findByText('Square menu applied.');
+    expect(synced).toEqual([{ force: true }]);
+    expect(calls(api, 'GET', /^\/api\/staff\/menu$/).length).toBeGreaterThan(1);
+
+    const newProduct = screen.getByRole('button', { name: 'New product' });
+    expect((newProduct as HTMLButtonElement).disabled).toBe(true);
+    expect(newProduct.getAttribute('title')).toBe('Add products and categories in Square.');
+    expect(
+      (screen.getByRole('button', { name: 'New category' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(screen.queryByRole('button', { name: /Add product to/ })).toBeNull();
+    expect(screen.queryByText('Drag to reorder, or use the up and down arrows.')).toBeNull();
+
+    // Disponibilidad, orden y borrado de lo que vino de Square: desactivados con aviso.
+    for (const toggle of screen.getAllByRole('switch')) {
+      expect((toggle as HTMLButtonElement).disabled).toBe(true);
+      expect(toggle.getAttribute('title')).toBe('Managed in Square');
+    }
+    const remove = screen.getByRole('button', { name: /Delete Reaper Sandwich/ });
+    expect((remove as HTMLButtonElement).disabled).toBe(true);
+    expect(remove.getAttribute('title')).toBe('Managed in Square');
+    const down = screen.getByRole('button', { name: 'Move Sandwiches down' });
+    expect((down as HTMLButtonElement).disabled).toBe(true);
+    expect(down.getAttribute('title')).toBe('Managed in Square');
+    // Lo propio de Ventea (editar u ocultar la categoría) sigue disponible.
+    expect(
+      (screen.getByRole('button', { name: 'Edit category Sandwiches' }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(false);
+  });
+
+  it('menú de Square: el encargado ve el aviso del sync frenado pero no puede forzarlo', async () => {
+    renderMenu({
+      role: 'manager',
+      menu: {
+        ...makeMenu(),
+        menuSource: 'square',
+        squareSyncError: { code: 'SYNC_GUARD_EMPTY_MENU', params: {}, at: new Date() },
+      },
+    });
+    expect(await screen.findByText(/your Square menu has no items for sale/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Apply anyway' })).toBeNull();
+  });
+
   it('búsqueda por nombre o etiqueta, sin tildes; sin resultados ofrece limpiar', async () => {
     renderMenu();
     await screen.findByText('Reaper Sandwich');
@@ -77,7 +159,15 @@ describe('Menú: lectura', () => {
   });
 
   it('menú vacío: invita a crear la primera categoría', async () => {
-    renderMenu({ menu: { currency: 'USD', categories: [], modifierGroups: [] } });
+    renderMenu({
+      menu: {
+        currency: 'USD',
+        menuSource: null,
+        squareSyncError: null,
+        categories: [],
+        modifierGroups: [],
+      },
+    });
     expect(await screen.findByText('Your menu is empty')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'New product' })).toBeNull();
     expect(screen.getAllByRole('button', { name: 'New category' }).length).toBe(2);

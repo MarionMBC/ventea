@@ -332,6 +332,28 @@ export const en = {
   'menu.noResults': 'No products match “{query}”',
   'menu.clearSearch': 'Clear search',
   'menu.readOnly': 'You can see the menu. Only the owner and managers can change it.',
+  'menu.squareManaged':
+    'This menu is managed in Square; edits to items here are replaced on the next sync.',
+  'menu.squareManagedCreate': 'Add products and categories in Square.',
+  'menu.managedInSquare': 'Managed in Square',
+  'squareSync.notApplied': 'The last Square sync ({when}) was not applied: {reason}',
+  'squareSync.tooManyRemovals':
+    'it would remove {removed} of {total} items. Check your items in Square, or apply it anyway.',
+  'squareSync.emptyMenu':
+    'your Square menu has no items for sale. Check your items in Square, or apply it anyway.',
+  'squareSync.menuNotFound': 'the menu “{menu}” doesn’t exist in Square. Check its name in Square.',
+  'squareSync.currencyMismatch':
+    'your Square location charges in {square} and your brand uses {brand}. Contact Ventea support.',
+  'squareSync.locationsUnlinked':
+    'we couldn’t tell which of your {count} locations is the Square one. Contact Ventea support.',
+  'squareSync.locationNoCoordinates':
+    'your Square location has no map position. Add its address in Square or contact Ventea support.',
+  'squareSync.planLimit': 'your plan doesn’t allow another location. Check your plan in Billing.',
+  'squareSync.unavailable': 'Square didn’t respond. We’ll try again automatically.',
+  'squareSync.failed': 'something went wrong. We’ll try again automatically.',
+  'squareSync.applyAnyway': 'Apply anyway',
+  'squareSync.applying': 'Applying…',
+  'squareSync.applied': 'Square menu applied.',
   'menu.reorderHint': 'Drag to reorder, or use the up and down arrows.',
   'menu.dragHint': 'Drag to reorder',
   'menu.moveUp': 'Move {name} up',

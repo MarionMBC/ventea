@@ -10,6 +10,7 @@ import {
   type NormalizedMenu,
   type SquareItem,
   type SquareLocation,
+  type SquareModifierList,
 } from '@/modules/square/square-catalog';
 import { SquareSettings } from '@/modules/square/square.settings';
 
@@ -155,6 +156,44 @@ describe('normalizeCatalog (catálogo real de Carolina)', () => {
     expect([shared.minSelect, shared.maxSelect]).toEqual([0, 1]);
   });
 
+  it('precio propio de la location (location_overrides.price_money) manda sobre el general', () => {
+    const list = objects();
+    const fries = squareItem(list, 'Fries');
+    const variation = fries.item_data!.variations![0]!;
+    variation.item_variation_data!.location_overrides = [
+      { location_id: 'OTRA', price_money: { amount: 9999, currency: 'USD' } },
+      { location_id: LOC, price_money: { amount: 777, currency: 'USD' } },
+    ];
+    const upgradesId = groupsOf(menu, 'Carolina 2').find(
+      (g) => g.name === 'Meal Upgrades',
+    )!.squareId;
+    const upgrades = list.find((o) => o.id === upgradesId) as SquareModifierList;
+    const modifier = upgrades.modifier_list_data!.modifiers![0]!;
+    modifier.modifier_data!.location_overrides = [
+      { location_id: LOC, price_money: { amount: 123, currency: 'USD' } },
+    ];
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(itemNamed(out, 'Fries').basePriceCents).toBe(777);
+    const option = groupsOf(out, 'Carolina 2')
+      .find((g) => g.name === 'Meal Upgrades')!
+      .options.find((o) => o.squareId === modifier.id)!;
+    expect(option.priceDeltaCents).toBe(123);
+  });
+
+  it('las listas de modificadores siguen el ordinal del ítem, no el orden del JSON', () => {
+    const list = objects();
+    const carolina2 = squareItem(list, 'Carolina 2');
+    const infos = carolina2.item_data!.modifier_list_info!;
+    const before = groupsOf(menu, 'Carolina 2').map((g) => g.name);
+    // Se invierte el arreglo pero los ordinales conservan el orden original.
+    infos.forEach((info, index) => {
+      info.ordinal = index;
+    });
+    infos.reverse();
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(groupsOf(out, 'Carolina 2').map((g) => g.name)).toEqual(before);
+  });
+
   it('menú inexistente → error que lista los menús de Square', () => {
     expect(() => normalizeCatalog(objects(), LOC, 'No existe')).toThrow(SquareCatalogError);
     expect(menuNames(objects())).toEqual(['Carolina Hot Chicken', 'CAROLINA NEW']);
@@ -192,6 +231,13 @@ describe('safeImageUrl', () => {
     ['https://evil.com/squarecdn.com.png', false],
     ['https://images.squarecdn.com:8443/a.png', false],
     ['https://user:pw@images.squarecdn.com/a.png', false],
+    // Un solo segmento de región: nada de hosts S3 con etiquetas extra elegidas por terceros.
+    ['https://items-images-production.s3-us-west-2.amazonaws.com/a.png', true],
+    ['https://items-images-production.s3.evil.us-west-2.amazonaws.com/a.png', false],
+    ['https://items-images-production.s3.a.b.amazonaws.com/a.png', false],
+    // "s3" no cuenta como región (bucket ajeno con forma de host de S3).
+    ['https://items-images-production.s3.s3.amazonaws.com/a.png', false],
+    ['https://items-images-production.s3-s3.amazonaws.com/a.png', false],
   ])('%s → %s', (url, ok) => {
     expect(safeImageUrl(url) !== null).toBe(ok);
   });

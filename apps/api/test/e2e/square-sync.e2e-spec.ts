@@ -1,9 +1,16 @@
 import type { INestApplication } from '@nestjs/common';
 import type { PrismaClient } from '@prisma/client';
-import { publicMenuSchema, type MenuItem, type PublicMenu } from '@ventea/shared';
+import { publicMenuSchema, staffMenuSchema, type MenuItem, type PublicMenu } from '@ventea/shared';
+import sharp from 'sharp';
 import request from 'supertest';
 
-import type { SquareSyncResult } from '@/modules/square/square-sync.service';
+import { BillingLockService } from '@/modules/billing/billing-lock.service';
+import type { SquareImage } from '@/modules/square/square-catalog';
+import {
+  SquareSyncService,
+  syncLockKey,
+  type SquareSyncResult,
+} from '@/modules/square/square-sync.service';
 
 import { FAKE_LOCATION_ID, FakeSquareClient, squareSettings } from './fake-square';
 import {
@@ -24,6 +31,7 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
   let other: TestTenant;
   let square: FakeSquareClient;
   let ownerToken: string;
+  let extraLocationId: string;
 
   const http = () => request(app.getHttpServer());
 
@@ -41,6 +49,14 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
     return publicMenuSchema.parse(response.body);
   }
 
+  function staffMenu(token: string) {
+    return http()
+      .get('/api/staff/menu')
+      .set('X-Tenant-Slug', tenant.slug)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+  }
+
   function item(menu: PublicMenu, name: string): MenuItem {
     const found = menu.categories.flatMap((c) => c.items).find((i) => i.name === name);
     if (!found) throw new Error(`No está "${name}" en el menú`);
@@ -54,6 +70,19 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
     await prisma.tenant.update({ where: { id: tenant.id }, data: { currency: 'USD' } });
     // El menú cargado a mano antes de la integración: tiene que salir del menú (soft delete).
     await importCarolinaMenu(prisma, tenant.slug, { keepRewardProgram: true, forceCurrency: true });
+    // Otra sucursal activa (vinculada a otra location): al vincular la de Square deja de vender.
+    extraLocationId = (
+      await prisma.location.create({
+        data: {
+          tenantId: tenant.id,
+          name: 'Sucursal vieja',
+          address: 'Calle 2',
+          latitude: 1,
+          longitude: 1,
+          squareLocationId: 'L_OTRA',
+        },
+      })
+    ).id;
     square = new FakeSquareClient();
     app = await createApp({
       square: {
@@ -83,7 +112,7 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
       menuName: 'Carolina Hot Chicken',
       categories: { created: 10, updated: 0 },
       items: { created: 9, updated: 0, removed: stubItems },
-      location: { linked: true, updated: true, created: false },
+      location: { linked: true, updated: true, created: false, othersClosed: 1 },
     });
     expect(result.modifierGroups.created).toBeGreaterThanOrEqual(8);
 
@@ -157,6 +186,502 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
       where: { tenantId: tenant.id, id: ids.get('Cheese Fries')! },
     });
     expect(gone.deletedAt).not.toBeNull();
+    expect((await sync()).changes).toBe(0);
+  });
+
+  it('othersClosed solo al vincular: si el staff reabre otra sucursal, el sync no la cierra', async () => {
+    const closed = await prisma.location.findFirstOrThrow({
+      where: { tenantId: tenant.id, id: extraLocationId },
+    });
+    expect(closed).toMatchObject({ isActive: true, acceptsOrders: false });
+    await prisma.location.updateMany({
+      where: { tenantId: tenant.id, id: extraLocationId },
+      data: { acceptsOrders: true },
+    });
+    const result = await sync();
+    expect(result.location.othersClosed).toBe(0);
+    expect(result.changes).toBe(0);
+    const reopened = await prisma.location.findFirstOrThrow({
+      where: { tenantId: tenant.id, id: extraLocationId },
+    });
+    expect(reopened.acceptsOrders).toBe(true);
+  });
+
+  it('la pausa de pedidos de la sucursal de Square (staff) no se pisa', async () => {
+    await prisma.location.updateMany({
+      where: { tenantId: tenant.id, id: tenant.locationId },
+      data: { acceptsOrders: false },
+    });
+    // Square cambia el nombre de la location: el contenido se actualiza, la pausa queda.
+    square.location.name = 'CAROLINA HOT CHICKEN NMB';
+    try {
+      const result = await sync();
+      expect(result.location.updated).toBe(true);
+      const row = await prisma.location.findFirstOrThrow({
+        where: { tenantId: tenant.id, id: tenant.locationId },
+      });
+      expect(row).toMatchObject({
+        name: 'CAROLINA HOT CHICKEN NMB',
+        isActive: true,
+        acceptsOrders: false,
+      });
+      expect((await sync()).changes).toBe(0);
+    } finally {
+      square.location.name = 'CAROLINA HOT CHICKEN';
+      await prisma.location.updateMany({
+        where: { tenantId: tenant.id, id: tenant.locationId },
+        data: { acceptsOrders: true },
+      });
+      await sync();
+    }
+  });
+
+  it('la categoría ocultada por el staff sigue oculta tras el sync', async () => {
+    const category = await prisma.menuCategory.findFirstOrThrow({
+      where: { tenantId: tenant.id, name: 'Drinks', deletedAt: null },
+    });
+    await prisma.menuCategory.updateMany({
+      where: { tenantId: tenant.id, id: category.id },
+      data: { isActive: false },
+    });
+    try {
+      expect((await sync()).changes).toBe(0);
+      const row = await prisma.menuCategory.findFirstOrThrow({
+        where: { tenantId: tenant.id, id: category.id },
+      });
+      expect(row.isActive).toBe(false);
+      expect((await fetchMenu()).categories.map((c) => c.name)).not.toContain('Drinks');
+    } finally {
+      await prisma.menuCategory.updateMany({
+        where: { tenantId: tenant.id, id: category.id },
+        data: { isActive: true },
+      });
+    }
+  });
+
+  it('imagen de Square: se importa al pipeline de medios y se quita si Square la quita', async () => {
+    const png = await sharp({
+      create: { width: 400, height: 300, channels: 3, background: '#e23b2e' },
+    })
+      .png()
+      .toBuffer();
+    const url = 'https://items-images-production.s3.us-west-2.amazonaws.com/files/fries.png';
+    // El fake no trae imágenes: esta prueba descarga un PNG real (fuera del fake compartido).
+    let downloads = 0;
+    const originalFetch = square.fetchImage.bind(square);
+    square.fetchImage = () => {
+      downloads += 1;
+      return Promise.resolve({ buffer: png, contentType: 'image/png' });
+    };
+    const image: SquareImage = { type: 'IMAGE', id: 'IMG_FRIES', image_data: { url } };
+    square.objects.push(image);
+    const fries = square.item('Fries').item_data!;
+    fries.image_ids = ['IMG_FRIES'];
+    try {
+      const result = await sync();
+      expect(result.images).toMatchObject({ imported: 1, failed: 0 });
+      expect(result.items.updated).toBe(1);
+      expect(downloads).toBe(1);
+      const withImage = item(await fetchMenu(), 'Fries');
+      expect(withImage.imageUrl).toMatch(new RegExp(`/media/${tenant.id}/[0-9a-f]{64}\\.webp$`));
+      expect(await prisma.mediaAsset.count({ where: { tenantId: tenant.id } })).toBe(1);
+
+      // Misma URL en Square: no se vuelve a descargar.
+      expect((await sync()).changes).toBe(0);
+      expect(downloads).toBe(1);
+
+      // Square quita la foto: el ítem queda sin imagen y el medio se libera.
+      fries.image_ids = [];
+      const removed = await sync();
+      expect(removed.items.updated).toBe(1);
+      expect(item(await fetchMenu(), 'Fries').imageUrl).toBeNull();
+      expect(await prisma.mediaAsset.count({ where: { tenantId: tenant.id } })).toBe(0);
+      expect((await sync()).changes).toBe(0);
+    } finally {
+      square.fetchImage = originalFetch;
+      square.objects = square.objects.filter((o) => o !== image);
+      delete fries.image_ids;
+    }
+  });
+
+  it('la foto del panel gana sobre la de Square (reemplazo, cambio, baja en Square y baja en el panel)', async () => {
+    const png = (background: string) =>
+      sharp({ create: { width: 300, height: 300, channels: 3, background } })
+        .png()
+        .toBuffer();
+    const pngs = new Map([
+      ['wings-a.png', await png('#2e7de2')],
+      ['wings-b.png', await png('#e2b52e')],
+    ]);
+    const panelPng = await png('#2ee27d');
+    let downloads = 0;
+    const originalFetch = square.fetchImage.bind(square);
+    const image: SquareImage = { type: 'IMAGE', id: 'IMG_WINGS', image_data: {} };
+    const setSquareImage = (file: string) => {
+      image.image_data = {
+        url: `https://items-images-production.s3.us-west-2.amazonaws.com/files/${file}`,
+      };
+    };
+    square.fetchImage = () => {
+      downloads += 1;
+      const file = image.image_data!.url!.split('/').pop()!;
+      return Promise.resolve({ buffer: pngs.get(file)!, contentType: 'image/png' });
+    };
+    setSquareImage('wings-a.png');
+    square.objects.push(image);
+    const wings = square.item('Wings').item_data!;
+    wings.image_ids = ['IMG_WINGS'];
+    const wingsId = item(await fetchMenu(), 'Wings').id;
+    const stored = () =>
+      prisma.menuItem.findFirstOrThrow({ where: { tenantId: tenant.id, id: wingsId } });
+    const assetExists = async (ref: string | null) =>
+      (await prisma.mediaAsset.count({
+        where: { tenantId: tenant.id, hash: ref!.split('/').pop()!.replace('.webp', '') },
+      })) === 1;
+    const patchImage = (imageUrl: string | null) =>
+      http()
+        .patch(`/api/staff/menu/items/${wingsId}`)
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({ imageUrl })
+        .expect(204);
+    try {
+      expect((await sync()).images.imported).toBe(1);
+      const squarePhoto = (await stored()).imageUrl;
+      expect(squarePhoto).not.toBeNull();
+
+      // Guardar el ítem reenviando la misma foto de Square no la adopta como del panel.
+      await patchImage(squarePhoto);
+      expect(await stored()).toMatchObject({ imageUrl: squarePhoto, imageFromPanel: false });
+
+      // El panel reemplaza la foto de Square.
+      const upload = await http()
+        .post('/api/staff/media')
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .attach('file', panelPng, { filename: 'wings.png', contentType: 'image/png' })
+        .expect(201);
+      await patchImage((upload.body as { url: string }).url);
+      const panelPhoto = (await stored()).imageUrl;
+      expect(await stored()).toMatchObject({ imageFromPanel: true });
+      expect(panelPhoto).not.toBe(squarePhoto);
+
+      // (a) Square conserva su foto: el sync no toca la del panel ni la libera.
+      expect((await sync()).changes).toBe(0);
+      expect((await stored()).imageUrl).toBe(panelPhoto);
+      expect(await assetExists(panelPhoto)).toBe(true);
+
+      // (b) Square cambia su foto: sigue la del panel (ni se descarga la nueva).
+      setSquareImage('wings-b.png');
+      expect((await sync()).items.updated).toBe(1); // solo el seguimiento de la URL de Square
+      expect(await stored()).toMatchObject({
+        imageUrl: panelPhoto,
+        squareImageUrl: image.image_data!.url,
+      });
+      expect(downloads).toBe(1);
+      expect((await sync()).changes).toBe(0);
+
+      // (d) Square quita la suya: la del panel se conserva.
+      wings.image_ids = [];
+      await sync();
+      expect((await stored()).imageUrl).toBe(panelPhoto);
+      expect(await assetExists(panelPhoto)).toBe(true);
+
+      // (c) El panel quita su foto: el próximo sync trae la de Square.
+      wings.image_ids = ['IMG_WINGS'];
+      await patchImage(null);
+      expect(await stored()).toMatchObject({ imageUrl: null, imageFromPanel: false });
+      const back = await sync();
+      expect(back.images.imported).toBe(1);
+      const restored = await stored();
+      expect(restored.imageUrl).not.toBeNull();
+      expect(restored.imageUrl).not.toBe(panelPhoto);
+      expect(restored.squareImageUrl).toBe(image.image_data!.url);
+      expect((await sync()).changes).toBe(0);
+    } finally {
+      square.fetchImage = originalFetch;
+      square.objects = square.objects.filter((o) => o !== image);
+      delete wings.image_ids;
+      await sync();
+    }
+  });
+
+  it('freno de vaciado: 409 sin tocar nada, queda como aviso en el panel; force solo el dueño', async () => {
+    const before = square.objects;
+    const live = await prisma.menuItem.count({
+      where: { tenantId: tenant.id, deletedAt: null, squareItemId: { not: null } },
+    });
+    const managerEmail = await createStaffMember(prisma, tenant, 'manager');
+    const managerToken = await loginStaffAs(app, tenant, managerEmail);
+    const post = (token: string, body?: object, query = '') => {
+      const req = http()
+        .post(`/api/staff/square/sync${query}`)
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${token}`);
+      return body ? req.send(body) : req;
+    };
+    try {
+      // Más de la mitad de los ítems vinculados sale de Square.
+      const names = (await fetchMenu()).categories.flatMap((c) => c.items).map((i) => i.name);
+      for (const name of names.slice(0, Math.floor(live / 2) + 1)) square.removeItem(name);
+      const response = await post(ownerToken).expect(409);
+      expect(response.body.message).toMatch(/sacaría .* ítems/);
+      expect(
+        await prisma.menuItem.count({
+          where: { tenantId: tenant.id, deletedAt: null, squareItemId: { not: null } },
+        }),
+      ).toBe(live);
+      const panel = staffMenuSchema.parse((await staffMenu(ownerToken)).body);
+      expect(panel.squareSyncError).toMatchObject({
+        code: 'SYNC_GUARD_TOO_MANY_REMOVALS',
+        params: { removed: Math.floor(live / 2) + 1, total: live },
+      });
+
+      // Ningún ítem a la venta en el menú de Square.
+      square.objects = before.filter((o) => o.type !== 'ITEM');
+      await post(ownerToken).expect(409);
+
+      // Forzar: el encargado no puede; el dueño sí (acá en dry-run para no vaciar el menú).
+      await post(managerToken, { force: true }, '?dryRun=true').expect(403);
+      await post(ownerToken, { force: 'yes' }).expect(400);
+      const forced = await post(ownerToken, { force: true }, '?dryRun=true').expect(200);
+      expect((forced.body as SquareSyncResult).items.removed).toBe(live);
+    } finally {
+      square.objects = before;
+    }
+    expect((await sync()).changes).toBe(0);
+    // Un sync bueno limpia el aviso.
+    expect(staffMenuSchema.parse((await staffMenu(ownerToken)).body).squareSyncError).toBeNull();
+  });
+
+  it('trigger con el lock tomado no se pierde: corre cuando se suelta', async () => {
+    const service = app.get(SquareSyncService);
+    service.triggerRetryMs = 50;
+    const fries = square.item('Fries').item_data!;
+    fries.name = 'Fries Large';
+    try {
+      await app.get(BillingLockService).withTryLock(syncLockKey(tenant.id), async () => {
+        service.trigger('test');
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        // Mientras el lock está tomado no se aplicó nada.
+        expect(item(await fetchMenu(), 'Fries').name).toBe('Fries');
+      });
+      await service.pending;
+      expect(item(await fetchMenu(), 'Fries Large')).toBeTruthy();
+    } finally {
+      fries.name = 'Fries';
+      await sync();
+    }
+  });
+
+  it('sync que falla después de importar imágenes las libera (no quedan medios huérfanos)', async () => {
+    const png = await sharp({
+      create: { width: 200, height: 200, channels: 3, background: '#7d2ee2' },
+    })
+      .png()
+      .toBuffer();
+    const originalFetch = square.fetchImage.bind(square);
+    square.fetchImage = () => Promise.resolve({ buffer: png, contentType: 'image/png' });
+    const image: SquareImage = {
+      type: 'IMAGE',
+      id: 'IMG_FRIES_FAIL',
+      image_data: { url: 'https://items-images-production.s3.us-west-2.amazonaws.com/f/x.png' },
+    };
+    square.objects.push(image);
+    const fries = square.item('Fries').item_data!;
+    fries.image_ids = ['IMG_FRIES_FAIL'];
+    const assets = () => prisma.mediaAsset.count({ where: { tenantId: tenant.id } });
+    const before = await assets();
+    // Falla dentro de la transacción (sucursal ambigua), después de importar la imagen.
+    const snapshot = await prisma.location.findMany({ where: { tenantId: tenant.id } });
+    await prisma.location.updateMany({
+      where: { tenantId: tenant.id },
+      data: { squareLocationId: null, isActive: true, acceptsOrders: true },
+    });
+    try {
+      await http()
+        .post('/api/staff/square/sync')
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .expect(409);
+      expect(await assets()).toBe(before);
+      expect(item(await fetchMenu(), 'Fries').imageUrl).toBeNull();
+    } finally {
+      for (const row of snapshot) {
+        await prisma.location.updateMany({
+          where: { tenantId: tenant.id, id: row.id },
+          data: {
+            squareLocationId: row.squareLocationId,
+            isActive: row.isActive,
+            acceptsOrders: row.acceptsOrders,
+          },
+        });
+      }
+      square.fetchImage = originalFetch;
+      square.objects = square.objects.filter((o) => o !== image);
+      delete fries.image_ids;
+      expect((await sync()).changes).toBe(0);
+    }
+  });
+
+  it('más de una sucursal activa sin vincular → 409 pidiendo vínculo manual', async () => {
+    const snapshot = await prisma.location.findMany({ where: { tenantId: tenant.id } });
+    await prisma.location.updateMany({
+      where: { tenantId: tenant.id },
+      data: { squareLocationId: null, isActive: true, acceptsOrders: true },
+    });
+    try {
+      const response = await http()
+        .post('/api/staff/square/sync')
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .expect(409);
+      expect(response.body.message).toMatch(/sin vincular a Square: vincula a mano/);
+      expect(
+        await prisma.location.count({
+          where: { tenantId: tenant.id, squareLocationId: { not: null } },
+        }),
+      ).toBe(0);
+    } finally {
+      for (const row of snapshot) {
+        await prisma.location.updateMany({
+          where: { tenantId: tenant.id, id: row.id },
+          data: {
+            squareLocationId: row.squareLocationId,
+            isActive: row.isActive,
+            acceptsOrders: row.acceptsOrders,
+          },
+        });
+      }
+      expect((await sync()).changes).toBe(0);
+    }
+  });
+
+  it('panel con Square: GET staff/menu dice menuSource=square y crear ítem/categoría → 409', async () => {
+    const menu = await http()
+      .get('/api/staff/menu')
+      .set('X-Tenant-Slug', tenant.slug)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .expect(200);
+    const parsed = staffMenuSchema.parse(menu.body);
+    expect(parsed.menuSource).toBe('square');
+
+    const category = await http()
+      .post('/api/staff/menu/categories')
+      .set('X-Tenant-Slug', tenant.slug)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Nueva', isActive: true })
+      .expect(409);
+    expect(category.body.code).toBe('SQUARE_MANAGED_MENU');
+    const created = await http()
+      .post('/api/staff/menu/items')
+      .set('X-Tenant-Slug', tenant.slug)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        categoryId: parsed.categories[0]!.id,
+        name: 'Hecho en el panel',
+        basePriceCents: 500,
+      })
+      .expect(409);
+    expect(created.body.code).toBe('SQUARE_MANAGED_MENU');
+
+    // Lo propio de Ventea se edita: ocultar una categoría.
+    await http()
+      .patch(`/api/staff/menu/categories/${parsed.categories[0]!.id}`)
+      .set('X-Tenant-Slug', tenant.slug)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ isActive: false })
+      .expect(204);
+    await http()
+      .patch(`/api/staff/menu/categories/${parsed.categories[0]!.id}`)
+      .set('X-Tenant-Slug', tenant.slug)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ isActive: true })
+      .expect(204);
+
+    // Otra marca (sin Square) crea como siempre y no ve el aviso.
+    const otherOwner = (await loginStaff(app, other)).accessToken;
+    const otherMenu = await http()
+      .get('/api/staff/menu')
+      .set('X-Tenant-Slug', other.slug)
+      .set('Authorization', `Bearer ${otherOwner}`)
+      .expect(200);
+    expect(staffMenuSchema.parse(otherMenu.body).menuSource).toBeNull();
+    await http()
+      .post('/api/staff/menu/categories')
+      .set('X-Tenant-Slug', other.slug)
+      .set('Authorization', `Bearer ${otherOwner}`)
+      .send({ name: 'Nueva' })
+      .expect(201);
+  });
+
+  it('la foto subida en el panel se conserva si Square no tiene imagen', async () => {
+    const png = await sharp({
+      create: { width: 320, height: 240, channels: 3, background: '#1f1d1b' },
+    })
+      .png()
+      .toBuffer();
+    const upload = await http()
+      .post('/api/staff/media')
+      .set('X-Tenant-Slug', tenant.slug)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .attach('file', png, { filename: 'tenders.png', contentType: 'image/png' })
+      .expect(201);
+    const tenders = item(await fetchMenu(), 'Tenders');
+    await http()
+      .patch(`/api/staff/menu/items/${tenders.id}`)
+      .set('X-Tenant-Slug', tenant.slug)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ imageUrl: (upload.body as { url: string }).url })
+      .expect(204);
+    const stored = () =>
+      prisma.menuItem.findFirstOrThrow({ where: { tenantId: tenant.id, id: tenders.id } });
+    const photo = (await stored()).imageUrl;
+    expect(photo).toMatch(/^\/api\/media\//);
+
+    expect((await sync()).changes).toBe(0);
+    expect((await stored()).imageUrl).toBe(photo);
+    const hash = photo!.split('/').pop()!.replace('.webp', '');
+    expect(await prisma.mediaAsset.count({ where: { tenantId: tenant.id, hash } })).toBe(1);
+  });
+
+  it('lo que vino de Square: agotar, ordenar o borrar ítems y ordenar categorías → 409; grupos y opciones nuevos → 409', async () => {
+    const parsed = staffMenuSchema.parse((await staffMenu(ownerToken)).body);
+    const category = parsed.categories.find((c) => c.items.length > 1)!;
+    const [first, second] = category.items;
+    expect(first!.squareLinked).toBe(true);
+    expect(category.squareLinked).toBe(true);
+    const call = (method: 'patch' | 'post' | 'delete', path: string, body?: object) => {
+      const req = http()
+        [method](`/api/staff/menu${path}`)
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${ownerToken}`);
+      return body ? req.send(body) : req;
+    };
+    const conflicts = [
+      await call('patch', `/items/${first!.id}/availability`, { isAvailable: false }),
+      await call('delete', `/items/${first!.id}`),
+      await call('patch', '/items/reorder', {
+        items: [
+          { id: first!.id, sortOrder: 1 },
+          { id: second!.id, sortOrder: 0 },
+        ],
+      }),
+      await call('patch', '/categories/reorder', {
+        items: parsed.categories.map((c, index) => ({
+          id: c.id,
+          sortOrder: parsed.categories.length - index,
+        })),
+      }),
+      await call('post', '/modifier-groups', { name: 'Del panel' }),
+      await call('post', `/modifier-groups/${parsed.modifierGroups[0]!.id}/options`, {
+        name: 'Del panel',
+      }),
+    ];
+    for (const response of conflicts) {
+      expect(response.status).toBe(409);
+      expect(response.body.code).toBe('SQUARE_MANAGED_MENU');
+    }
     expect((await sync()).changes).toBe(0);
   });
 

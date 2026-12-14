@@ -241,6 +241,14 @@ export class MediaService {
   }
 
   /**
+   * Toma el lock de medios de la marca hasta el commit de `db`: para leer y escribir la foto de
+   * un ítem sin que otra escritura (el sync de Square, el panel) la cambie en el medio.
+   */
+  async lock(db: PrismaDb, tenantId: string): Promise<void> {
+    await lockMedia(db, tenantId);
+  }
+
+  /**
    * Valida que `ref` sea un medio subido por ESTA marca y devuelve su ruta canónica para
    * guardar. `400` si es una URL externa, de otra marca o de un medio que no existe.
    *

@@ -1,5 +1,8 @@
 -- TASK-037/038: integración Square (catálogo, sucursal, cobro con Payment Links, webhook).
--- Solo agrega columnas nullable, índices únicos parciales por tenant y una tabla: no toca datos.
+-- Solo agrega columnas nullable, índices únicos COMPUESTOS por tenant (no parciales: Postgres
+-- admite varios NULL en un único, así las filas sin vínculo a Square no chocan), un índice de
+-- vencimiento de pagos y la tabla square_webhook_events. No modifica ni borra datos.
+-- Reversa (down): SQL en docs/square-integration.md, sección "Revertir la migración".
 
 -- AlterTable
 ALTER TABLE "locations" ADD COLUMN     "squareLocationId" TEXT;

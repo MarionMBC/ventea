@@ -1,3 +1,5 @@
+import type { SquareSyncErrorCode } from '@ventea/shared';
+
 /**
  * Catálogo de Square → menú de Ventea (TASK-037). Funciones PURAS: el servicio de sync lee
  * Square y aplica el resultado; acá no hay base ni red.
@@ -26,6 +28,8 @@ interface Money {
 interface LocationOverride {
   location_id?: string;
   sold_out?: boolean;
+  /** Precio propio de la location (variaciones y modificadores): manda sobre `price_money`. */
+  price_money?: Money;
 }
 
 export interface SquareVariation extends Presence {
@@ -42,6 +46,8 @@ export interface SquareVariation extends Presence {
 
 export interface SquareModifierListInfo {
   modifier_list_id?: string;
+  /** Orden de la lista dentro del ítem. */
+  ordinal?: number;
   enabled?: boolean;
   hidden_from_customer?: boolean;
   min_selected_modifiers?: number;
@@ -216,12 +222,24 @@ export function presentAt(object: Presence, locationId: string): boolean {
 const soldOutAt = (overrides: LocationOverride[] | undefined, locationId: string): boolean =>
   (overrides ?? []).some((o) => o.location_id === locationId && o.sold_out === true);
 
+/** Precio en la location: el override de la location si tiene monto, si no el general. */
+export function priceAt(
+  base: Money | undefined,
+  overrides: LocationOverride[] | undefined,
+  locationId: string,
+): number | undefined {
+  const override = (overrides ?? []).find(
+    (o) => o.location_id === locationId && Number.isInteger(o.price_money?.amount),
+  );
+  return override?.price_money?.amount ?? base?.amount;
+}
+
 /**
  * Solo imágenes https servidas por Square (CDN o buckets de Square en S3): una URL del catálogo
  * nunca hace que la API descargue de otro sitio. Misma regla que la web.
  */
 const IMG_HOST =
-  /^(?:[a-z0-9-]+\.)*(?:squarecdn\.com|squareup\.com|squareupsandbox\.com)$|^(?:items-images|square-catalog)-(?:production|sandbox|staging)\.s3(?:[.-][a-z0-9-]+)*\.amazonaws\.com$/;
+  /^(?:[a-z0-9-]+\.)*(?:squarecdn\.com|squareup\.com|squareupsandbox\.com)$|^(?:items-images|square-catalog)-(?:production|sandbox|staging)\.s3(?:[.-](?!s3\.)[a-z0-9-]+)?\.amazonaws\.com$/;
 
 export function safeImageUrl(raw: unknown): string | null {
   if (typeof raw !== 'string' || raw.length > 2048) return null;
@@ -306,8 +324,19 @@ export function menuNames(objects: CatalogObject[]): string[] {
     .map((c) => text(c.category_data?.name, NAME_MAX));
 }
 
-/** Error de datos de Square que impide sincronizar (menú inexistente, moneda distinta…). */
-export class SquareCatalogError extends Error {}
+/**
+ * Error de datos de Square que impide sincronizar (menú inexistente, moneda distinta, freno de
+ * vaciado…). `message` va al log y al 409 del endpoint; `code` + `params`, al aviso del panel.
+ */
+export class SquareCatalogError extends Error {
+  constructor(
+    message: string,
+    readonly code: SquareSyncErrorCode = 'SYNC_FAILED',
+    readonly params: Record<string, string | number> = {},
+  ) {
+    super(message);
+  }
+}
 
 /**
  * Normaliza el catálogo para la location. Lo que no está acá (fuera del menú, archivado, sin
@@ -340,6 +369,8 @@ export function normalizeCatalog(
   if (!root) {
     throw new SquareCatalogError(
       `No existe el menú "${menuName}" en Square. Menús: ${menuNames(objects).join(', ') || '(ninguno)'}`,
+      'SQUARE_MENU_NOT_FOUND',
+      { menu: menuName },
     );
   }
   const categories: NormalizedCategory[] = children
@@ -374,26 +405,24 @@ export function normalizeCatalog(
     if (!ref?.id) continue;
 
     const variations = (data.variations ?? [])
-      .filter(
-        (v) =>
-          typeof v.id === 'string' &&
+      .flatMap((v) => {
+        const vd = v.item_variation_data;
+        const priceCents = priceAt(vd?.price_money, vd?.location_overrides, locationId);
+        return typeof v.id === 'string' &&
           !v.is_deleted &&
-          v.item_variation_data?.sellable !== false &&
-          v.item_variation_data?.pricing_type !== 'VARIABLE_PRICING' &&
-          Number.isInteger(v.item_variation_data?.price_money?.amount) &&
-          v.item_variation_data!.price_money!.amount! > 0,
-      )
-      .sort(
-        (a, b) =>
-          ordinalOf(a.item_variation_data?.ordinal) - ordinalOf(b.item_variation_data?.ordinal),
-      )
-      .map((v) => ({
+          vd?.sellable !== false &&
+          vd?.pricing_type !== 'VARIABLE_PRICING' &&
+          Number.isInteger(priceCents) &&
+          priceCents! > 0
+          ? [{ v, vd, priceCents: priceCents! }]
+          : [];
+      })
+      .sort((a, b) => ordinalOf(a.vd?.ordinal) - ordinalOf(b.vd?.ordinal))
+      .map(({ v, vd, priceCents }) => ({
         id: v.id!,
-        name: text(v.item_variation_data?.name, OPTION_NAME_MAX) || 'Regular',
-        priceCents: v.item_variation_data!.price_money!.amount!,
-        available:
-          presentAt(v, locationId) &&
-          !soldOutAt(v.item_variation_data?.location_overrides, locationId),
+        name: text(vd?.name, OPTION_NAME_MAX) || 'Regular',
+        priceCents,
+        available: presentAt(v, locationId) && !soldOutAt(vd?.location_overrides, locationId),
       }));
     if (variations.length === 0) continue;
 
@@ -418,7 +447,12 @@ export function normalizeCatalog(
       groupIds.push(sizeId);
     }
 
-    for (const info of data.modifier_list_info ?? []) {
+    // Listas en el orden del ítem (ordinal de Square; sin ordinal, al final y en su orden).
+    const listInfos = (data.modifier_list_info ?? [])
+      .map((info, seq) => ({ info, seq }))
+      .sort((a, b) => ordinalOf(a.info.ordinal) - ordinalOf(b.info.ordinal) || a.seq - b.seq)
+      .map(({ info }) => info);
+    for (const info of listInfos) {
       if (info.enabled === false || info.hidden_from_customer || !info.modifier_list_id) continue;
       const list = lists.get(info.modifier_list_id);
       if (!list) continue;
@@ -431,7 +465,9 @@ export function normalizeCatalog(
         )
         .sort((a, b) => ordinalOf(a.modifier_data?.ordinal) - ordinalOf(b.modifier_data?.ordinal));
       if (modifiers.length === 0) continue;
-      const allFree = modifiers.every((m) => !m.modifier_data?.price_money?.amount);
+      const priceOf = (m: SquareModifier) =>
+        priceAt(m.modifier_data?.price_money, m.modifier_data?.location_overrides, locationId) ?? 0;
+      const allFree = modifiers.every((m) => !priceOf(m));
       const own = selectionRange(list, modifiers.length, allFree, info);
       const base = selectionRange(list, modifiers.length, allFree);
       const groupId =
@@ -447,7 +483,7 @@ export function normalizeCatalog(
           options: modifiers.map((m, index) => ({
             squareId: m.id!,
             name: text(m.modifier_data?.name, OPTION_NAME_MAX),
-            priceDeltaCents: m.modifier_data?.price_money?.amount ?? 0,
+            priceDeltaCents: priceOf(m),
             isAvailable:
               presentAt(m, locationId) &&
               !soldOutAt(m.modifier_data?.location_overrides, locationId),

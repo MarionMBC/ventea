@@ -24,6 +24,7 @@ function item(overrides: Partial<StaffMenuItem>): StaffMenuItem {
     isAvailable: true,
     sortOrder: 0,
     modifierGroupIds: [],
+    squareLinked: false,
     ...overrides,
   };
 }
@@ -31,12 +32,15 @@ function item(overrides: Partial<StaffMenuItem>): StaffMenuItem {
 export function makeMenu(): StaffMenu {
   return {
     currency: 'USD',
+    menuSource: null,
+    squareSyncError: null,
     categories: [
       {
         id: CAT_SANDWICHES,
         name: 'Sandwiches',
         sortOrder: 0,
         isActive: true,
+        squareLinked: false,
         items: [
           item({
             name: 'Reaper Sandwich',
@@ -55,6 +59,7 @@ export function makeMenu(): StaffMenu {
         name: 'Sides',
         sortOrder: 1,
         isActive: true,
+        squareLinked: false,
         items: [item({ name: 'Fries', categoryId: CAT_SIDES, basePriceCents: 400 })],
       },
     ],
@@ -109,6 +114,7 @@ export function menuHandler(state: { menu: StaffMenu }): Handler {
         name: String(body.name),
         sortOrder: menu.categories.length,
         isActive: body.isActive !== false,
+        squareLinked: false,
         items: [],
       };
       menu.categories.push(created);
