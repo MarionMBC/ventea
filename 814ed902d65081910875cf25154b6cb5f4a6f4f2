@@ -1,0 +1,2 @@
+Ledger TASK-041: rama agentic/TASK-041-2026-12-13-api-nits-del-sync-de-square-picante-obli @ a1b2ca2 · main antes del merge: c403e14
+revertir: git revert -m 1 814ed90 · re-aplicar tras revertir: git revert <hash-del-revert>
