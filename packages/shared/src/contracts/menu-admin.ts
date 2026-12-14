@@ -152,6 +152,11 @@ export const staffMenuItemSchema = z.object({
   isAvailable: z.boolean(),
   sortOrder: z.number().int(),
   modifierGroupIds: z.array(z.string().uuid()),
+  /**
+   * Viene de Square (TASK-037). Con `menuSource: 'square'` su disponibilidad, orden y borrado
+   * se manejan en Square: la API responde 409 `SQUARE_MANAGED_MENU`.
+   */
+  squareLinked: z.boolean(),
 });
 
 export const staffMenuCategorySchema = z.object({
@@ -159,6 +164,8 @@ export const staffMenuCategorySchema = z.object({
   name: z.string(),
   sortOrder: z.number().int(),
   isActive: z.boolean(),
+  /** Viene de Square: su orden lo pone Square (ocultarla sí es de Ventea). */
+  squareLinked: z.boolean(),
   items: z.array(staffMenuItemSchema),
 });
 
@@ -171,6 +178,11 @@ export const staffMenuSchema = z.object({
    * `null`: el menú es de Ventea.
    */
   menuSource: z.enum(['square']).nullable(),
+  /**
+   * Último sync de Square que no se aplicó (freno de vaciado, Square caído, error de datos);
+   * `null` si el último salió bien o el menú no es de Square. Se limpia con el próximo sync bueno.
+   */
+  squareSyncError: z.object({ message: z.string(), at: z.coerce.date() }).nullable(),
   categories: z.array(staffMenuCategorySchema),
   modifierGroups: z.array(staffModifierGroupSchema),
 });

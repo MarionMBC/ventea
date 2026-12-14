@@ -24,6 +24,7 @@ import type {
 } from '@ventea/shared';
 
 import { MediaService } from '@/modules/media/media.service';
+import { SquareSyncStatus } from '@/modules/square/square-status';
 import { SquareSettings } from '@/modules/square/square.settings';
 import { absoluteMediaUrl } from '@/modules/media/media-url';
 import type { PrismaClientExtended, PrismaDb } from '@/prisma/prisma.client';
@@ -57,6 +58,7 @@ export class StaffMenuService {
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
     private readonly media: MediaService,
     private readonly square: SquareSettings,
+    private readonly squareStatus: SquareSyncStatus,
   ) {}
 
   // ─── Lectura ────────────────────────────────────────────────────────────────
@@ -99,14 +101,17 @@ export class StaffMenuService {
       }
     }
 
+    const fromSquare = this.square.enabledFor(tenant.slug);
     return {
       currency: tenant.currency,
-      menuSource: this.square.enabledFor(tenant.slug) ? 'square' : null,
+      menuSource: fromSquare ? 'square' : null,
+      squareSyncError: fromSquare ? this.squareStatus.lastError : null,
       categories: categories.map((category) => ({
         id: category.id,
         name: category.name,
         sortOrder: category.sortOrder,
         isActive: category.isActive,
+        squareLinked: category.squareId !== null,
         items: category.items.map((item) => ({
           id: item.id,
           categoryId: item.categoryId,
@@ -119,6 +124,7 @@ export class StaffMenuService {
           isAvailable: item.isAvailable,
           sortOrder: item.sortOrder,
           modifierGroupIds: item.modifierGroups.map(({ groupId }) => groupId),
+          squareLinked: item.squareItemId !== null,
         })),
       })),
       modifierGroups: groups.map((group) => ({
@@ -138,21 +144,50 @@ export class StaffMenuService {
     };
   }
 
+  /** El menú de la marca lo administra Square (TASK-037). */
+  private async squareManaged(tenantId: string, db: PrismaDb = this.prisma): Promise<boolean> {
+    if (!this.square.enabled) return false;
+    const tenant = await db.tenant.findUnique({ where: { id: tenantId }, select: { slug: true } });
+    return !!tenant && this.square.enabledFor(tenant.slug);
+  }
+
   /**
-   * Con Square activo el menú se crea en Square: un ítem o categoría creados acá no tienen
-   * vínculo y el próximo sync los sacaría del menú. Editar (orden, ocultar) sí se permite.
+   * Con Square activo el menú se crea en Square: un ítem, categoría, grupo u opción creados acá
+   * no tienen vínculo y el próximo sync los sacaría (o no los usaría ningún ítem).
    */
   private async assertNotSquareManaged(tenantId: string): Promise<void> {
-    if (!this.square.enabled) return;
-    const tenant = await this.prisma.tenant.findUnique({
-      where: { id: tenantId },
-      select: { slug: true },
-    });
-    if (tenant && this.square.enabledFor(tenant.slug)) {
-      throw new ConflictException({
-        message: 'Este menú se administra en Square: crea los productos y categorías allá',
-        code: SQUARE_MANAGED_MENU,
-      });
+    if (await this.squareManaged(tenantId)) {
+      throw squareManagedError(
+        'Este menú se administra en Square: crea los productos y categorías allá',
+      );
+    }
+  }
+
+  /**
+   * Disponibilidad, orden y borrado de lo que vino de Square los maneja Square: el próximo sync
+   * los pisaría (o resucitaría lo borrado). Lo propio de Ventea (ocultar categoría) sí se edita.
+   */
+  private async assertNotSquareLinked(
+    tx: PrismaDb,
+    tenantId: string,
+    entity: 'item' | 'category',
+    ids: string[],
+  ): Promise<void> {
+    if (ids.length === 0 || !(await this.squareManaged(tenantId, tx))) return;
+    const linked =
+      entity === 'item'
+        ? await tx.menuItem.count({
+            where: { tenantId, id: { in: ids }, squareItemId: { not: null } },
+          })
+        : await tx.menuCategory.count({
+            where: { tenantId, id: { in: ids }, squareId: { not: null } },
+          });
+    if (linked > 0) {
+      throw squareManagedError(
+        entity === 'item'
+          ? 'Este producto se administra en Square: cambia su disponibilidad, orden o bórralo allá'
+          : 'Esta categoría se administra en Square: cambia su orden allá',
+      );
     }
   }
 
@@ -247,6 +282,7 @@ export class StaffMenuService {
     const { tenantId } = actor;
     const ids = input.items.map((item) => item.id);
     await this.prisma.$transaction(async (tx) => {
+      await this.assertNotSquareLinked(tx, tenantId, 'category', ids);
       const found = await tx.menuCategory.count({
         where: { tenantId, id: { in: ids }, ...NOT_DELETED },
       });
@@ -346,6 +382,7 @@ export class StaffMenuService {
   async setAvailability(actor: MenuActor, id: string, isAvailable: boolean): Promise<void> {
     const { tenantId } = actor;
     await this.prisma.$transaction(async (tx) => {
+      await this.assertNotSquareLinked(tx, tenantId, 'item', [id]);
       const { count } = await tx.menuItem.updateMany({
         where: { tenantId, id, ...NOT_DELETED },
         data: { isAvailable },
@@ -364,6 +401,7 @@ export class StaffMenuService {
         select: { name: true, imageUrl: true },
       });
       if (!item) throw new NotFoundException('Producto no encontrado');
+      await this.assertNotSquareLinked(tx, tenantId, 'item', [id]);
       image = item.imageUrl;
 
       const orders = await tx.orderLine.count({ where: { tenantId, menuItemId: id } });
@@ -386,6 +424,7 @@ export class StaffMenuService {
     const { tenantId } = actor;
     const ids = input.items.map((item) => item.id);
     await this.prisma.$transaction(async (tx) => {
+      await this.assertNotSquareLinked(tx, tenantId, 'item', ids);
       const found = await tx.menuItem.count({
         where: { tenantId, id: { in: ids }, ...NOT_DELETED },
       });
@@ -399,8 +438,9 @@ export class StaffMenuService {
 
   // ─── Grupos de modificadores ────────────────────────────────────────────────
 
-  createGroup(actor: MenuActor, input: CreateModifierGroupInput): Promise<{ id: string }> {
+  async createGroup(actor: MenuActor, input: CreateModifierGroupInput): Promise<{ id: string }> {
     const { tenantId } = actor;
+    await this.assertNotSquareManaged(tenantId);
     return this.prisma.$transaction(async (tx) => {
       const created = await tx.modifierGroup.create({
         data: {
@@ -449,12 +489,13 @@ export class StaffMenuService {
     });
   }
 
-  createOption(
+  async createOption(
     actor: MenuActor,
     groupId: string,
     input: CreateModifierOptionInput,
   ): Promise<{ id: string }> {
     const { tenantId } = actor;
+    await this.assertNotSquareManaged(tenantId);
     return this.prisma.$transaction(async (tx) => {
       const group = await tx.modifierGroup.findFirst({
         where: { tenantId, id: groupId },
@@ -564,4 +605,8 @@ function assertCompareAt(basePriceCents: number, compareAtPriceCents: number | n
       'compareAtPriceCents: el precio anterior debe ser mayor que el precio actual',
     );
   }
+}
+
+function squareManagedError(message: string): ConflictException {
+  return new ConflictException({ message, code: SQUARE_MANAGED_MENU });
 }

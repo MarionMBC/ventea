@@ -37,7 +37,13 @@ export function ModifierGroups({
         <h2>{t('group.emptyTitle')}</h2>
         <p>{t('group.emptyBody')}</p>
         {canEdit && (
-          <button type="button" className="btn btn--primary" onClick={onNew}>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={onNew}
+            disabled={menu.menuSource === 'square'}
+            title={menu.menuSource === 'square' ? t('menu.squareManagedCreate') : undefined}
+          >
             <IconPlus size={18} />
             {t('group.new')}
           </button>
@@ -366,6 +372,8 @@ export function GroupDrawer({
             type="button"
             className="btn btn--ghost btn--small"
             onClick={() => setRows((current) => [...current, newRow()])}
+            disabled={menu.menuSource === 'square'}
+            title={menu.menuSource === 'square' ? t('menu.managedInSquare') : undefined}
           >
             <IconPlus size={18} />
             {t('group.addOption')}

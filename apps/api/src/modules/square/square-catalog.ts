@@ -237,7 +237,7 @@ export function priceAt(
  * nunca hace que la API descargue de otro sitio. Misma regla que la web.
  */
 const IMG_HOST =
-  /^(?:[a-z0-9-]+\.)*(?:squarecdn\.com|squareup\.com|squareupsandbox\.com)$|^(?:items-images|square-catalog)-(?:production|sandbox|staging)\.s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$/;
+  /^(?:[a-z0-9-]+\.)*(?:squarecdn\.com|squareup\.com|squareupsandbox\.com)$|^(?:items-images|square-catalog)-(?:production|sandbox|staging)\.s3(?:[.-](?!s3\.)[a-z0-9-]+)?\.amazonaws\.com$/;
 
 export function safeImageUrl(raw: unknown): string | null {
   if (typeof raw !== 'string' || raw.length > 2048) return null;

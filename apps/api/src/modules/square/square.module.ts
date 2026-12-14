@@ -6,7 +6,7 @@ import { SubscriptionsModule } from '@/modules/subscriptions/subscriptions.modul
 
 import { HttpSquareClient, SQUARE_CLIENT } from './square.client';
 import { StaffSquareController } from './square.controller';
-import { SquareSettings } from './square.settings';
+import { SquareStatusModule } from './square-status';
 import { SquareSyncScheduler } from './square-sync.scheduler';
 import { SquareSyncService } from './square-sync.service';
 
@@ -17,14 +17,13 @@ import { SquareSyncService } from './square-sync.service';
  * del plan (`PlanLimitsService`).
  */
 @Module({
-  imports: [BillingModule, MediaModule, SubscriptionsModule],
+  imports: [BillingModule, MediaModule, SubscriptionsModule, SquareStatusModule],
   controllers: [StaffSquareController],
   providers: [
-    SquareSettings,
     { provide: SQUARE_CLIENT, useClass: HttpSquareClient },
     SquareSyncService,
     SquareSyncScheduler,
   ],
-  exports: [SquareSettings, SQUARE_CLIENT, SquareSyncService],
+  exports: [SquareStatusModule, SQUARE_CLIENT, SquareSyncService],
 })
 export class SquareModule {}

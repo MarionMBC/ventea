@@ -31,6 +31,7 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
   let other: TestTenant;
   let square: FakeSquareClient;
   let ownerToken: string;
+  let extraLocationId: string;
 
   const http = () => request(app.getHttpServer());
 
@@ -48,6 +49,14 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
     return publicMenuSchema.parse(response.body);
   }
 
+  function staffMenu(token: string) {
+    return http()
+      .get('/api/staff/menu')
+      .set('X-Tenant-Slug', tenant.slug)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+  }
+
   function item(menu: PublicMenu, name: string): MenuItem {
     const found = menu.categories.flatMap((c) => c.items).find((i) => i.name === name);
     if (!found) throw new Error(`No está "${name}" en el menú`);
@@ -61,6 +70,19 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
     await prisma.tenant.update({ where: { id: tenant.id }, data: { currency: 'USD' } });
     // El menú cargado a mano antes de la integración: tiene que salir del menú (soft delete).
     await importCarolinaMenu(prisma, tenant.slug, { keepRewardProgram: true, forceCurrency: true });
+    // Otra sucursal activa (vinculada a otra location): al vincular la de Square deja de vender.
+    extraLocationId = (
+      await prisma.location.create({
+        data: {
+          tenantId: tenant.id,
+          name: 'Sucursal vieja',
+          address: 'Calle 2',
+          latitude: 1,
+          longitude: 1,
+          squareLocationId: 'L_OTRA',
+        },
+      })
+    ).id;
     square = new FakeSquareClient();
     app = await createApp({
       square: {
@@ -90,7 +112,7 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
       menuName: 'Carolina Hot Chicken',
       categories: { created: 10, updated: 0 },
       items: { created: 9, updated: 0, removed: stubItems },
-      location: { linked: true, updated: true, created: false },
+      location: { linked: true, updated: true, created: false, othersClosed: 1 },
     });
     expect(result.modifierGroups.created).toBeGreaterThanOrEqual(8);
 
@@ -167,23 +189,22 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
     expect((await sync()).changes).toBe(0);
   });
 
-  it('las otras sucursales activas dejan de recibir pedidos (othersClosed)', async () => {
-    const extra = await prisma.location.create({
-      data: {
-        tenantId: tenant.id,
-        name: 'Sucursal vieja',
-        address: 'Calle 2',
-        latitude: 1,
-        longitude: 1,
-      },
+  it('othersClosed solo al vincular: si el staff reabre otra sucursal, el sync no la cierra', async () => {
+    const closed = await prisma.location.findFirstOrThrow({
+      where: { tenantId: tenant.id, id: extraLocationId },
+    });
+    expect(closed).toMatchObject({ isActive: true, acceptsOrders: false });
+    await prisma.location.updateMany({
+      where: { tenantId: tenant.id, id: extraLocationId },
+      data: { acceptsOrders: true },
     });
     const result = await sync();
-    expect(result.location).toMatchObject({ othersClosed: 1, linked: false, created: false });
-    const row = await prisma.location.findFirstOrThrow({
-      where: { tenantId: tenant.id, id: extra.id },
+    expect(result.location.othersClosed).toBe(0);
+    expect(result.changes).toBe(0);
+    const reopened = await prisma.location.findFirstOrThrow({
+      where: { tenantId: tenant.id, id: extraLocationId },
     });
-    expect(row).toMatchObject({ isActive: true, acceptsOrders: false });
-    expect((await sync()).changes).toBe(0);
+    expect(reopened.acceptsOrders).toBe(true);
   });
 
   it('la pausa de pedidos de la sucursal de Square (staff) no se pisa', async () => {
@@ -283,42 +304,49 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
     }
   });
 
-  it('freno de vaciado: catálogo vacío o bajas > 50 % → 409 sin tocar nada; force lo salta', async () => {
+  it('freno de vaciado: 409 sin tocar nada, queda como aviso en el panel; force solo el dueño', async () => {
     const before = square.objects;
     const live = await prisma.menuItem.count({
       where: { tenantId: tenant.id, deletedAt: null, squareItemId: { not: null } },
     });
+    const managerEmail = await createStaffMember(prisma, tenant, 'manager');
+    const managerToken = await loginStaffAs(app, tenant, managerEmail);
+    const post = (token: string, body?: object, query = '') => {
+      const req = http()
+        .post(`/api/staff/square/sync${query}`)
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${token}`);
+      return body ? req.send(body) : req;
+    };
     try {
       // Más de la mitad de los ítems vinculados sale de Square.
       const names = (await fetchMenu()).categories.flatMap((c) => c.items).map((i) => i.name);
       for (const name of names.slice(0, Math.floor(live / 2) + 1)) square.removeItem(name);
-      const response = await http()
-        .post('/api/staff/square/sync')
-        .set('X-Tenant-Slug', tenant.slug)
-        .set('Authorization', `Bearer ${ownerToken}`)
-        .expect(409);
+      const response = await post(ownerToken).expect(409);
       expect(response.body.message).toMatch(/sacaría .* ítems/);
       expect(
         await prisma.menuItem.count({
           where: { tenantId: tenant.id, deletedAt: null, squareItemId: { not: null } },
         }),
       ).toBe(live);
+      const panel = staffMenuSchema.parse((await staffMenu(ownerToken)).body);
+      expect(panel.squareSyncError?.message).toMatch(/sacaría .* ítems/);
 
       // Ningún ítem a la venta en el menú de Square.
       square.objects = before.filter((o) => o.type !== 'ITEM');
-      await http()
-        .post('/api/staff/square/sync')
-        .set('X-Tenant-Slug', tenant.slug)
-        .set('Authorization', `Bearer ${ownerToken}`)
-        .expect(409);
+      await post(ownerToken).expect(409);
 
-      // El CLI con --force sí aplica (acá: el servicio con force) en dry-run.
-      const forced = await app.get(SquareSyncService).sync({ dryRun: true, force: true });
-      expect(forced.items.removed).toBe(live);
+      // Forzar: el encargado no puede; el dueño sí (acá en dry-run para no vaciar el menú).
+      await post(managerToken, { force: true }, '?dryRun=true').expect(403);
+      await post(ownerToken, { force: 'yes' }).expect(400);
+      const forced = await post(ownerToken, { force: true }, '?dryRun=true').expect(200);
+      expect((forced.body as SquareSyncResult).items.removed).toBe(live);
     } finally {
       square.objects = before;
     }
     expect((await sync()).changes).toBe(0);
+    // Un sync bueno limpia el aviso.
+    expect(staffMenuSchema.parse((await staffMenu(ownerToken)).body).squareSyncError).toBeNull();
   });
 
   it('trigger con el lock tomado no se pierde: corre cuando se suelta', async () => {
@@ -342,6 +370,7 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
   });
 
   it('más de una sucursal activa sin vincular → 409 pidiendo vínculo manual', async () => {
+    const snapshot = await prisma.location.findMany({ where: { tenantId: tenant.id } });
     await prisma.location.updateMany({
       where: { tenantId: tenant.id },
       data: { squareLocationId: null, isActive: true, acceptsOrders: true },
@@ -359,12 +388,17 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
         }),
       ).toBe(0);
     } finally {
-      await prisma.location.updateMany({
-        where: { tenantId: tenant.id, id: tenant.locationId },
-        data: { squareLocationId: FAKE_LOCATION_ID },
-      });
-      // Vuelve a cerrar las otras (quedaron activas recibiendo pedidos).
-      expect((await sync()).location.othersClosed).toBe(2);
+      for (const row of snapshot) {
+        await prisma.location.updateMany({
+          where: { tenantId: tenant.id, id: row.id },
+          data: {
+            squareLocationId: row.squareLocationId,
+            isActive: row.isActive,
+            acceptsOrders: row.acceptsOrders,
+          },
+        });
+      }
+      expect((await sync()).changes).toBe(0);
     }
   });
 
@@ -424,6 +458,75 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
       .set('Authorization', `Bearer ${otherOwner}`)
       .send({ name: 'Nueva' })
       .expect(201);
+  });
+
+  it('la foto subida en el panel se conserva si Square no tiene imagen', async () => {
+    const png = await sharp({
+      create: { width: 320, height: 240, channels: 3, background: '#1f1d1b' },
+    })
+      .png()
+      .toBuffer();
+    const upload = await http()
+      .post('/api/staff/media')
+      .set('X-Tenant-Slug', tenant.slug)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .attach('file', png, { filename: 'tenders.png', contentType: 'image/png' })
+      .expect(201);
+    const tenders = item(await fetchMenu(), 'Tenders');
+    await http()
+      .patch(`/api/staff/menu/items/${tenders.id}`)
+      .set('X-Tenant-Slug', tenant.slug)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ imageUrl: (upload.body as { url: string }).url })
+      .expect(204);
+    const stored = () =>
+      prisma.menuItem.findFirstOrThrow({ where: { tenantId: tenant.id, id: tenders.id } });
+    const photo = (await stored()).imageUrl;
+    expect(photo).toMatch(/^\/api\/media\//);
+
+    expect((await sync()).changes).toBe(0);
+    expect((await stored()).imageUrl).toBe(photo);
+    expect(await prisma.mediaAsset.count({ where: { tenantId: tenant.id } })).toBe(1);
+  });
+
+  it('lo que vino de Square: agotar, ordenar o borrar ítems y ordenar categorías → 409; grupos y opciones nuevos → 409', async () => {
+    const parsed = staffMenuSchema.parse((await staffMenu(ownerToken)).body);
+    const category = parsed.categories.find((c) => c.items.length > 1)!;
+    const [first, second] = category.items;
+    expect(first!.squareLinked).toBe(true);
+    expect(category.squareLinked).toBe(true);
+    const call = (method: 'patch' | 'post' | 'delete', path: string, body?: object) => {
+      const req = http()
+        [method](`/api/staff/menu${path}`)
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${ownerToken}`);
+      return body ? req.send(body) : req;
+    };
+    const conflicts = [
+      await call('patch', `/items/${first!.id}/availability`, { isAvailable: false }),
+      await call('delete', `/items/${first!.id}`),
+      await call('patch', '/items/reorder', {
+        items: [
+          { id: first!.id, sortOrder: 1 },
+          { id: second!.id, sortOrder: 0 },
+        ],
+      }),
+      await call('patch', '/categories/reorder', {
+        items: parsed.categories.map((c, index) => ({
+          id: c.id,
+          sortOrder: parsed.categories.length - index,
+        })),
+      }),
+      await call('post', '/modifier-groups', { name: 'Del panel' }),
+      await call('post', `/modifier-groups/${parsed.modifierGroups[0]!.id}/options`, {
+        name: 'Del panel',
+      }),
+    ];
+    for (const response of conflicts) {
+      expect(response.status).toBe(409);
+      expect(response.body.code).toBe('SQUARE_MANAGED_MENU');
+    }
+    expect((await sync()).changes).toBe(0);
   });
 
   it('solo dueño o encargado; otra marca no tiene Square', async () => {

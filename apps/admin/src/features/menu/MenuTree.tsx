@@ -45,6 +45,7 @@ export function MenuTree({
   canEdit,
   canAddItems,
   canReorder,
+  squareManaged,
   handlers,
 }: {
   categories: StaffMenuCategory[];
@@ -55,6 +56,11 @@ export function MenuTree({
   /** `false` con el menú administrado en Square: los productos se crean allá. */
   canAddItems: boolean;
   canReorder: boolean;
+  /**
+   * `menuSource: 'square'`: lo que vino de Square (`squareLinked`) no se reordena, ni se agota ni
+   * se borra acá (la API responde 409); los controles quedan desactivados con un aviso.
+   */
+  squareManaged: boolean;
   handlers: TreeHandlers;
 }) {
   const byId = new Map(categories.map((c) => [c.id, c]));
@@ -64,7 +70,7 @@ export function MenuTree({
       const moved = byId.get(movedId);
       if (moved) handlers.onMoveCategory(ids, moved);
     },
-    canReorder,
+    canReorder && !(squareManaged && categories.some((c) => c.squareLinked)),
   );
 
   return (
@@ -81,6 +87,7 @@ export function MenuTree({
             canEdit={canEdit}
             canAddItems={canAddItems}
             canReorder={canReorder}
+            squareManaged={squareManaged}
             handlers={handlers}
             onMove={(delta) =>
               handlers.onMoveCategory(
@@ -105,6 +112,7 @@ function CategoryCard({
   canEdit,
   canAddItems,
   canReorder,
+  squareManaged,
   handlers,
   onMove,
   dragProps,
@@ -116,20 +124,24 @@ function CategoryCard({
   canEdit: boolean;
   canAddItems: boolean;
   canReorder: boolean;
+  squareManaged: boolean;
   handlers: TreeHandlers;
   onMove: (delta: number) => void;
   dragProps: ReturnType<ReturnType<typeof useDragReorder>>;
 }) {
   const { t } = useI18n();
   const ids = category.items.map((item) => item.id);
+  const categoryLocked = squareManaged && category.squareLinked;
+  const itemsLocked = squareManaged && category.items.some((item) => item.squareLinked);
   const itemDrag = useDragReorder(
     ids,
     (next, movedId) => {
       const moved = category.items.find((item) => item.id === movedId);
       if (moved) handlers.onMoveItem(category, next, moved);
     },
-    canReorder,
+    canReorder && !itemsLocked,
   );
+  const lockedTitle = t('menu.managedInSquare');
   const headingId = `cat-${category.id}`;
 
   return (
@@ -139,9 +151,9 @@ function CategoryCard({
           className="menu-cat__head"
           {...dragProps}
           data-drop-target={undefined}
-          title={canReorder ? t('menu.dragHint') : undefined}
+          title={canReorder && !categoryLocked ? t('menu.dragHint') : undefined}
         >
-          {canReorder && (
+          {canReorder && !categoryLocked && (
             <span className="menu-cat__grip" aria-hidden="true">
               <IconGrip size={18} />
             </span>
@@ -161,7 +173,8 @@ function CategoryCard({
                     type="button"
                     className="icon-btn"
                     aria-label={t('menu.moveUp', { name: category.name })}
-                    disabled={index <= 0}
+                    disabled={categoryLocked || index <= 0}
+                    title={categoryLocked ? lockedTitle : undefined}
                     data-move-id={category.id}
                     data-move-dir="up"
                     onClick={() => onMove(-1)}
@@ -172,7 +185,8 @@ function CategoryCard({
                     type="button"
                     className="icon-btn"
                     aria-label={t('menu.moveDown', { name: category.name })}
-                    disabled={index >= total - 1}
+                    disabled={categoryLocked || index >= total - 1}
+                    title={categoryLocked ? lockedTitle : undefined}
                     data-move-id={category.id}
                     data-move-dir="down"
                     onClick={() => onMove(1)}
@@ -214,6 +228,8 @@ function CategoryCard({
                 currency={currency}
                 canEdit={canEdit}
                 canReorder={canReorder}
+                locked={squareManaged && item.squareLinked}
+                reorderLocked={itemsLocked}
                 handlers={handlers}
                 onMove={(delta) =>
                   handlers.onMoveItem(
@@ -251,6 +267,8 @@ function ItemRow({
   currency,
   canEdit,
   canReorder,
+  locked,
+  reorderLocked,
   handlers,
   onMove,
   dragProps,
@@ -261,16 +279,21 @@ function ItemRow({
   currency: string;
   canEdit: boolean;
   canReorder: boolean;
+  /** Viene de Square con el menú administrado allá: sin agotar ni borrar. */
+  locked: boolean;
+  /** La categoría tiene ítems de Square: su orden lo pone Square. */
+  reorderLocked: boolean;
   handlers: TreeHandlers;
   onMove: (delta: number) => void;
   dragProps: ReturnType<ReturnType<typeof useDragReorder>>;
 }) {
   const { t, money } = useI18n();
+  const lockedTitle = t('menu.managedInSquare');
   const modifiers = item.modifierGroupIds.length;
 
   return (
     <li className={`item-row${item.isAvailable ? '' : ' is-soldout'}`} {...dragProps}>
-      {canReorder && (
+      {canReorder && !reorderLocked && (
         <span className="item-row__grip" aria-hidden="true" title={t('menu.dragHint')}>
           <IconGrip size={18} />
         </span>
@@ -328,6 +351,8 @@ function ItemRow({
             aria-checked={item.isAvailable}
             aria-label={t('item.availableAria', { name: item.name })}
             className="switch"
+            disabled={locked}
+            title={locked ? lockedTitle : undefined}
             onClick={() => handlers.onToggleItem(item)}
           >
             <span className="switch__track" aria-hidden="true">
@@ -350,7 +375,8 @@ function ItemRow({
                   type="button"
                   className="icon-btn"
                   aria-label={t('menu.moveUp', { name: item.name })}
-                  disabled={index <= 0}
+                  disabled={reorderLocked || index <= 0}
+                  title={reorderLocked ? lockedTitle : undefined}
                   data-move-id={item.id}
                   data-move-dir="up"
                   onClick={() => onMove(-1)}
@@ -361,7 +387,8 @@ function ItemRow({
                   type="button"
                   className="icon-btn"
                   aria-label={t('menu.moveDown', { name: item.name })}
-                  disabled={index >= total - 1}
+                  disabled={reorderLocked || index >= total - 1}
+                  title={reorderLocked ? lockedTitle : undefined}
                   data-move-id={item.id}
                   data-move-dir="down"
                   onClick={() => onMove(1)}
@@ -374,6 +401,8 @@ function ItemRow({
               type="button"
               className="icon-btn icon-btn--danger"
               aria-label={t('item.deleteAria', { name: item.name })}
+              disabled={locked}
+              title={locked ? lockedTitle : undefined}
               onClick={() => handlers.onDeleteItem(item)}
             >
               <IconTrash size={18} />

@@ -328,6 +328,8 @@ export const en = {
   'menu.squareManaged':
     'This menu is managed in Square; edits to items here are replaced on the next sync.',
   'menu.squareManagedCreate': 'Add products and categories in Square.',
+  'menu.managedInSquare': 'Managed in Square',
+  'menu.squareSyncError': 'The last Square sync ({when}) was not applied: {message}',
   'menu.reorderHint': 'Drag to reorder, or use the up and down arrows.',
   'menu.dragHint': 'Drag to reorder',
   'menu.moveUp': 'Move {name} up',

@@ -264,6 +264,8 @@ export function MenuPage() {
             <button
               type="button"
               className="btn btn--primary"
+              disabled={squareManaged}
+              title={createDisabledTitle}
               onClick={() => setEditing({ kind: 'group', group: null })}
             >
               <IconPlus size={18} />
@@ -373,6 +375,14 @@ export function MenuPage() {
           {t('menu.squareManaged')}
         </p>
       )}
+      {squareManaged && data.squareSyncError && (
+        <p className="banner banner--warn" role="alert">
+          {t('menu.squareSyncError', {
+            when: i18n.dateTime(data.squareSyncError.at),
+            message: data.squareSyncError.message,
+          })}
+        </p>
+      )}
       {!canEdit && <p className="banner banner--info">{t('menu.readOnly')}</p>}
 
       {tab === 'items' ? (
@@ -410,13 +420,16 @@ export function MenuPage() {
             </div>
           ) : (
             <>
-              {canEdit && !searching && <p className="menu__hint">{t('menu.reorderHint')}</p>}
+              {canEdit && !searching && !squareManaged && (
+                <p className="menu__hint">{t('menu.reorderHint')}</p>
+              )}
               <MenuTree
                 categories={visible}
                 allCategoryIds={data.categories.map((c) => c.id)}
                 currency={data.currency}
                 canEdit={canEdit}
                 canAddItems={canEdit && !squareManaged}
+                squareManaged={squareManaged}
                 canReorder={canEdit && !searching}
                 handlers={handlers}
               />

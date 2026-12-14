@@ -234,6 +234,9 @@ describe('safeImageUrl', () => {
     ['https://items-images-production.s3-us-west-2.amazonaws.com/a.png', true],
     ['https://items-images-production.s3.evil.us-west-2.amazonaws.com/a.png', false],
     ['https://items-images-production.s3.a.b.amazonaws.com/a.png', false],
+    // "s3" no cuenta como región (bucket ajeno con forma de host de S3).
+    ['https://items-images-production.s3.s3.amazonaws.com/a.png', false],
+    ['https://items-images-production.s3-s3.amazonaws.com/a.png', false],
   ])('%s → %s', (url, ok) => {
     expect(safeImageUrl(url) !== null).toBe(ok);
   });

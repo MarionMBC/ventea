@@ -1,7 +1,13 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  HttpException,
+  Inject,
+  Injectable,
+  Logger,
+  type BeforeApplicationShutdown,
+} from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
-import { BillingLockService } from '@/modules/billing/billing-lock.service';
+import { BillingLockService, type LockResult } from '@/modules/billing/billing-lock.service';
 import { MediaService } from '@/modules/media/media.service';
 import { PlanLimitsService } from '@/modules/subscriptions/plan-limits.service';
 import type { PrismaClientExtended, PrismaDb } from '@/prisma/prisma.client';
@@ -14,8 +20,9 @@ import {
   type NormalizedLocation,
   type NormalizedMenu,
 } from './square-catalog';
-import { SQUARE_CLIENT, type SquareClient } from './square.client';
+import { SquareApiError, SQUARE_CLIENT, type SquareClient } from './square.client';
 import { SquareSettings } from './square.settings';
+import { SquareSyncStatus } from './square-status';
 
 /** Contadores de una entidad en una corrida. */
 export interface EntityCounts {
@@ -48,14 +55,14 @@ interface ImportedImage {
 
 /** Freno de vaciado: más de esta fracción de los ítems vinculados a Square saldría del menú. */
 export const MAX_REMOVED_FRACTION = 0.5;
-/** Trigger con el lock ocupado (otra corrida en curso): reintento y tope de reintentos. */
+/** Trigger con el lock ocupado (otra corrida en curso): cada cuánto se reintenta y hasta cuándo. */
 const TRIGGER_RETRY_MS = 5_000;
-const TRIGGER_MAX_RETRIES = 12;
+const TRIGGER_MAX_WAIT_MS = 2 * 60_000;
 
 export interface SquareSyncOptions {
   dryRun?: boolean;
   reason?: string;
-  /** Salta el freno de vaciado (0 ítems o bajas > 50 %). Solo el CLI lo ofrece. */
+  /** Salta el freno de vaciado (0 ítems o bajas > 50 %): CLI `--force` o el dueño desde el panel. */
   force?: boolean;
 }
 
@@ -83,7 +90,7 @@ export function syncLockKey(tenantId: string): string {
  * Una corrida por marca a la vez (lock de sesión de Postgres, todas las réplicas).
  */
 @Injectable()
-export class SquareSyncService {
+export class SquareSyncService implements BeforeApplicationShutdown {
   private readonly logger = new Logger(SquareSyncService.name);
 
   constructor(
@@ -93,12 +100,19 @@ export class SquareSyncService {
     private readonly media: MediaService,
     private readonly locks: BillingLockService,
     private readonly limits: PlanLimitsService,
+    private readonly status: SquareSyncStatus,
   ) {}
 
   /** Último sync disparado en segundo plano (los tests lo esperan). */
   pending: Promise<void> = Promise.resolve();
   /** Espera entre reintentos de un trigger que encontró el lock tomado (los tests la acortan). */
   triggerRetryMs = TRIGGER_RETRY_MS;
+  /** Cuánto se sigue reintentando un aviso con el lock tomado (los tests la acortan). */
+  triggerMaxWaitMs = TRIGGER_MAX_WAIT_MS;
+  /** Apagando: no se arrancan corridas nuevas ni se espera al lock. */
+  private stopped = false;
+  /** Espera en curso entre reintentos (se corta al apagar). */
+  private wait?: { timer: NodeJS.Timeout; resolve: () => void };
   /** Motivo del trigger pendiente: llegó un aviso que la corrida en curso no vio. */
   private queued: string | null = null;
   private draining = false;
@@ -110,39 +124,73 @@ export class SquareSyncService {
    * Varios avisos seguidos se juntan en una sola corrida.
    */
   trigger(reason: string): void {
+    if (this.stopped) return;
     this.queued = reason;
     if (this.draining) return;
     this.draining = true;
-    this.pending = this.drain().finally(() => {
-      this.draining = false;
-    });
+    this.pending = this.drain();
   }
 
+  /** Al apagar: se descarta la cola y se corta la espera del reintento (no la corrida en curso). */
+  async beforeApplicationShutdown(): Promise<void> {
+    this.stopped = true;
+    this.queued = null;
+    if (this.wait) {
+      clearTimeout(this.wait.timer);
+      this.wait.resolve();
+    }
+    await this.pending;
+  }
+
+  /**
+   * Corre mientras haya avisos en cola. `draining` se apaga en el MISMO paso síncrono en que se
+   * ve la cola vacía: un `trigger` que llegue después arranca otra vuelta, nunca queda colgado.
+   * Con el lock tomado reintenta cada `triggerRetryMs` hasta `triggerMaxWaitMs`.
+   */
   private async drain(): Promise<void> {
-    let retries = 0;
-    while (this.queued !== null) {
+    let waitingSince: number | null = null;
+    for (;;) {
       const reason = this.queued;
+      if (reason === null || this.stopped) {
+        this.queued = null;
+        this.draining = false;
+        return;
+      }
       this.queued = null;
       try {
         const result = await this.sync({ reason });
         if (result.ran) {
-          retries = 0;
+          waitingSince = null;
           continue;
         }
-        // Lock tomado por otra corrida: se reintenta cuando la suelte (con tope).
-        if (retries >= TRIGGER_MAX_RETRIES) {
+        // Lock tomado por otra corrida: se reintenta cuando la suelte (con tope de tiempo).
+        waitingSince ??= Date.now();
+        if (Date.now() - waitingSince >= this.triggerMaxWaitMs) {
           this.logger.warn(`Sync de Square [${reason}] descartado: el lock siguió tomado`);
+          waitingSince = null;
           continue;
         }
-        retries += 1;
         this.queued ??= reason;
-        await new Promise((resolve) => setTimeout(resolve, this.triggerRetryMs));
+        await this.sleep(this.triggerRetryMs);
       } catch (error) {
+        // Falló de verdad (no por el lock): el próximo aviso arranca con la espera de cero.
+        waitingSince = null;
         this.logger.error(
           `Sync de Square [${reason}] falló: ${error instanceof Error ? error.message : String(error)}`,
         );
       }
     }
+  }
+
+  private sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        this.wait = undefined;
+        resolve();
+      }, ms);
+      timer.unref();
+      this.wait = { timer, resolve };
+    });
   }
 
   async sync(options: SquareSyncOptions = {}): Promise<SquareSyncResult> {
@@ -155,14 +203,23 @@ export class SquareSyncService {
     });
     if (!tenant) throw new SquareCatalogError(`No existe la marca "${this.settings.tenantSlug}"`);
 
-    const locked = await this.locks.withTryLock(syncLockKey(tenant.id), () =>
-      this.run(tenant, options.dryRun ?? false, options.force ?? false),
-    );
+    const dryRun = options.dryRun ?? false;
+    let locked: LockResult<SquareSyncResult>;
+    try {
+      locked = await this.locks.withTryLock(syncLockKey(tenant.id), () =>
+        this.run(tenant, dryRun, options.force ?? false),
+      );
+    } catch (error) {
+      // El panel muestra el último sync real que no se aplicó (el dry-run no cuenta).
+      if (!dryRun) this.status.failed(statusMessage(error));
+      throw error;
+    }
     if (!locked.acquired) {
       this.logger.log('Sync de Square en curso en otra réplica: se omite');
       return { ...emptyResult(options.dryRun ?? false), ran: false };
     }
     const result = locked.value;
+    if (!result.dryRun) this.status.succeeded();
     this.logger.log(
       `Sync de Square${result.dryRun ? ' (dry-run)' : ''}${options.reason ? ` [${options.reason}]` : ''}: ` +
         `${result.changes} cambios · categorías ${fmt(result.categories)} · ítems ${fmt(result.items)} · ` +
@@ -224,14 +281,15 @@ export class SquareSyncService {
   /**
    * Freno de vaciado: un catálogo que llega vacío o que sacaría más de la mitad de los ítems ya
    * vinculados a Square es más probable un error (menú renombrado, location equivocada, Square
-   * a medio editar) que un cambio real. Se aborta sin tocar nada; el CLI lo salta con `--force`.
+   * a medio editar) que un cambio real. Se aborta sin tocar nada; lo saltan el CLI (`--force`) y el
+   * dueño desde el panel (`force: true`).
    * El menú cargado a mano antes de la integración (sin `squareItemId`) no cuenta.
    */
   private async assertNotEmptying(tenantId: string, menu: NormalizedMenu): Promise<void> {
     if (menu.items.length === 0) {
       throw new SquareCatalogError(
         `El menú "${menu.menuName ?? ''}" de Square no tiene ítems a la venta: no se sincroniza ` +
-          '(revisa Square o corre el CLI con --force)',
+          '(revisa Square, o fuérzalo: el dueño desde el panel o el CLI con --force)',
       );
     }
     const linked = await this.prisma.menuItem.findMany({
@@ -244,7 +302,7 @@ export class SquareSyncService {
     if (removed / linked.length > MAX_REMOVED_FRACTION) {
       throw new SquareCatalogError(
         `El sync sacaría ${removed} de ${linked.length} ítems del menú: no se sincroniza ` +
-          '(revisa Square o corre el CLI con --force)',
+          '(revisa Square, o fuérzalo: el dueño desde el panel o el CLI con --force)',
       );
     }
   }
@@ -435,9 +493,9 @@ export class SquareSyncService {
       const desiredGroups = item.groupIds.map((id) => groupIds.get(id)!);
       const image = ownedImages.get(item.squareItemId);
       const row = itemBySquare.get(item.squareItemId);
-      // Square quitó la foto: se quita también acá (y se libera después del commit).
-      const clearImage =
-        item.imageUrl === null && !!row && (row.imageUrl !== null || row.squareImageUrl !== null);
+      // Square quitó SU foto: se quita también acá (y se libera después del commit). Solo lo que
+      // vino de Square (`squareImageUrl`): sin imagen en Square, la foto subida en el panel queda.
+      const clearImage = item.imageUrl === null && !!row && row.squareImageUrl !== null;
       const data = {
         categoryId,
         name: item.name,
@@ -552,8 +610,8 @@ export class SquareSyncService {
   /**
    * La location de Square es LA sucursal que recibe pedidos: se vincula (la única activa sin
    * vínculo) o se crea (si no hay ninguna activa sin vincular, dentro del límite del plan). Con
-   * más de una activa sin vincular no se adivina: hay que vincular a mano. Las demás activas
-   * dejan de recibir pedidos (reversible; no se borran).
+   * más de una activa sin vincular no se adivina: hay que vincular a mano. Al vincular o crear,
+   * las demás activas dejan de recibir pedidos (reversible; no se borran); después no se tocan.
    *
    * Square manda en el contenido (nombre, dirección, teléfono, horario, coordenadas). La pausa
    * del staff (`isActive`/`acceptsOrders`) se fija solo al crear o vincular y después no se pisa.
@@ -634,7 +692,11 @@ export class SquareSyncService {
         result.location.updated = true;
       }
     }
-    const others = locations.filter((l) => l.id !== squareRowId && l.isActive && l.acceptsOrders);
+    // Solo al vincular o crear: después, si el staff reabre otra sucursal, el sync no la cierra.
+    const firstLink = result.location.linked || result.location.created;
+    const others = firstLink
+      ? locations.filter((l) => l.id !== squareRowId && l.isActive && l.acceptsOrders)
+      : [];
     if (others.length) {
       await tx.location.updateMany({
         where: { tenantId, id: { in: others.map((l) => l.id) } },
@@ -658,6 +720,15 @@ function emptyResult(dryRun: boolean): SquareSyncResult {
     images: { imported: 0, failed: 0, pending: 0 },
     changes: 0,
   };
+}
+
+/** Texto para el panel: los errores de datos y de Square tal cual; el resto, genérico. */
+function statusMessage(error: unknown): string {
+  // Datos de Square o límite del plan al crear la sucursal: el mensaje ya es para el dueño.
+  if (error instanceof SquareCatalogError || error instanceof HttpException) return error.message;
+  if (error instanceof SquareApiError)
+    return 'Square no respondió bien; se reintenta en el próximo sync';
+  return 'Error interno al sincronizar con Square (ver logs de la API)';
 }
 
 function fmt(c: EntityCounts): string {

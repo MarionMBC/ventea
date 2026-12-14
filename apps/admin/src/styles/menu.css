@@ -204,6 +204,16 @@
   background: var(--surface-3);
 }
 
+/* Desactivado (menú administrado en Square): se ve el estado, atenuado y sin hover. */
+.switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.switch:disabled:hover {
+  background: transparent;
+}
+
 .switch__track {
   position: relative;
   flex: none;

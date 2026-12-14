@@ -38,17 +38,23 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
 
 ## Sync de catálogo (TASK-037): qué manda cada lado
 
-- **Square manda en el contenido del menú**: nombre, descripción, precio (con `location_overrides.price_money` de la
-  location configurada), tamaños, modificadores (en el `ordinal` del ítem), disponibilidad e imagen (si Square la quita, se
-  quita en Ventea y el medio se libera). Cada sync reemplaza lo editado en el panel para esos campos.
-- **Ventea manda en sus flags**: la pausa de la sucursal (`isActive`/`acceptsOrders`) y la categoría ocultada
-  (`isActive`) se fijan solo al crear o vincular; después el sync no los pisa. Las demás sucursales activas dejan de
-  recibir pedidos en cada sync.
-- **Panel**: con Square activo `GET /api/staff/menu` devuelve `menuSource: "square"`; el panel muestra un aviso fijo y no
-  deja crear ítems ni categorías. `POST /api/staff/menu/items` y `POST /api/staff/menu/categories` responden `409` con
-  `code: "SQUARE_MANAGED_MENU"`. Editar lo propio (orden, ocultar categoría, disponibilidad) sigue permitido.
+- **Square manda en el menú**: contenido (nombre, descripción, precio con `location_overrides.price_money` de la location
+  configurada, tamaños, modificadores en el `ordinal` del ítem, imagen), **disponibilidad** y **orden** de categorías e
+  ítems. Cada sync reemplaza lo editado en el panel para esos campos. Si Square quita una imagen que vino de Square, se
+  quita en Ventea y el medio se libera; si Square no tiene imagen, la foto subida en el panel se conserva.
+- **Propio de Ventea** (el sync lo fija solo al crear o vincular y después no lo pisa): la **pausa de la sucursal**
+  (`isActive`/`acceptsOrders`) y **ocultar una categoría** (`isActive`). Al vincular o crear la sucursal de Square, las
+  demás sucursales activas dejan de recibir pedidos; si después el staff reabre alguna, el sync no la vuelve a cerrar.
+- **Panel**: con Square activo `GET /api/staff/menu` devuelve `menuSource: "square"`, `squareLinked` por categoría e ítem
+  y `squareSyncError` (último sync que no se aplicó en esa réplica, o `null`). El panel muestra un aviso fijo, el error
+  del último sync si lo hay, y desactiva (con el aviso "Managed in Square") crear ítems, categorías, grupos y opciones, y
+  agotar, ordenar o borrar lo que vino de Square. La API responde `409` con `code: "SQUARE_MANAGED_MENU"` a:
+  `POST` de ítems, categorías, grupos y opciones; disponibilidad, orden o borrado de un ítem vinculado; orden de una
+  categoría vinculada. Ocultar una categoría o editar textos sigue permitido (los textos los reemplaza el próximo sync).
 - **Freno de vaciado**: si el menú de Square llega sin ítems, o el sync sacaría más del 50 % de los ítems ya vinculados,
-  no se aplica nada (`409` en el panel, error en el CLI). Si el cambio es real: `square-sync --tenant <slug> --force`.
+  no se aplica nada (`409` en el panel y queda como `squareSyncError`). Si el cambio es real: el dueño desde el panel
+  (`POST /api/staff/square/sync` con body `{ "force": true }`; un encargado recibe `403`) o el CLI
+  `square-sync --tenant <slug> --force`.
 - **Sucursal**: se vincula la única sucursal activa sin `squareLocationId`; si no hay ninguna se crea (respeta el límite
   del plan; exige coordenadas en Square). Con más de una activa sin vincular el sync falla y hay que vincular a mano:
 

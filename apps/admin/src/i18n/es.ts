@@ -325,6 +325,8 @@ export const es: Messages = {
   'menu.squareManaged':
     'Este menú se administra en Square; los cambios a los productos hechos aquí se reemplazan en la próxima sincronización.',
   'menu.squareManagedCreate': 'Agrega productos y categorías en Square.',
+  'menu.managedInSquare': 'Se administra en Square',
+  'menu.squareSyncError': 'La última sincronización con Square ({when}) no se aplicó: {message}',
   'menu.reorderHint': 'Arrastra para ordenar, o usa las flechas de subir y bajar.',
   'menu.dragHint': 'Arrastra para ordenar',
   'menu.moveUp': 'Subir {name}',
