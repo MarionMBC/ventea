@@ -322,6 +322,7 @@ export class StaffMenuService {
           tags: input.tags,
           isAvailable: input.isAvailable,
           imageUrl,
+          imageFromPanel: imageUrl !== null,
           sortOrder: (max._max.sortOrder ?? -1) + 1,
           modifierGroups: {
             create: input.modifierGroupIds.map((groupId, sortOrder) => ({ groupId, sortOrder })),
@@ -338,6 +339,9 @@ export class StaffMenuService {
     const { tenantId } = actor;
     // Foto anterior, si el PATCH la reemplazó por otra: se libera después del commit.
     const replaced = await this.prisma.$transaction(async (tx) => {
+      // Con foto en el PATCH: lock de medios antes de leer, el mismo que toma el sync de Square,
+      // así `current.imageUrl` no cambia hasta el commit.
+      if (input.imageUrl !== undefined) await this.media.lock(tx, tenantId);
       const current = await tx.menuItem.findFirst({
         where: { tenantId, id, ...NOT_DELETED },
         select: { basePriceCents: true, compareAtPriceCents: true, imageUrl: true },
@@ -360,7 +364,8 @@ export class StaffMenuService {
         // La foto del panel gana sobre la de Square (TASK-037): el sync no la toca ni la libera.
         // Quitarla deja volver la de Square en el próximo sync. `squareImageUrl` (seguimiento
         // de la de Square) no se toca.
-        data.imageFromPanel = data.imageUrl !== null;
+        // Reenviar la misma foto (p. ej. guardar solo el nombre) no la adopta como del panel.
+        if (data.imageUrl !== current.imageUrl) data.imageFromPanel = data.imageUrl !== null;
       }
       await tx.menuItem.updateMany({ where: { tenantId, id }, data });
 

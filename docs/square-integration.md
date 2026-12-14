@@ -45,7 +45,9 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
   `imageFromPanel`; desde ahí el sync no toca `imageUrl` aunque Square tenga, cambie o quite la suya (solo sigue la URL
   de Square en `squareImageUrl`) y nunca libera esa foto. Quitar la foto en el panel apaga la marca y el próximo sync
   trae la de Square. Sin foto del panel, Square manda: si cambia su imagen se reemplaza; si la quita, se quita y el
-  medio se libera. Solo se libera una foto que vino de Square.
+  medio se libera. Solo se libera una foto que vino de Square. Reenviar la misma foto al guardar un ítem no la marca como del panel. El sync toma el lock de
+  medios antes de leer los ítems (el mismo que el panel al cambiar una foto) y solo escribe la imagen si la marca no
+  cambió; las imágenes de Square importadas que no se aplican (foto del panel, o sync fallido) se liberan.
 - **Propio de Ventea** (el sync lo fija solo al crear o vincular y después no lo pisa): la **pausa de la sucursal**
   (`isActive`/`acceptsOrders`) y **ocultar una categoría** (`isActive`). Al vincular o crear la sucursal de Square, las
   demás sucursales activas dejan de recibir pedidos; si después el staff reabre alguna, el sync no la vuelve a cerrar.

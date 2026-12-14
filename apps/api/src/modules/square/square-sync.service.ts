@@ -276,6 +276,11 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       );
     } catch (error) {
       if (error instanceof DryRunRollback) return error.result;
+      // Nada se aplicó: las imágenes recién importadas de Square no las usa nadie.
+      await this.media.releaseUnused(
+        tenant.id,
+        [...images.values()].map((image) => image.imageUrl),
+      );
       throw error;
     }
     // Después del commit: las fotos viejas que nadie usa se borran (como al editar desde el panel).
@@ -490,6 +495,10 @@ export class SquareSyncService implements BeforeApplicationShutdown {
     }
 
     // ── Ítems ──
+    // Lock de medios ANTES de leer los ítems (el mismo que toma el panel al cambiar una foto):
+    // una foto subida en el panel durante el sync espera al commit y no se pisa.
+    await this.media.lock(tx, tenantId);
+    const ownedImages = await this.resolveImages(tx, tenantId, images, result);
     const existingItems = await tx.menuItem.findMany({
       where: { tenantId },
       include: { modifierGroups: { orderBy: { sortOrder: 'asc' } } },
@@ -499,7 +508,6 @@ export class SquareSyncService implements BeforeApplicationShutdown {
     );
     const keptItems = new Set<string>();
     const replacedImages: (string | null)[] = [];
-    const ownedImages = await this.resolveImages(tx, tenantId, images, result);
     for (const item of menu.items) {
       const categoryId = categoryIds.get(item.categorySquareId)!;
       const desiredGroups = item.groupIds.map((id) => groupIds.get(id)!);
@@ -512,6 +520,15 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       const clearImage =
         !fromPanel && item.imageUrl === null && !!row && row.squareImageUrl !== null;
       const trackSquare = fromPanel && row.squareImageUrl !== item.imageUrl;
+      const imageData = newImage
+        ? { imageUrl: newImage.imageUrl, squareImageUrl: newImage.squareImageUrl }
+        : clearImage
+          ? { imageUrl: null, squareImageUrl: null }
+          : trackSquare
+            ? { squareImageUrl: item.imageUrl }
+            : null;
+      // Importada pero no aplicada (el panel tiene su foto): se libera después del commit.
+      if (image && !newImage) replacedImages.push(image.imageUrl);
       const data = {
         categoryId,
         name: item.name,
@@ -521,11 +538,6 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         sortOrder: item.sortOrder,
         squareVariationId: item.squareVariationId,
         deletedAt: null,
-        ...(newImage
-          ? { imageUrl: newImage.imageUrl, squareImageUrl: newImage.squareImageUrl }
-          : {}),
-        ...(clearImage ? { imageUrl: null, squareImageUrl: null } : {}),
-        ...(trackSquare ? { squareImageUrl: item.imageUrl } : {}),
       };
       if (!row) {
         const created = await tx.menuItem.create({
@@ -533,6 +545,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
             tenantId,
             squareItemId: item.squareItemId,
             ...data,
+            ...imageData,
             modifierGroups: {
               create: desiredGroups.map((groupId, sortOrder) => ({ groupId, sortOrder })),
             },
@@ -551,7 +564,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       // Precio tachado: solo si sigue siendo mayor que el precio de Square.
       const staleCompareAt =
         row.compareAtPriceCents !== null && row.compareAtPriceCents <= item.basePriceCents;
-      const changed =
+      const contentChanged =
         linksChanged ||
         staleCompareAt ||
         row.categoryId !== data.categoryId ||
@@ -561,15 +574,26 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         row.isAvailable !== data.isAvailable ||
         row.sortOrder !== data.sortOrder ||
         row.squareVariationId !== data.squareVariationId ||
-        row.deletedAt !== null ||
-        clearImage ||
-        trackSquare ||
-        (newImage !== undefined && row.imageUrl !== newImage.imageUrl);
-      if (!changed) continue;
-      await tx.menuItem.updateMany({
-        where: { tenantId, id: row.id },
-        data: { ...data, ...(staleCompareAt ? { compareAtPriceCents: null } : {}) },
-      });
+        row.deletedAt !== null;
+      const imageChanged =
+        clearImage || trackSquare || (newImage !== undefined && row.imageUrl !== newImage.imageUrl);
+      if (!contentChanged && !imageChanged) continue;
+      if (contentChanged) {
+        await tx.menuItem.updateMany({
+          where: { tenantId, id: row.id },
+          data: { ...data, ...(staleCompareAt ? { compareAtPriceCents: null } : {}) },
+        });
+      }
+      // La foto solo se escribe si sigue siendo de quien era al leer (nunca pisa una del panel).
+      const imageWritten =
+        imageChanged &&
+        (
+          await tx.menuItem.updateMany({
+            where: { tenantId, id: row.id, imageFromPanel: row.imageFromPanel },
+            data: imageData!,
+          })
+        ).count === 1;
+      if (imageChanged && !imageWritten && newImage) replacedImages.push(newImage.imageUrl);
       if (linksChanged) {
         await tx.menuItemModifierGroup.deleteMany({ where: { menuItemId: row.id } });
         await tx.menuItemModifierGroup.createMany({
@@ -583,10 +607,10 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       // Solo se libera una foto que vino de Square; nunca una del panel ni una de antes.
       const replacedOrCleared =
         (newImage !== undefined && row.imageUrl !== newImage.imageUrl) || clearImage;
-      if (replacedOrCleared && row.squareImageUrl !== null && !row.imageFromPanel) {
+      if (imageWritten && replacedOrCleared && row.squareImageUrl !== null && !row.imageFromPanel) {
         replacedImages.push(row.imageUrl);
       }
-      result.items.updated += 1;
+      if (contentChanged || imageWritten) result.items.updated += 1;
     }
     // Lo que no vino de Square (incluido el menú cargado a mano antes de la integración) sale del menú.
     const goneItems = existingItems.filter((i) => i.deletedAt === null && !keptItems.has(i.id));

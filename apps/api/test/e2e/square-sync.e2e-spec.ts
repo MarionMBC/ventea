@@ -350,6 +350,10 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
       const squarePhoto = (await stored()).imageUrl;
       expect(squarePhoto).not.toBeNull();
 
+      // Guardar el ítem reenviando la misma foto de Square no la adopta como del panel.
+      await patchImage(squarePhoto);
+      expect(await stored()).toMatchObject({ imageUrl: squarePhoto, imageFromPanel: false });
+
       // El panel reemplaza la foto de Square.
       const upload = await http()
         .post('/api/staff/media')
@@ -467,6 +471,56 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
     } finally {
       fries.name = 'Fries';
       await sync();
+    }
+  });
+
+  it('sync que falla después de importar imágenes las libera (no quedan medios huérfanos)', async () => {
+    const png = await sharp({
+      create: { width: 200, height: 200, channels: 3, background: '#7d2ee2' },
+    })
+      .png()
+      .toBuffer();
+    const originalFetch = square.fetchImage.bind(square);
+    square.fetchImage = () => Promise.resolve({ buffer: png, contentType: 'image/png' });
+    const image: SquareImage = {
+      type: 'IMAGE',
+      id: 'IMG_FRIES_FAIL',
+      image_data: { url: 'https://items-images-production.s3.us-west-2.amazonaws.com/f/x.png' },
+    };
+    square.objects.push(image);
+    const fries = square.item('Fries').item_data!;
+    fries.image_ids = ['IMG_FRIES_FAIL'];
+    const assets = () => prisma.mediaAsset.count({ where: { tenantId: tenant.id } });
+    const before = await assets();
+    // Falla dentro de la transacción (sucursal ambigua), después de importar la imagen.
+    const snapshot = await prisma.location.findMany({ where: { tenantId: tenant.id } });
+    await prisma.location.updateMany({
+      where: { tenantId: tenant.id },
+      data: { squareLocationId: null, isActive: true, acceptsOrders: true },
+    });
+    try {
+      await http()
+        .post('/api/staff/square/sync')
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .expect(409);
+      expect(await assets()).toBe(before);
+      expect(item(await fetchMenu(), 'Fries').imageUrl).toBeNull();
+    } finally {
+      for (const row of snapshot) {
+        await prisma.location.updateMany({
+          where: { tenantId: tenant.id, id: row.id },
+          data: {
+            squareLocationId: row.squareLocationId,
+            isActive: row.isActive,
+            acceptsOrders: row.acceptsOrders,
+          },
+        });
+      }
+      square.fetchImage = originalFetch;
+      square.objects = square.objects.filter((o) => o !== image);
+      delete fries.image_ids;
+      expect((await sync()).changes).toBe(0);
     }
   });
 
