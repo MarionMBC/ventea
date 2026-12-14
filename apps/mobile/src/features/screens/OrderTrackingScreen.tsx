@@ -228,7 +228,8 @@ export const OrderTrackingScreen = ({
             >
               {t('order.cancel')}
             </Button>
-            {awaitingPayment && (
+            {/* Sin link (la API ya lo retiró) no hay "Pay now": solo queda cancelar o esperar. */}
+            {awaitingPayment && order.paymentUrl && (
               <Button
                 variant="primary"
                 size="md"
