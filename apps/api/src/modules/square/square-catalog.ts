@@ -268,13 +268,29 @@ export function safeImageUrl(raw: unknown): string | null {
   }
 }
 
+/**
+ * Nombre para detectar duplicados: sin mayúsculas, acentos latinos, espacios ni signos ("Cole
+ * Slaw" = "Coleslaw", "Café" = "Cafe"). Conserva letras y dígitos de cualquier alfabeto (y sus
+ * marcas no latinas): dos nombres no latinos distintos no se fusionan. Si no queda ninguna letra ni
+ * dígito (solo signos o emoji), el nombre completo en minúsculas.
+ */
+export function dedupeName(name: string): string {
+  const key = name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+  return /[\p{L}\p{N}]/u.test(key) ? key : name.trim().toLowerCase();
+}
+
 const nonNegative = (value: number | undefined): number | undefined =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : undefined;
 
 /**
  * Mínimo y máximo de una lista. Explícitos de Square (override del ítem > lista; -1 = sin
  * definir; máximo 0 = sin definir) mandan. Sin mínimo explícito, una lista de picante
- * ("Heat Level…") es elección obligatoria de UNA aunque sea MULTIPLE; el resto sigue la heurística de la
+ * ("Heat Level…") es elección obligatoria de UNA aunque sea MULTIPLE, y un mínimo explícito 0 sube a 1
+ * (la web siempre lo exige); el resto sigue la heurística de la
  * web, que cuadra con el catálogo real (ningún mínimo cargado): lista de selección única con
  * todas sus opciones a $0 = elección obligatoria de UNA (picante, salsa, empanizado, refresco
  * del combo); con precio, o de selección múltiple = extras opcionales (1 si SINGLE, todas si
@@ -296,11 +312,14 @@ export function selectionRange(
   const explicitMax =
     positive(nonNegative(info?.max_selected_modifiers)) ??
     positive(nonNegative(data?.max_selected_modifiers));
-  // Picante (como `heatRequired` de la web): elegir UNO, sea cual sea `selection_type`.
+  // Picante (como `heatRequired` de la web): siempre obligatorio, sea cual sea `selection_type`;
+  // un mínimo explícito 0 sube a 1 y, sin máximo explícito, se elige el mínimo (UNO por defecto).
   // $0 de selección única = elección obligatoria; $0 de selección múltiple = extras opcionales.
   const choice = explicitMin === undefined && (heat || (allFree && !multiple));
-  let min = explicitMin ?? (choice ? 1 : 0);
-  let max = explicitMax ?? (choice || !multiple ? 1 : optionCount);
+  let min = heat ? Math.max(1, explicitMin ?? 1) : (explicitMin ?? (choice ? 1 : 0));
+  // Picante de selección única: nunca más de UNO (un mínimo explícito mayor no se puede cumplir).
+  let max =
+    heat && !multiple ? 1 : (explicitMax ?? (heat ? min : choice || !multiple ? 1 : optionCount));
   max = Math.max(1, Math.min(max, optionCount));
   min = Math.min(min, max);
   return { min, max };
@@ -506,13 +525,12 @@ export function normalizeCatalog(
       if (!list) continue;
       const listName = text(list.modifier_list_data?.name, NAME_MAX);
       const heat = isHeatList(list);
-      const modifiers = (list.modifier_list_data?.modifiers ?? [])
-        .filter(
-          (m) =>
-            typeof m.id === 'string' &&
-            presentAt(m, locationId) &&
-            text(m.modifier_data?.name, OPTION_NAME_MAX),
-        )
+      const named = (list.modifier_list_data?.modifiers ?? []).filter(
+        (m) =>
+          typeof m.id === 'string' && !m.is_deleted && text(m.modifier_data?.name, OPTION_NAME_MAX),
+      );
+      const modifiers = named
+        .filter((m) => presentAt(m, locationId))
         .sort((a, b) => ordinalOf(a.modifier_data?.ordinal) - ordinalOf(b.modifier_data?.ordinal));
       const soldOut = (m: SquareModifier) =>
         soldOutAt(m.modifier_data?.location_overrides, locationId);
@@ -520,19 +538,19 @@ export function normalizeCatalog(
       const offered = heat ? modifiers.filter((m) => !soldOut(m)) : modifiers;
       const priceOf = (m: SquareModifier) =>
         priceAt(m.modifier_data?.price_money, m.modifier_data?.location_overrides, locationId) ?? 0;
-      // A propósito sobre todas: que se agote una opción no vuelve opcional una elección.
-      const allFree = modifiers.every((m) => !priceOf(m));
-      if (offered.length === 0) {
-        // Todo el picante agotado: no se vende sin picante (la web lo oculta; acá no disponible).
-        if (modifiers.length > 0 && selectionRange(list, modifiers.length, allFree, info).min > 0) {
-          blocked = true;
-        }
-        continue;
-      }
+      // Mínimo exigido sobre todas las opciones de la location (que se agote una no vuelve
+      // opcional una elección); si ninguna está en la location, sobre las de la lista: una
+      // obligatoria sin opciones acá sigue siendo obligatoria. Lista vacía = nada que exigir.
+      const pool = modifiers.length > 0 ? modifiers : named;
+      const allFree = pool.every((m) => !priceOf(m));
+      // Sin recortar por cantidad de opciones: un mínimo de 3 con 2 opciones no se puede cumplir.
+      const required = pool.length > 0 ? selectionRange(list, Infinity, allFree, info).min : 0;
+      // Elección obligatoria sin suficientes opciones disponibles (picante incluido, aunque su
+      // mínimo explícito supere los niveles libres): el ítem no se puede pedir.
+      if (modifiers.filter((m) => !soldOut(m)).length < required) blocked = true;
+      if (offered.length === 0) continue;
       const own = selectionRange(list, offered.length, allFree, info);
       const base = selectionRange(list, offered.length, allFree);
-      // Elección obligatoria sin suficientes opciones disponibles: el ítem no se puede pedir.
-      if (offered.filter((m) => !soldOut(m)).length < own.min) blocked = true;
       const groupId =
         own.min === base.min && own.max === base.max
           ? list.id!
@@ -589,7 +607,7 @@ export function normalizeCatalog(
   // mayúsculas/espacios/signos + mismos precios. Queda el del menú elegido; si no, el que tiene
   // categoría; a igualdad, el que tiene algo disponible; si no, el primero.
   const dupKey = (c: Candidate) =>
-    `${c.item.name.toLowerCase().replace(/[^a-z0-9]/g, '')}|${[...c.prices].sort((a, b) => a - b).join(',')}`;
+    `${dedupeName(c.item.name)}|${[...c.prices].sort((a, b) => a - b).join(',')}`;
   const rank = (c: Candidate) =>
     (c.inChosen ? 0 : c.refs.length ? 2 : 4) + (c.item.isAvailable ? 0 : 1);
   const best = new Map<string, Candidate>();

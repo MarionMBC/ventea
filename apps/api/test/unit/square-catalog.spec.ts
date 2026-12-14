@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 import {
+  dedupeName,
   menuNames,
   normalizeCatalog,
   normalizeLocation,
@@ -11,6 +12,7 @@ import {
   type SquareItem,
   type SquareLocation,
   type SquareModifierList,
+  type SquareModifierListInfo,
 } from '@/modules/square/square-catalog';
 import { SquareSettings } from '@/modules/square/square.settings';
 
@@ -380,5 +382,179 @@ describe('SquareSettings.appUrlScheme', () => {
     expect(settingsWith('').appUrlScheme).toBe('com.carolinahotchicken.app');
     expect(settingsWith('javascript:alert(1)//').appUrlScheme).toBeNull();
     expect(settingsWith('1app').appUrlScheme).toBeNull();
+  });
+});
+
+describe('TASK-041: nits del sync (picante, obligatorias, duplicados)', () => {
+  const menu = normalizeCatalog(objects(), LOC, 'Carolina Hot Chicken');
+  const groupId = (item: string, group: string) =>
+    groupsOf(menu, item).find((g) => g.name === group)!.squareId;
+  const listOf = (list: CatalogObject[], id: string) =>
+    list.find((o) => o.id === id) as SquareModifierList;
+  const infoOf = (list: CatalogObject[], item: string, listId: string): SquareModifierListInfo =>
+    squareItem(list, item).item_data!.modifier_list_info!.find(
+      (i) => i.modifier_list_id === listId,
+    )!;
+  const soldOut = (m: { modifier_data?: { location_overrides?: unknown } }) => {
+    m.modifier_data!.location_overrides = [{ location_id: LOC, sold_out: true }];
+  };
+  const absent = (m: {
+    present_at_all_locations?: boolean;
+    present_at_location_ids?: string[];
+  }) => {
+    m.present_at_all_locations = false;
+    m.present_at_location_ids = ['OTRA_LOCATION'];
+  };
+
+  it('CA1: picante con mínimo explícito mayor que sus niveles libres → no disponible', () => {
+    const list = objects();
+    const heatId = groupId('Wings', 'Heat Level Choice');
+    const heat = listOf(list, heatId);
+    heat.modifier_list_data!.selection_type = 'MULTIPLE';
+    const levels = heat.modifier_list_data!.modifiers!;
+    expect(levels.length).toBeGreaterThan(2);
+    levels.slice(0, levels.length - 1).forEach(soldOut);
+    const info = infoOf(list, 'Wings', heatId);
+    info.min_selected_modifiers = 2;
+    info.max_selected_modifiers = 2;
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(itemNamed(out, 'Wings').isAvailable).toBe(false);
+    // Con dos libres alcanza.
+    const list2 = objects();
+    listOf(list2, heatId).modifier_list_data!.selection_type = 'MULTIPLE';
+    listOf(list2, heatId)
+      .modifier_list_data!.modifiers!.slice(0, levels.length - 2)
+      .forEach(soldOut);
+    Object.assign(infoOf(list2, 'Wings', heatId), {
+      min_selected_modifiers: 2,
+      max_selected_modifiers: 2,
+    });
+    expect(
+      itemNamed(normalizeCatalog(list2, LOC, 'Carolina Hot Chicken'), 'Wings').isAvailable,
+    ).toBe(true);
+  });
+
+  it('CA1: mínimo explícito mayor que las opciones de la lista → no disponible', () => {
+    const list = objects();
+    const breadingId = groupId('Wings', 'Breading');
+    const count = listOf(list, breadingId).modifier_list_data!.modifiers!.length;
+    Object.assign(infoOf(list, 'Wings', breadingId), {
+      min_selected_modifiers: count + 1,
+      max_selected_modifiers: count + 1,
+    });
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(itemNamed(out, 'Wings').isAvailable).toBe(false);
+  });
+
+  it('CA2: obligatoria con todas sus opciones fuera de la location → no disponible', () => {
+    const list = objects();
+    listOf(list, groupId('Wings', 'Breading')).modifier_list_data!.modifiers!.forEach(absent);
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(itemNamed(out, 'Wings').isAvailable).toBe(false);
+    expect(groupsOf(out, 'Wings').map((g) => g.name)).not.toContain('Breading');
+  });
+
+  it('CA2: picante con todos los niveles fuera de la location → no disponible', () => {
+    const list = objects();
+    listOf(list, groupId('Wings', 'Heat Level Choice')).modifier_list_data!.modifiers!.forEach(
+      absent,
+    );
+    expect(
+      itemNamed(normalizeCatalog(list, LOC, 'Carolina Hot Chicken'), 'Wings').isAvailable,
+    ).toBe(false);
+  });
+
+  it('CA2: opcional sin opciones en la location, o lista sin opciones, no bloquea', () => {
+    const list = objects();
+    const upgradesId = groupId('Carolina 2', 'Meal Upgrades');
+    listOf(list, upgradesId).modifier_list_data!.modifiers!.forEach(absent);
+    expect(
+      itemNamed(normalizeCatalog(list, LOC, 'Carolina Hot Chicken'), 'Carolina 2').isAvailable,
+    ).toBe(true);
+    const list2 = objects();
+    listOf(list2, groupId('Wings', 'Breading')).modifier_list_data!.modifiers = [];
+    expect(
+      itemNamed(normalizeCatalog(list2, LOC, 'Carolina Hot Chicken'), 'Wings').isAvailable,
+    ).toBe(true);
+  });
+
+  it('CA3: picante con mínimo explícito 0 sigue obligatorio (1-1), como la web', () => {
+    const list = objects();
+    const heatId = groupId('Wings', 'Heat Level Choice');
+    const info = infoOf(list, 'Wings', heatId);
+    info.min_selected_modifiers = 0;
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    const heat = groupsOf(out, 'Wings').find((g) => g.name === 'Heat Level Choice')!;
+    expect([heat.minSelect, heat.maxSelect]).toEqual([1, 1]);
+    // Lo mismo con el mínimo 0 en la lista y selección múltiple.
+    const list2 = objects();
+    const data = listOf(list2, heatId).modifier_list_data!;
+    data.min_selected_modifiers = 0;
+    data.selection_type = 'MULTIPLE';
+    const heat2 = groupsOf(normalizeCatalog(list2, LOC, 'Carolina Hot Chicken'), 'Wings').find(
+      (g) => g.name === 'Heat Level Choice',
+    )!;
+    expect([heat2.minSelect, heat2.maxSelect]).toEqual([1, 1]);
+  });
+
+  it('CA3: picante de selección única con mínimo explícito 2 queda 1-1 (no se puede elegir más)', () => {
+    const list = objects();
+    const heatId = groupId('Wings', 'Heat Level Choice');
+    Object.assign(infoOf(list, 'Wings', heatId), {
+      min_selected_modifiers: 2,
+      max_selected_modifiers: 2,
+    });
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    const heat = groupsOf(out, 'Wings').find((g) => g.name === 'Heat Level Choice')!;
+    expect([heat.minSelect, heat.maxSelect]).toEqual([1, 1]);
+    expect(itemNamed(out, 'Wings').isAvailable).toBe(true);
+  });
+
+  it('CA2: lista con solo opciones borradas cuenta como sin opciones (no bloquea)', () => {
+    const list = objects();
+    for (const m of listOf(list, groupId('Wings', 'Breading')).modifier_list_data!.modifiers!) {
+      m.is_deleted = true;
+    }
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(itemNamed(out, 'Wings').isAvailable).toBe(true);
+    expect(groupsOf(out, 'Wings').map((g) => g.name)).not.toContain('Breading');
+  });
+
+  it('CA6: dedupeName quita acentos latinos y signos, conserva letras no latinas', () => {
+    expect(dedupeName('Cole Slaw')).toBe(dedupeName('Coleslaw'));
+    expect(dedupeName('Café')).toBe(dedupeName('cafe'));
+    expect(dedupeName('Jalapeño Poppers')).toBe('jalapenopoppers');
+    expect(dedupeName('鸡翅')).toBe('鸡翅');
+    expect(dedupeName('鸡翅')).not.toBe(dedupeName('薯条'));
+    expect(dedupeName('Крылья')).not.toBe(dedupeName('Соус'));
+    // Marcas no latinas distinguen: dakuten japonés, signos de vocal devanagari.
+    expect(dedupeName('ガム')).not.toBe(dedupeName('カム'));
+    expect(dedupeName('चाय')).not.toBe(dedupeName('चय'));
+    expect(dedupeName(' ¡¿!! ')).toBe('¡¿!!');
+    expect(dedupeName('!!')).not.toBe(dedupeName('??'));
+    // Solo emoji (con selector de variación U+FE0F): nombre completo, no se fusionan.
+    expect(dedupeName('❤️')).not.toBe(dedupeName('⭐️'));
+  });
+
+  it('CA6: dos ítems no latinos de mismos precios no se fusionan; con acento sí', () => {
+    const list = objects();
+    const fries = squareItem(list, 'Fries');
+    const twin = structuredClone(fries);
+    twin.id = 'TWIN_FRIES';
+    for (const v of twin.item_data!.variations ?? []) v.id = `TWIN_${v.id}`;
+    fries.item_data!.name = '薯条';
+    twin.item_data!.name = '鸡翅';
+    list.push(twin);
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(out.items.map((i) => i.name)).toEqual(expect.arrayContaining(['薯条', '鸡翅']));
+    const list2 = objects();
+    const fries2 = squareItem(list2, 'Fries');
+    const twin2 = structuredClone(fries2);
+    twin2.id = 'TWIN_FRIES';
+    for (const v of twin2.item_data!.variations ?? []) v.id = `TWIN_${v.id}`;
+    twin2.item_data!.name = 'Fríes';
+    list2.push(twin2);
+    const names = normalizeCatalog(list2, LOC, 'Carolina Hot Chicken').items.map((i) => i.name);
+    expect(names.filter((n) => n === 'Fries' || n === 'Fríes')).toHaveLength(1);
   });
 });

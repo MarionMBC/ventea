@@ -5,7 +5,7 @@ import {
   type OnApplicationBootstrap,
 } from '@nestjs/common';
 
-import { SquareSyncService } from './square-sync.service';
+import { logSafe, SquareSyncService } from './square-sync.service';
 import { SquareSettings } from './square.settings';
 
 /** Primera corrida un rato después de arrancar: no compite con el arranque ni con migraciones. */
@@ -60,9 +60,7 @@ export class SquareSyncScheduler implements OnApplicationBootstrap, BeforeApplic
       .sync({ reason: 'interval' })
       .then(() => undefined)
       .catch((error: unknown) => {
-        this.logger.error(
-          `Sync de Square falló: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        this.logger.error(`Sync de Square falló: ${logSafe(error)}`);
       })
       .finally(() => {
         this.current = undefined;

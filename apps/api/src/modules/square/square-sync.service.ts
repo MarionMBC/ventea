@@ -69,6 +69,18 @@ export interface SquareSyncOptions {
   force?: boolean;
 }
 
+/**
+ * Texto de Square o de la red para el log, entre comillas y escapado: ni `\r\n`, ni controles (C0,
+ * DEL, C1 como el CSI U+009B), ni los separadores U+2028/U+2029 inyectan líneas ni secuencias ANSI.
+ */
+export function logSafe(value: unknown): string {
+  const raw = value instanceof Error ? value.message : String(value);
+  return JSON.stringify(raw).replace(
+    /[\u007f-\u009f\u2028\u2029]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  );
+}
+
 const counts = (): EntityCounts => ({ created: 0, updated: 0, removed: 0 });
 const total = (c: EntityCounts) => c.created + c.updated + c.removed;
 
@@ -178,9 +190,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       } catch (error) {
         // Falló de verdad (no por el lock): el próximo aviso arranca con la espera de cero.
         waitingSince = null;
-        this.logger.error(
-          `Sync de Square [${reason}] falló: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        this.logger.error(`Sync de Square [${reason}] falló: ${logSafe(error)}`);
       }
     }
   }
@@ -395,9 +405,8 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         result.images.imported += 1;
       } catch (error) {
         result.images.failed += 1;
-        this.logger.warn(
-          `Imagen de "${item.name}" no importada: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        // Nombre y error vienen de Square/la red: escapados para que no inyecten líneas en el log.
+        this.logger.warn(`Imagen de ${logSafe(item.name)} no importada: ${logSafe(error)}`);
       }
     }
     return imported;
@@ -683,9 +692,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       } catch (error) {
         result.images.imported -= 1;
         result.images.failed += 1;
-        this.logger.warn(
-          `Imagen de Square ${squareItemId} descartada: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        this.logger.warn(`Imagen de Square ${logSafe(squareItemId)} descartada: ${logSafe(error)}`);
       }
     }
     return owned;

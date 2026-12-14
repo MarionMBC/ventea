@@ -82,14 +82,17 @@ ofrece "Pay now".
     `squareId` `MORE`) para lo que no tiene categoría o cuelga directo de un menú raíz. Nunca categorías de cocina.
     Solo se crean categorías con ítems. Cada ítem va en UNA categoría: la primera en ese orden (si está en el menú
     elegido, la de ese menú).
-  - **Duplicados** (mismo nombre sin mayúsculas/espacios/signos y mismos precios) quedan una vez: gana el del menú
-    elegido, después el que tiene categoría, después el que tiene algo disponible.
-  - **Modificadores**: precio y agotado por `location_overrides`. Picante (listas "Heat Level…"): sin mínimo explícito
-    es elección obligatoria de UNO aunque la lista sea de selección múltiple; un nivel agotado en la location no se
-    ofrece. Resto: mínimo explícito de Square o, sin él, lista de selección única con todas las opciones a $0 =
-    obligatoria; una lista $0 de selección múltiple son extras opcionales.
-  - **No disponible** (sin perder el id): todas las variaciones agotadas, todo el picante agotado, o una elección
-    obligatoria con menos opciones disponibles que su mínimo.
+  - **Duplicados** (mismo nombre sin mayúsculas/acentos latinos/espacios/signos —letras y marcas de cualquier
+    alfabeto cuentan— y mismos precios) quedan una vez: gana el del menú elegido, después el que tiene categoría,
+    después el que tiene algo disponible.
+  - **Modificadores**: precio y agotado por `location_overrides`. Picante (listas "Heat Level…"): siempre obligatorio,
+    como en la web: sin mínimo explícito (o con mínimo 0) es elección de UNO aunque la lista sea de selección múltiple;
+    en una lista de selección múltiple un mínimo explícito mayor manda (en una de selección única, siempre UNO). Un
+    nivel agotado en la location no se ofrece. Resto: mínimo explícito de Square o, sin él, lista de selección única
+    con todas las opciones a $0 = obligatoria; una lista $0 de selección múltiple son extras opcionales.
+  - **No disponible** (sin perder el id): todas las variaciones agotadas, o una elección obligatoria (picante
+    incluido) con menos opciones disponibles que su mínimo: agotadas, o ninguna presente en la location. Una lista sin
+    opciones en absoluto (o solo borradas) no bloquea.
   - Con el catálogo de producción del 2026-12-13: 63 ítems en 12 categorías (antes 26 en 10).
 
 - **Square manda en el menú**: contenido (nombre, descripción, precio con `location_overrides.price_money` de la location
