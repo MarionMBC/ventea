@@ -558,3 +558,56 @@ describe('TASK-041: nits del sync (picante, obligatorias, duplicados)', () => {
     expect(names.filter((n) => n === 'Fries' || n === 'Fríes')).toHaveLength(1);
   });
 });
+
+describe('TASK-042: SQUARE_MENU_ONLY (solo el menú elegido)', () => {
+  const sections = (menuName: string) => {
+    const root = fixture.objects.find(
+      (o) =>
+        o.type === 'CATEGORY' &&
+        (o as { category_data?: { name?: string } }).category_data?.name === menuName,
+    )!;
+    return new Set(
+      fixture.objects
+        .filter(
+          (o) =>
+            o.type === 'CATEGORY' &&
+            (o as { category_data?: { parent_category?: { id?: string } } }).category_data
+              ?.parent_category?.id === root.id,
+        )
+        .map((o) => o.id!),
+    );
+  };
+
+  it('solo categorías e ítems de las secciones de CAROLINA NEW, sin "More"', () => {
+    const chosen = sections('CAROLINA NEW');
+    const full = normalizeCatalog(objects(), LOC, 'CAROLINA NEW');
+    const only = normalizeCatalog(objects(), LOC, 'CAROLINA NEW', new Set(), true);
+    expect(only.menuName).toBe('CAROLINA NEW');
+    expect(only.categories.length).toBeGreaterThan(0);
+    expect(only.categories.every((c) => chosen.has(c.squareId))).toBe(true);
+    expect(only.categories.map((c) => c.name)).not.toContain('More');
+    expect(only.items.every((i) => chosen.has(i.categorySquareId))).toBe(true);
+    // El modo completo trae además lo de fuera del menú.
+    expect(full.items.length).toBeGreaterThan(only.items.length);
+    const used = new Set(only.items.flatMap((i) => i.groupIds));
+    expect(only.groups.every((g) => used.has(g.squareId))).toBe(true);
+  });
+
+  it('ítem en una sección del menú y en una categoría común: entra, en la del menú', () => {
+    const chosen = sections('CAROLINA NEW');
+    const only = normalizeCatalog(objects(), LOC, 'CAROLINA NEW', new Set(), true);
+    for (const item of only.items) expect(chosen.has(item.categorySquareId)).toBe(true);
+    expect(only.categories.map((c) => c.sortOrder)).toEqual(only.categories.map((_, i) => i));
+  });
+
+  it('SquareSettings.menuOnly: solo "true" lo activa', () => {
+    const settingsWith = (value: string | undefined) =>
+      new SquareSettings({
+        get: (key: string) => (key === 'SQUARE_MENU_ONLY' ? value : undefined),
+      } as never);
+    expect(settingsWith('true').menuOnly).toBe(true);
+    expect(settingsWith('TRUE').menuOnly).toBe(true);
+    expect(settingsWith('false').menuOnly).toBe(false);
+    expect(settingsWith(undefined).menuOnly).toBe(false);
+  });
+});

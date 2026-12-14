@@ -262,6 +262,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       this.settings.locationId,
       this.settings.menuName,
       new Set(linkedCategories.map((c) => c.squareId!)),
+      this.settings.menuOnly,
     );
     const location = normalizeLocation(squareLocation, this.settings.locationId);
     if (location.currency && location.currency !== tenant.currency.trim()) {

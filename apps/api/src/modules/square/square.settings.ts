@@ -29,6 +29,8 @@ export class SquareSettings {
   readonly tenantSlug: string;
   /** Menú raíz (MENU_CATEGORY) de Square que se importa. */
   readonly menuName: string;
+  /** `SQUARE_MENU_ONLY=true`: solo los ítems del menú `menuName` (sin el resto del catálogo). */
+  readonly menuOnly: boolean;
   /** Minutos entre syncs automáticos del catálogo. 0 = apagado. */
   readonly syncIntervalMin: number;
   readonly webhookSignatureKey: string;
@@ -53,6 +55,7 @@ export class SquareSettings {
     // En single el slug por defecto es el de la instalación.
     this.tenantSlug = get('SQUARE_TENANT_SLUG') || get('TENANT_SLUG');
     this.menuName = get('SQUARE_MENU_NAME') || DEFAULT_MENU_NAME;
+    this.menuOnly = get('SQUARE_MENU_ONLY').toLowerCase() === 'true';
     this.syncIntervalMin = intOr(
       config.get<string>('SQUARE_SYNC_INTERVAL_MIN'),
       DEFAULT_SYNC_INTERVAL_MIN,

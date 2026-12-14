@@ -82,6 +82,9 @@ ofrece "Pay now".
     `squareId` `MORE`) para lo que no tiene categoría o cuelga directo de un menú raíz. Nunca categorías de cocina.
     Solo se crean categorías con ítems. Cada ítem va en UNA categoría: la primera en ese orden (si está en el menú
     elegido, la de ese menú).
+  - **`SQUARE_MENU_ONLY=true`** (TASK-042, Carolina prod con `SQUARE_MENU_NAME=CAROLINA NEW`): solo entran los
+    ítems que están en alguna sección del menú elegido; las categorías comunes, las de otros menús y "More" quedan
+    fuera (sus ítems salen del menú de Ventea en el próximo sync).
   - **Duplicados** (mismo nombre sin mayúsculas/acentos latinos/espacios/signos —letras y marcas de cualquier
     alfabeto cuentan— y mismos precios) quedan una vez: gana el del menú elegido, después el que tiene categoría,
     después el que tiene algo disponible.
