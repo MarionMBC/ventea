@@ -103,6 +103,9 @@ export const es: Messages = {
   'awaiting.title': 'Esperando pago',
   'history.refundInSquare': 'Reembolsar en Square',
   'history.markRefunded': 'Marcar reembolsado',
+  'history.markRefundedTitle': '¿Marcar el pedido {code} como reembolsado?',
+  'history.markRefundedBody':
+    'Hazlo solo después de reembolsar {amount} en Square. Ventea no mueve el dinero.',
   'awaiting.hint': 'Pedidos de la app sin pagar todavía. Pasan a Nuevos cuando el cliente paga.',
   'board.columns': 'Columna a mostrar',
   'board.columnEmpty': 'Sin pedidos',
