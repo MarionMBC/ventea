@@ -532,6 +532,8 @@ describe('TASK-041: nits del sync (picante, obligatorias, duplicados)', () => {
     expect(dedupeName('चाय')).not.toBe(dedupeName('चय'));
     expect(dedupeName(' ¡¿!! ')).toBe('¡¿!!');
     expect(dedupeName('!!')).not.toBe(dedupeName('??'));
+    // Solo emoji (con selector de variación U+FE0F): nombre completo, no se fusionan.
+    expect(dedupeName('❤️')).not.toBe(dedupeName('⭐️'));
   });
 
   it('CA6: dos ítems no latinos de mismos precios no se fusionan; con acento sí', () => {

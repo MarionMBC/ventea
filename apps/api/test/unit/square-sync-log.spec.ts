@@ -56,8 +56,8 @@ describe('logSafe', () => {
   it('entre comillas, sin saltos de línea ASCII ni Unicode', () => {
     expect(logSafe('Wings')).toBe('"Wings"');
     expect(logSafe(new Error('a\r\nb'))).toBe('"a\\r\\nb"');
-    const out = logSafe('a\u2028b\u2029c\u0085d\u001be');
-    expect(out).not.toMatch(/[\r\n\u0085\u2028\u2029\u001b]/);
-    expect(out).toBe('"a\\u2028b\\u2029c\\u0085d\\u001be"');
+    const out = logSafe('a\u2028b\u2029c\u0085d\u001be\u009bf\u007fg');
+    expect(out).not.toMatch(/[\r\n\u0000-\u001f\u007f-\u009f\u2028\u2029]/);
+    expect(out).toBe('"a\\u2028b\\u2029c\\u0085d\\u001be\\u009bf\\u007fg"');
   });
 });

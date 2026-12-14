@@ -271,8 +271,8 @@ export function safeImageUrl(raw: unknown): string | null {
 /**
  * Nombre para detectar duplicados: sin mayúsculas, acentos latinos, espacios ni signos ("Cole
  * Slaw" = "Coleslaw", "Café" = "Cafe"). Conserva letras y dígitos de cualquier alfabeto (y sus
- * marcas no latinas): dos nombres no latinos distintos no se fusionan. Si no queda nada (solo
- * signos), el nombre en minúsculas.
+ * marcas no latinas): dos nombres no latinos distintos no se fusionan. Si no queda ninguna letra ni
+ * dígito (solo signos o emoji), el nombre completo en minúsculas.
  */
 export function dedupeName(name: string): string {
   const key = name
@@ -280,7 +280,7 @@ export function dedupeName(name: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}]/gu, '');
-  return key || name.trim().toLowerCase();
+  return /[\p{L}\p{N}]/u.test(key) ? key : name.trim().toLowerCase();
 }
 
 const nonNegative = (value: number | undefined): number | undefined =>

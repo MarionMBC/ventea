@@ -70,13 +70,13 @@ export interface SquareSyncOptions {
 }
 
 /**
- * Texto de Square o de la red para el log, entre comillas y escapado: ni `\r\n`, ni controles, ni
- * los separadores de línea Unicode (U+0085, U+2028, U+2029) inyectan líneas falsas.
+ * Texto de Square o de la red para el log, entre comillas y escapado: ni `\r\n`, ni controles (C0,
+ * DEL, C1 como el CSI U+009B), ni los separadores U+2028/U+2029 inyectan líneas ni secuencias ANSI.
  */
 export function logSafe(value: unknown): string {
   const raw = value instanceof Error ? value.message : String(value);
   return JSON.stringify(raw).replace(
-    /[\u0085\u2028\u2029]/g,
+    /[\u007f-\u009f\u2028\u2029]/g,
     (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`,
   );
 }
