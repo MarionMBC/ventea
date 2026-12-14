@@ -1,0 +1,5569 @@
+[
+  {
+    "type": "ITEM",
+    "id": "WVKHWHETFOWPIA7COU23UDF2",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Combo 1",
+      "description": "2 Tenders + Fries + Bread + Pickles + Sauce",
+      "abbreviation": "Co",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "VAKN5A667IKQYXM36NTOPGNJ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "WVKHWHETFOWPIA7COU23UDF2",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "VARIABLE_PRICING",
+            "track_inventory": false,
+            "price_description": "",
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "YBX2D32VGABWUBUC6PNSGI6N", "ordinal": -2251799796908032 }],
+      "description_plaintext": "2 Tenders + Fries + Bread + Pickles + Sauce",
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false,
+      "reporting_category": { "id": "YBX2D32VGABWUBUC6PNSGI6N", "ordinal": -2251799796908032 }
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "N5PI4PBVLV3NH2KXQUUE3YA2",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Carolina 2",
+      "description": "3 tenders, fries, bread, pickles, and sauce",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        },
+        {
+          "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 5
+        },
+        {
+          "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 6
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "UHVGQT2JU54F6T7DUMHJGPS6",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "N5PI4PBVLV3NH2KXQUUE3YA2",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1245, "currency": "USD" },
+            "track_inventory": false,
+            "price_description": "",
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "ecom_visibility": "VISIBLE",
+      "categories": [
+        { "id": "5LAW2XHV4UEZHUTY7DT4OZ2U", "ordinal": -8388608 },
+        { "id": "OVUMFLYCLJJBJC2VDOVM7N3F", "ordinal": 1 }
+      ],
+      "description_plaintext": "3 tenders, fries, bread, pickles, and sauce",
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "T2SQBOPP4FHVMYYN4P4QZXIG",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Carolina 4",
+      "description": "2 sliders, fries, pickles, and sauce",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        },
+        {
+          "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 5
+        },
+        {
+          "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 6
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "TNFQKOGH53YMNG5EBWBJBX5R",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "T2SQBOPP4FHVMYYN4P4QZXIG",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1495, "currency": "USD" },
+            "track_inventory": false,
+            "price_description": "",
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "5LAW2XHV4UEZHUTY7DT4OZ2U", "ordinal": -2097152 },
+        { "id": "OVUMFLYCLJJBJC2VDOVM7N3F", "ordinal": 3 }
+      ],
+      "description_plaintext": "2 sliders, fries, pickles, and sauce",
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "MRC4KYZ7EKOHIDHJWWTM4YGX",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Carolina 3",
+      "description": "2 tenders, 1 slider, fries, bread, pickles, and sauce",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        },
+        {
+          "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 5
+        },
+        {
+          "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 6
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "3R6JQKXGPLYGGNP7SI4K44JM",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "MRC4KYZ7EKOHIDHJWWTM4YGX",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1345, "currency": "USD" },
+            "track_inventory": false,
+            "price_description": "",
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "ecom_visibility": "VISIBLE",
+      "categories": [
+        { "id": "5LAW2XHV4UEZHUTY7DT4OZ2U", "ordinal": -4194304 },
+        { "id": "OVUMFLYCLJJBJC2VDOVM7N3F", "ordinal": 2 }
+      ],
+      "description_plaintext": "2 tenders, 1 slider, fries, bread, pickles, and sauce",
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "ZUFLTPP4IO5YSTQJH37UIXHV",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Carolina Classic Slider",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "H4RNOLN2AAIP4BVOMIWFMDSB",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "ZUFLTPP4IO5YSTQJH37UIXHV",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 695, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "U73AF5PIT4VVU7DW4XDMPFOL", "ordinal": 0 },
+        { "id": "7Z3HYDJGUDSLUBAVUBP44UQ4", "ordinal": 0 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "YMDJIRD2GJS3GAYPGQAEPJXS",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Carolina Deluxe Slider",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "S5H5XBXUSUWZQWXGUYUVX65D",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "YMDJIRD2GJS3GAYPGQAEPJXS",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 995, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "U73AF5PIT4VVU7DW4XDMPFOL", "ordinal": 1 },
+        { "id": "7Z3HYDJGUDSLUBAVUBP44UQ4", "ordinal": 1 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "X44L33DRQ6EKJ37TPQ353Q3R",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "The Reaper Stack",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "UN6H3C2CGXTJZULZ7AE7Z47K",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "X44L33DRQ6EKJ37TPQ353Q3R",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1345, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "U73AF5PIT4VVU7DW4XDMPFOL", "ordinal": 2 },
+        { "id": "7Z3HYDJGUDSLUBAVUBP44UQ4", "ordinal": 2 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "ER2JFN7HAEWXENHNPJCKUS7J",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Tenders",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "RJI2JTMIHX5TQF4HAL6KCCA2",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "ER2JFN7HAEWXENHNPJCKUS7J",
+            "name": "3 Pieces",
+            "ordinal": 1,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 895, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "AS7DYXR4RVM3Z3BFG36ZA4OQ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "ER2JFN7HAEWXENHNPJCKUS7J",
+            "name": "5 Pieces",
+            "ordinal": 2,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1245, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "OY5IQIXO36VW44JPWA74NKKB",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "ER2JFN7HAEWXENHNPJCKUS7J",
+            "name": "8 Pieces",
+            "ordinal": 3,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1995, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "ecom_visibility": "VISIBLE",
+      "categories": [
+        { "id": "DVVGURL2YLQ4OH5SUTS3NUVT", "ordinal": 0 },
+        { "id": "5GPX5PQGXUKQUHYGHIW6SB2C", "ordinal": 0 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "EYMJ5YWJ4EB6GYUI7RS7ERUJ",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Inferno Mix Bowl",
+      "description": "Includes 2 chopped chicken tenders",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "3OPSBOJKFEPQ5IJRNN54ZNVV",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "EYMJ5YWJ4EB6GYUI7RS7ERUJ",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1399, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "description_plaintext": "Includes 2 chopped chicken tenders",
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "XXIVHYIJIOSMU4E3BDS2NJVX",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Loaded Fries Bowl",
+      "description": "Includes 2 chopped chicken tenders",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "UYYTWXAL3WZPXHYOLILNJGIG",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "XXIVHYIJIOSMU4E3BDS2NJVX",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1199, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "description_plaintext": "Includes 2 chopped chicken tenders",
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "AZBLZOG4JQ7V2GLERABVN5CW",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Mac & Cheese Bowl",
+      "description": "Includes 2 chopped chicken tenders",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "6MEROSDBIIQKSA37K57UOVDA",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "AZBLZOG4JQ7V2GLERABVN5CW",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1249, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "description_plaintext": "Includes 2 chopped chicken tenders",
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "Y2C63Q7DSU7BVAOVA5JZTE7M",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Rice Bowl",
+      "description": "Includes 2 chopped chicken tenders",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "5TJOISIGQQV45P5OQ2YJ5DWD",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "Y2C63Q7DSU7BVAOVA5JZTE7M",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1149, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "description_plaintext": "Includes 2 chopped chicken tenders",
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Wings",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        },
+        {
+          "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 5
+        },
+        {
+          "modifier_list_id": "H6LUIX7MTMQGL2ZNOR7BFIXW",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 6
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "6K3X66ZTZRQIL3W2ELYCDGIW",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+            "name": "6 Pieces",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 895, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "744CYX2ADOIC63GRV643YQPA",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+            "name": "10 Pieces",
+            "ordinal": 1,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1295, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "BFNM4V6S4ATLHOVDLVX3HEAI",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+            "name": "15 Pieces",
+            "ordinal": 2,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1795, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "SZDUJKJZRCRZMJ2EZ2YYI2WJ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+            "name": "24 Pieces",
+            "ordinal": 3,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 2995, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "MKBTSW3524TVVNOD7WKYW7V6",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "YI2A7XQ4ZBIVIQZ4BX4GAV5E",
+            "name": "48 Pieces",
+            "ordinal": 4,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 5795, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "PT3XZ7KZHTJBD7RY7DXSCGDR", "ordinal": 0 },
+        { "id": "RSNB6MTKX6OFXVRYMAINBR7A", "ordinal": 337348 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "BEOHDJWFKM2AHREFICG3XKYW",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Texas Toast",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "EGWA4MTQYN5KDGGTLASYR4JC",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "BEOHDJWFKM2AHREFICG3XKYW",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 195, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "MJDNEJRGH4GOTHKHVYUCQSMQ", "ordinal": 0 },
+        { "id": "R55IX6WRNHYHLLNPZ33U2RJW", "ordinal": 4 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "3F7ROIYCYGRUN7R6MVVW4VUS",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Fries",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "TSJVOJ4V4H2HAEIVYWBOKLPV",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "3F7ROIYCYGRUN7R6MVVW4VUS",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 395, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "MJDNEJRGH4GOTHKHVYUCQSMQ", "ordinal": 1 },
+        { "id": "R55IX6WRNHYHLLNPZ33U2RJW", "ordinal": 1 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "3J2A26AFFN6TWSFMPLAC26IV",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Mac & Cheese",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "HHMVDBMDLFT52FAYQFOTSA3F",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "3J2A26AFFN6TWSFMPLAC26IV",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 495, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "MJDNEJRGH4GOTHKHVYUCQSMQ", "ordinal": 2 },
+        { "id": "R55IX6WRNHYHLLNPZ33U2RJW", "ordinal": 2 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "JWDIGFCH3MXNSKEYVQTFUBL2",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Cole Slaw",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "J3YSFCFLJKF7NRQ7TT4OMF6G",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "JWDIGFCH3MXNSKEYVQTFUBL2",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 295, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "MJDNEJRGH4GOTHKHVYUCQSMQ", "ordinal": 3 }],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "YXTSO6T2LPO5R5QU7IC34TIC",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "10 Tenders, 10 Sliders, Large Fries, & 1 Liter Soda",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        },
+        {
+          "modifier_list_id": "WO6XUUZTPRH3BK6RZQABBJOR",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 7
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "WFGEBXIIEEPL7SO5YW7F3PAA",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "YXTSO6T2LPO5R5QU7IC34TIC",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 5999, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "XSH7AUUYNT4ZLE6IXGDWMO7V",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "12 Sliders, Large Fries, & 1 Liter Soda",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        },
+        {
+          "modifier_list_id": "WO6XUUZTPRH3BK6RZQABBJOR",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 7
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "65IEZ7XFWEM6FOY2QJTDF32Q",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "XSH7AUUYNT4ZLE6IXGDWMO7V",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 3999, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "2YHQCWEUX6HZCQQ2Q3DLZYE2",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "12 Tenders, Large Fries, & 1 Liter Soda",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        },
+        {
+          "modifier_list_id": "WO6XUUZTPRH3BK6RZQABBJOR",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 7
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "4XBCUW5NHYARG6ZT6G57KZXD",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "2YHQCWEUX6HZCQQ2Q3DLZYE2",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 3499, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "CDEGPU2GDSHXVFV2NNTJCIDG",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "36 Wings, Fries, & 4 Cokes",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "ZQJAKMVSOJE2M5KLJYBI42TQ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "CDEGPU2GDSHXVFV2NNTJCIDG",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 4999, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "LZSJMQZT5UPUEZZ57KS2JSWO",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "6 Tenders, 6 Sliders, Large Fries, & 1 Liter Soda",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        },
+        {
+          "modifier_list_id": "WO6XUUZTPRH3BK6RZQABBJOR",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 7
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "FHJXFUZ2UTEYOTDI6ZSCAVGH",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "LZSJMQZT5UPUEZZ57KS2JSWO",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 3999, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "RT6FDFYMSBCVL66XT7XJXDG6",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Game Day Feast",
+      "description": "20 wings, 6 tenders, large fries, and 4 drinks",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "GJMDHO5D3QAT56TAUWW52HVS",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        },
+        {
+          "modifier_list_id": "75OXNBZCT5AXR6RVEKBTXBDD",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 3
+        },
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 4
+        },
+        {
+          "modifier_list_id": "WI7WEJZIVXBIDQUDOPH2WIXZ",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 5
+        },
+        {
+          "modifier_list_id": "KJ5KVASW2M7EDX7YINDHQXN2",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 8
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "6WDOPO2USZUDJQKWR2LMCBHG",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "RT6FDFYMSBCVL66XT7XJXDG6",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 4999, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "description_plaintext": "20 wings, 6 tenders, large fries, and 4 drinks",
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "UN2IPWOOCTU7ZOBC6MBXIT2O",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Kids Slider Meal",
+      "description": "1 slider and fries",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "UYYVK2EILGOSRBOXNTGNXMNX",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 6
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "HSJLDREWLTOUEITBVQIZC4KJ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "UN2IPWOOCTU7ZOBC6MBXIT2O",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 899, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "description_plaintext": "1 slider and fries",
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "37ZHZHXWA3JLMW6AD7PCPOFU",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Kids Tender Meal",
+      "description": "1 tender and fries",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "UYYVK2EILGOSRBOXNTGNXMNX",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 6
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "Z7FK6O4C5KJQN6C2K23D4NLI",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "37ZHZHXWA3JLMW6AD7PCPOFU",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 849, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "description_plaintext": "1 tender and fries",
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "KKWSDXMSXH2RCZQ442OSC4FB",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "1 Liter Soda",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "WO6XUUZTPRH3BK6RZQABBJOR",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 7
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "MZNNF7M3CXADJESBUY5FLBY4",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "KKWSDXMSXH2RCZQ442OSC4FB",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 399, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "LITPZCQBQXNGFT7M7ANSWFTS",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Chocolate Milkshake",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "L4BBJMWBACFMCECYG2ODNPA4",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "LITPZCQBQXNGFT7M7ANSWFTS",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 499, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "X6HUXEM6O3Q6TR7TU6H2HHRL",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Lemonade",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "E2HRE5N7NLSZKIPXO4RFLT7J",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "X6HUXEM6O3Q6TR7TU6H2HHRL",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 299, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "WO3V6V7AYIJXY332QLT3GVV6",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Oreo Milkshake",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "43ZVCVDY5J3MFUNCUAZBMBIC",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "WO3V6V7AYIJXY332QLT3GVV6",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 549, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "L5N4HYS2RTAPI3REPAQ62KEW",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Soda",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "5EJLD3QQCMQIGDNWUWJKN7UE",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 2
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "YD5OSZ6WKSTSBJWK2QK7X5LP",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "L5N4HYS2RTAPI3REPAQ62KEW",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 249, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "OSNLK6WYUJ5D2D5JDFHULFPB",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Strawberry Milkshake",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "WTRBNQ5YZHX3NIAJMPA6Z26C",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "OSNLK6WYUJ5D2D5JDFHULFPB",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 499, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "G66NOAW2YLZILATZDFR4MQZI",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Vanilla Milkshake",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "K253HAAKYLYT4XO33TDYRAZT",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "G66NOAW2YLZILATZDFR4MQZI",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 499, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "CPPMSFHPOSD6VKBUMKNF4HOU",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "item_data": {
+      "name": "Carolina 1",
+      "description": "1 Classic slider , Fries, Cole Slaw & carolina's sauce",
+      "abbreviation": "Ca",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        },
+        {
+          "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 2
+        },
+        {
+          "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 3
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "YBCHQYOSFZ5GBB6RKK4RBP74",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "item_variation_data": {
+            "item_id": "CPPMSFHPOSD6VKBUMKNF4HOU",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 995, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "5LAW2XHV4UEZHUTY7DT4OZ2U", "ordinal": -16777216 },
+        { "id": "OVUMFLYCLJJBJC2VDOVM7N3F", "ordinal": 0 }
+      ],
+      "description_plaintext": "1 Classic slider , Fries, Cole Slaw & carolina's sauce",
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "6AUTKAD6ELCIRI3QKHKLINAB",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Carolina Trio",
+      "description": "2 Tenders, 1 Classic Slider, 1 Mac & Cheese, Fries, Texas Toast, Pickles, Cole Slaw & Carolina's Sauce",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 0
+        },
+        {
+          "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        },
+        {
+          "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 2
+        },
+        {
+          "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": false,
+          "hidden_from_customer": false,
+          "ordinal": 3
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "PXPGKZJHDI3MROQAOOVSXYXI",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "6AUTKAD6ELCIRI3QKHKLINAB",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1495, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "ecom_visibility": "VISIBLE",
+      "categories": [
+        { "id": "YBX2D32VGABWUBUC6PNSGI6N", "ordinal": -2251799780130816 },
+        { "id": "5LAW2XHV4UEZHUTY7DT4OZ2U", "ordinal": 14680064 },
+        { "id": "OVUMFLYCLJJBJC2VDOVM7N3F", "ordinal": 4 }
+      ],
+      "description_plaintext": "2 Tenders, 1 Classic Slider, 1 Mac & Cheese, Fries, Texas Toast, Pickles, Cole Slaw & Carolina's Sauce",
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false,
+      "reporting_category": { "id": "YBX2D32VGABWUBUC6PNSGI6N", "ordinal": -2251799780130816 }
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "KWVQ5X7WJ36A43GLJBTPBOI5",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Cheese Fries",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "Q6TVBUYOJHZPPHHV72H7EF3B",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "KWVQ5X7WJ36A43GLJBTPBOI5",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 645, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "EYLJPGHPT2YKHM4LMLTIUCQU", "ordinal": -2251799796908032 },
+        { "id": "MJDNEJRGH4GOTHKHVYUCQSMQ", "ordinal": 16777219 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false,
+      "reporting_category": { "id": "EYLJPGHPT2YKHM4LMLTIUCQU", "ordinal": -2251799796908032 }
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "GEINJTRGIITDJ6VDDTUGX54T",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Carolina Party Pack",
+      "description": "12 Tenders, 12 Classic Sliders, 24 Wings, 24 Carolina Bites, 24 Fire Mozz, 8 Large Fries, 6 Large Mac & Cheese, 6 Large Cole Slaw, 12 Texas Toast, Carolina's Sauce & Ranch",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        },
+        {
+          "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": false,
+          "hidden_from_customer": false,
+          "ordinal": 2
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "COPTO3YPXW4K7NS57DUPVIQO",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "GEINJTRGIITDJ6VDDTUGX54T",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 18995, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "6JOPQSWFCYTHDTVL3KPUIZUY", "ordinal": 16777221 },
+        { "id": "OTZJ7VGXS5ZDMBFFMUQQLGC3", "ordinal": 0 },
+        { "id": "RSNB6MTKX6OFXVRYMAINBR7A", "ordinal": 316847 }
+      ],
+      "description_plaintext": "12 Tenders, 12 Classic Sliders, 24 Wings, 24 Carolina Bites, 24 Fire Mozz, 8 Large Fries, 6 Large Mac & Cheese, 6 Large Cole Slaw, 12 Texas Toast, Carolina's Sauce & Ranch",
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "WK5YE3UTXHPQSZ3DKAFGOIHY",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Loaded Carolina Fries",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "N5L56ENI2WP53MXXOFIJHTTF",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "WK5YE3UTXHPQSZ3DKAFGOIHY",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1095, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "KQ75USG2DV2XUVHPKBMXCEGI", "ordinal": -2251799796908032 },
+        { "id": "DQ5KO2UNQGHNLUCOKAYHWRX7", "ordinal": 0 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "YX6XGYWDJMSVETXZMVQUEHTY",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Loaded Carolina Mac",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "Z5LGKSIO6XHGZEYAMDPOXOLC",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "YX6XGYWDJMSVETXZMVQUEHTY",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1095, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "KQ75USG2DV2XUVHPKBMXCEGI", "ordinal": -2251799780130816 },
+        { "id": "DQ5KO2UNQGHNLUCOKAYHWRX7", "ordinal": 1 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "W57Z2WGS7TDBGXLIN3423TFF",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Dirty Carolina",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "7ILDXP4IYEUPKL6MJG2GI7DS",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "W57Z2WGS7TDBGXLIN3423TFF",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1395, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "KQ75USG2DV2XUVHPKBMXCEGI", "ordinal": -2251799763353600 }],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "CAHU64ZN4BHZFM4V5WS5DWH2",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Carolina Fire Mozz",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "VEG2WYEIKOH4AHMXX2LG4PVH",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "CAHU64ZN4BHZFM4V5WS5DWH2",
+            "name": "1 PC",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 295, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "HSGF6LD4KS5P7OXSKKZUJYD4",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "CAHU64ZN4BHZFM4V5WS5DWH2",
+            "name": "3 PC",
+            "ordinal": 1,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 795, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "3IYL55HLRTKMBQTB35AOXO6R",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "CAHU64ZN4BHZFM4V5WS5DWH2",
+            "name": "5 PC",
+            "ordinal": 2,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1295, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "MJDNEJRGH4GOTHKHVYUCQSMQ", "ordinal": 33554435 },
+        { "id": "6CHACNLYHQJOOF7O4XWTNN56", "ordinal": 0 }
+      ],
+      "kitchen_name": "FRMZ",
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "H3K5RMCPILMWADRQEPAZJRRG",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "item_data": {
+      "name": "Bites",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "ICGWI2UR62FQM67SUMJNJ3OA",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "item_variation_data": {
+            "item_id": "H3K5RMCPILMWADRQEPAZJRRG",
+            "name": "6 Bites",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 695, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "WCUHDEBFCSJPAWXZTE63AV4T",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "item_variation_data": {
+            "item_id": "H3K5RMCPILMWADRQEPAZJRRG",
+            "name": "10 Bites",
+            "ordinal": 1,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 995, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "RATDSFUBLGJHK5NMUYHDCST4",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "item_variation_data": {
+            "item_id": "H3K5RMCPILMWADRQEPAZJRRG",
+            "name": "20 Bites",
+            "ordinal": 2,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1795, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "UOEGYVIA367NWBHC3BCJ2LRY", "ordinal": -2251799796908032 },
+        { "id": "RSNB6MTKX6OFXVRYMAINBR7A", "ordinal": 316846 }
+      ],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "BAQTWE3DEVOXQBQSM3B23GNH",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Fried Shrimp Basket Meal",
+      "description": "Golden Crispy Butterfly Shrimps Served with Fries, Cole Slaw & Carolina's Sauce",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        },
+        {
+          "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 2
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "PQ4I3ZKVS7GHNTQ5D3H2GBU4",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "BAQTWE3DEVOXQBQSM3B23GNH",
+            "name": "5 PC",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 895, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "PO7SPWPQXOHPZ67XYMHBAU5K",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "BAQTWE3DEVOXQBQSM3B23GNH",
+            "name": "10 PC",
+            "ordinal": 1,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1495, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "P3ZNBXRNZABCSWZDNNSVSJT2",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "BAQTWE3DEVOXQBQSM3B23GNH",
+            "name": "20 PC",
+            "ordinal": 2,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 2695, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "PN4YMYINEYFAL2634GW2FGEG", "ordinal": -2251799796908032 },
+        { "id": "RSNB6MTKX6OFXVRYMAINBR7A", "ordinal": 393236 }
+      ],
+      "description_plaintext": "Golden Crispy Butterfly Shrimps Served with Fries, Cole Slaw & Carolina's Sauce",
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "NFTOUW2UYUJIYSVNPSB4KRLZ",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Loaded Dirty Carolina",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "BSOBPA36C3MREA3IITDP2UYP",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "NFTOUW2UYUJIYSVNPSB4KRLZ",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1345, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "DQ5KO2UNQGHNLUCOKAYHWRX7", "ordinal": 2 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Bone-In Wings",
+      "description": "Mix of flats & drumettes, cooked crispy and tossed in your favorite heat level",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "Y3Q7OKG5OVXL5YAUOMYCLYO7",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+            "name": "10 Pieces",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1295, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "BDQAWRAJK3PGNZSLAJCLSPR2",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+            "name": "15 Pieces",
+            "ordinal": 1,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1795, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "XCA6UTTUQ4MAWSUA5PV6NZ5P",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+            "name": "24 Pieces",
+            "ordinal": 2,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 2995, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "RUBOXBZXU6UNF7XNAZK6KO6Y",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+            "name": "48 Pieces",
+            "ordinal": 3,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 5795, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "C2OF2OLSN2NKVCH2XHB6GC5U",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "HWKCWNC4CBL3CSLMLJZF7MKZ",
+            "name": "6 Pieces",
+            "ordinal": 4,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 895, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "CKXKTZJYERM45TH67RBMADA3", "ordinal": 0 }],
+      "description_plaintext": "Mix of flats & drumettes, cooked crispy and tossed in your favorite heat level",
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "S4AZJHLF22VBOZ23Y5FWID37",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Coleslaw",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "VGU2JS5UIAHIFRHJLYKL2EKX",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "S4AZJHLF22VBOZ23Y5FWID37",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 295, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "R55IX6WRNHYHLLNPZ33U2RJW", "ordinal": 0 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "3J7M2LWXLUQZO5PX52MLHI5F",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Sides - Cheese Fries",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "3QSYU6YWFVE5LVD72GCQGDHD",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "3J7M2LWXLUQZO5PX52MLHI5F",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 645, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "R55IX6WRNHYHLLNPZ33U2RJW", "ordinal": 3 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "CSF7D2PDUIOR43VHQ6NTLFH7",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Carolina Bites",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "modifier_list_info": [
+        {
+          "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+          "min_selected_modifiers": -1,
+          "max_selected_modifiers": -1,
+          "enabled": true,
+          "hidden_from_customer": false,
+          "ordinal": 1
+        }
+      ],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "REX3JR64MBVRRNHDP4CULHJI",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "CSF7D2PDUIOR43VHQ6NTLFH7",
+            "name": "10 Pieces",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 995, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "2UO33GTB4NPHQVYIM6UDJ5SO",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "CSF7D2PDUIOR43VHQ6NTLFH7",
+            "name": "20 Pieces",
+            "ordinal": 1,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1795, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "FC4BCPW2MJYYPU73M7VES5IX",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "CSF7D2PDUIOR43VHQ6NTLFH7",
+            "name": "6 Pieces",
+            "ordinal": 2,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 695, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [
+        { "id": "I4P2LOZK56YYO5RY3Y4HAT2D", "ordinal": 0 },
+        { "id": "RSNB6MTKX6OFXVRYMAINBR7A", "ordinal": 393238 }
+      ],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "X74EYKCZ6A3AYLPC7JCIKMAW",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Golden Crispy Butterfly Shrimp",
+      "description": "Served with fries, coleslaw & Carolina's sauce",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "KU3RGP5H44CEA2PDKHQM7SVG",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "X74EYKCZ6A3AYLPC7JCIKMAW",
+            "name": "10 Pieces",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 1495, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "MB5XYBEDTPO67IHNR7FLKFEI",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "X74EYKCZ6A3AYLPC7JCIKMAW",
+            "name": "20 Pieces",
+            "ordinal": 1,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 2695, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        },
+        {
+          "type": "ITEM_VARIATION",
+          "id": "L3FZTM37MO5Z2BTODIJYYWED",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "X74EYKCZ6A3AYLPC7JCIKMAW",
+            "name": "5 Pieces",
+            "ordinal": 2,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 895, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "DGYEY3YZVOK4A47EMJP54XB3", "ordinal": 0 }],
+      "description_plaintext": "Served with fries, coleslaw & Carolina's sauce",
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "YEW5SDQTJMDNEZDG4F4YUACR",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Grand opening tenders",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "26K53VYGEZVVBKGYZTIXNUUY",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "YEW5SDQTJMDNEZDG4F4YUACR",
+            "name": "Regular",
+            "ordinal": 1,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 150, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "7WEXGJZT625JLB5UM6IMM3MC",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Soda",
+      "abbreviation": "So",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "L7Y6AAKB5VGRBQPDILHFSYOL",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "7WEXGJZT625JLB5UM6IMM3MC",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "VARIABLE_PRICING",
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "TOJ5CASPOKAUOPD2EMN3JCAQ", "ordinal": -2251799796908032 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false,
+      "reporting_category": { "id": "TOJ5CASPOKAUOPD2EMN3JCAQ", "ordinal": -2251799796908032 }
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "ILJF3QFVAS67356FYBC23FAB",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "item_data": {
+      "name": "Fountain Small",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "XCF6AVAJDLMNHAPSDEFTX7GT",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "item_variation_data": {
+            "item_id": "ILJF3QFVAS67356FYBC23FAB",
+            "name": "",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 199, "currency": "USD" },
+            "track_inventory": false,
+            "inventory_alert_type": "NONE",
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": -2251799780130816 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "Z5HWPHMRXESM7327VPZMTDA3",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "item_data": {
+      "name": "Fountain Large",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "7PB3CSX2CWH4SUI4XCE5CHG2",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "item_variation_data": {
+            "item_id": "Z5HWPHMRXESM7327VPZMTDA3",
+            "name": "",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 299, "currency": "USD" },
+            "track_inventory": false,
+            "inventory_alert_type": "NONE",
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": -2251799796908032 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "PVM24YIYT2CFATIVTOQKX3B3",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Bottled Soda",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "QR6ZQGGEV2FI7CCWQWY26WXK",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "PVM24YIYT2CFATIVTOQKX3B3",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 299, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "EVYQJR4RI76SGLX4CLOVSHEC", "ordinal": -2251799796908032 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "CRIFD3ZSC4NYKHHOUG3NLSQH",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Bottled Water",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "IMPC4ME4A3FTSE6VBBGGTMDO",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "CRIFD3ZSC4NYKHHOUG3NLSQH",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 199, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "EVYQJR4RI76SGLX4CLOVSHEC", "ordinal": -2251799780130816 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "DBNYDFV4TC7DXXYVBYKW5RNH",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Smart Water",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "I7VQZ66VMEHOCYBYZVM4SPTJ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "DBNYDFV4TC7DXXYVBYKW5RNH",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 299, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "EVYQJR4RI76SGLX4CLOVSHEC", "ordinal": -2251799763353600 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "YECURNPXWG7ATBQL5CZLSZXC",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Small Fountain",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "TCBCL34G4XNDEUGMDL7TYT2K",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "YECURNPXWG7ATBQL5CZLSZXC",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 199, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "EVYQJR4RI76SGLX4CLOVSHEC", "ordinal": -2251799746576384 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "L62OKTCSC6JQVBYZGEI2MQGS",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Large Fountain",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "H7EVMWEQRMP5E3JVZLKHWSO7",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "L62OKTCSC6JQVBYZGEI2MQGS",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 299, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "EVYQJR4RI76SGLX4CLOVSHEC", "ordinal": -2251799729799168 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "3NO3WZ63FCQFBHGFDMNMUZCO",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Bottled Water",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "CC3XUCLEBW7E6JWYKWGYIU4Y",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "3NO3WZ63FCQFBHGFDMNMUZCO",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 199, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "LKBITACKHVGXZHIZWQOVH5RW",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Smart Water",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "UWO3XZNKJLWARZQTWDZ7DGZH",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "LKBITACKHVGXZHIZWQOVH5RW",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 299, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "VLXFG4MX276AOXA3YGU6VQIY",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Small Fountain",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "SC4IVDBA7UYDRIZACTDZDCS5",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "VLXFG4MX276AOXA3YGU6VQIY",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 199, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "VTRDMN57WPZZ52YHGQNEPUCC",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Large Fountain",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "5KFY7V5YUJJPYZHVKDGBOQPZ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "VTRDMN57WPZZ52YHGQNEPUCC",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 299, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "HCMIIQL3AAOMTEGFST4R22NS",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Small Drink",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "ZVITPTO6OGKI2ACH7IIWE5O3",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "HCMIIQL3AAOMTEGFST4R22NS",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 199, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "ZHP2I75YD6D6H5PF6QNKCDQF", "ordinal": -2251799796908032 }],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "LKQJFAJJAQGUFBCZPFBUWRGW",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Large Drink",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "KZGCUUFSOTQILG2I4Z7PTRTF",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "LKQJFAJJAQGUFBCZPFBUWRGW",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 249, "currency": "USD" },
+            "track_inventory": false,
+            "price_description": "",
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "ZHP2I75YD6D6H5PF6QNKCDQF", "ordinal": -2251799780130816 }],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "PDJDFUCVEQC3AZ6I6ILKKD4H",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Bottled Drink",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "NIGV37TQ5L2XU7G7GEOUQTC4",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "PDJDFUCVEQC3AZ6I6ILKKD4H",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 299, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "ZHP2I75YD6D6H5PF6QNKCDQF", "ordinal": -2251799763353600 }],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "IV5OV5OFFW22QAY2BB7PATKN",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Bottled water",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "XPI2FZNH2H4L3YDAAJKXHZHF",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "IV5OV5OFFW22QAY2BB7PATKN",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 199, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "ZHP2I75YD6D6H5PF6QNKCDQF", "ordinal": -2251799746576384 }],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "CCBQIHWQEMRRLVUBKDSPY3UP",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Smart Water",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "OZASRIFMYWAKAOT2Y4HZP7XF",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "CCBQIHWQEMRRLVUBKDSPY3UP",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 299, "currency": "USD" },
+            "track_inventory": false,
+            "sellable": true,
+            "stockable": true,
+            "channels": [
+              "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+              "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+              "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "ZHP2I75YD6D6H5PF6QNKCDQF", "ordinal": -2251799729799168 }],
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "is_archived": false
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "QBXPEU2C2MRIMFZNEHHUBK4V",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Blue Cheese",
+      "abbreviation": "Bl",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "RL74AJANJXISDFBI2WA5DJ2J",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "QBXPEU2C2MRIMFZNEHHUBK4V",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 50, "currency": "USD" },
+            "track_inventory": false,
+            "price_description": "",
+            "sellable": true,
+            "stockable": true,
+            "default_unit_cost": { "amount": 50, "currency": "USD" },
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+            "item_variation_vendor_info_ids": ["4SPATMOMWWJN445GMLP3IFGR"],
+            "item_variation_vendor_infos": [
+              {
+                "type": "ITEM_VARIATION_VENDOR_INFO",
+                "id": "4SPATMOMWWJN445GMLP3IFGR",
+                "is_deleted": false,
+                "present_at_all_locations": false,
+                "present_at_location_ids": ["LK073724RZ6T4"],
+                "item_variation_vendor_info_data": {
+                  "ordinal": 1,
+                  "price_money": { "amount": 50, "currency": "USD" },
+                  "item_variation_id": "RL74AJANJXISDFBI2WA5DJ2J"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799796908032 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false,
+      "reporting_category": { "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799796908032 }
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "CD4BWPV2ER6AWHXGSPJZ5UL7",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Ranch",
+      "abbreviation": "Ra",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "CMMSX3AWF2S3SO7UCUZITAUF",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "CD4BWPV2ER6AWHXGSPJZ5UL7",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 50, "currency": "USD" },
+            "track_inventory": false,
+            "price_description": "",
+            "sellable": true,
+            "stockable": true,
+            "default_unit_cost": { "amount": 50, "currency": "USD" },
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+            "item_variation_vendor_info_ids": ["B4KQCMTB5BYNVG4WXBFFM2O4"],
+            "item_variation_vendor_infos": [
+              {
+                "type": "ITEM_VARIATION_VENDOR_INFO",
+                "id": "B4KQCMTB5BYNVG4WXBFFM2O4",
+                "is_deleted": false,
+                "present_at_all_locations": false,
+                "present_at_location_ids": ["LK073724RZ6T4"],
+                "item_variation_vendor_info_data": {
+                  "ordinal": 1,
+                  "price_money": { "amount": 50, "currency": "USD" },
+                  "item_variation_id": "CMMSX3AWF2S3SO7UCUZITAUF"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799780130816 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false,
+      "reporting_category": { "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799780130816 }
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "OOO2DXP7MK52PD5QWMAICTT2",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Buffalo",
+      "abbreviation": "Bu",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "RIL2UQGVB6GZ7TSZOEHNQHXE",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "OOO2DXP7MK52PD5QWMAICTT2",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 50, "currency": "USD" },
+            "track_inventory": false,
+            "price_description": "",
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799763353600 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false,
+      "reporting_category": { "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799763353600 }
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "B7TPVIR4CW3ZJZHXQXFUBERS",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Lemon pepper",
+      "abbreviation": "Le",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "37LKWB4QV4REALMA2C6OSRAQ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "B7TPVIR4CW3ZJZHXQXFUBERS",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 50, "currency": "USD" },
+            "track_inventory": false,
+            "price_description": "",
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799746576384 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false,
+      "reporting_category": { "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799746576384 }
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "HFNM5VF4SUTSUTXUOTQ32LHG",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Cocktail",
+      "abbreviation": "Co",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "TAEHSO7XSMQCKVHYML5XGZZQ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "HFNM5VF4SUTSUTXUOTQ32LHG",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 50, "currency": "USD" },
+            "track_inventory": false,
+            "price_description": "",
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799729799168 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false,
+      "reporting_category": { "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799729799168 }
+    }
+  },
+  {
+    "type": "ITEM",
+    "id": "SHTWMXKT3XKR22DGDPRRTJAQ",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "item_data": {
+      "name": "Worschester",
+      "abbreviation": "Wo",
+      "is_taxable": true,
+      "tax_ids": ["S73MUTZOPI5Z37BLE6564TOL", "WVSVGWHYGJNCTCVWWY5AFBTB"],
+      "variations": [
+        {
+          "type": "ITEM_VARIATION",
+          "id": "K4HD7PNAUVEBDY5RH6TDZRMH",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "item_variation_data": {
+            "item_id": "SHTWMXKT3XKR22DGDPRRTJAQ",
+            "name": "Regular",
+            "ordinal": 0,
+            "pricing_type": "FIXED_PRICING",
+            "price_money": { "amount": 50, "currency": "USD" },
+            "track_inventory": false,
+            "price_description": "",
+            "sellable": true,
+            "stockable": true,
+            "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"]
+          }
+        }
+      ],
+      "product_type": "FOOD_AND_BEV",
+      "skip_modifier_screen": false,
+      "categories": [{ "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799713021952 }],
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "is_archived": false,
+      "reporting_category": { "id": "SLX5CXIO3WT342CJWHGWVJNM", "ordinal": -2251799713021952 }
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "2LP4D2YZJMRT3DBNAXJVO2AI",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Food",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799796908032 },
+      "is_top_level": true,
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "NGZU3JD6HNA5ACGPHALL6ZYE",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Beverage",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799780130816 },
+      "is_top_level": true,
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "XXRWCZ2DWZCO63ITQ5IX4M7Y",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Liquor",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799763353600 },
+      "is_top_level": true,
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "OAKYPWY3FCTCL27FW2UO3SFH",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Beer",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799746576384 },
+      "is_top_level": true,
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "RKOUWHEZIPODOFGX57OMC6ZN",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Wine",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799729799168 },
+      "is_top_level": true,
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "43F7TYVHBHPJV5NHZO4SOAXQ",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Coffee & Tea",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799713021952 },
+      "is_top_level": true,
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "YBX2D32VGABWUBUC6PNSGI6N",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Combos",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799696244736 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "DXIVWGAHRC5ZWQILVCYHNPXI",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Sliders",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799679467520 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "3MBPPXLON7XGG2KEXBG7QYK4",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Tenders",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799662690304 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "S2L3JOZSFGTV7FAA6ERGEVHR",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Bowls",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799645913088 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "EYLJPGHPT2YKHM4LMLTIUCQU",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Sides",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799629135872 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "QQ5IOCW56ARVLQ6O3KHG5OP2",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Drinks",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799612358656 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "IYTLMML4LUIDJTXUDDTER5QF",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Milkshake",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799595581440 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "FLZE3UBA3C3PFQABBUACBOI5",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Kids Meal",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799578804224 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "7WZUSIQXE3EFGQ7FWZKF7TPG",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Carolina Hot Chicken",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "ordinal": -2251799562027008 },
+      "is_top_level": true,
+      "channels": [
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o",
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "5LAW2XHV4UEZHUTY7DT4OZ2U",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Carolina Meals",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "7WZUSIQXE3EFGQ7FWZKF7TPG", "ordinal": 0 },
+      "is_top_level": false,
+      "channels": [
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o",
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "U73AF5PIT4VVU7DW4XDMPFOL",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Sliders & Signature",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "7WZUSIQXE3EFGQ7FWZKF7TPG", "ordinal": 1 },
+      "is_top_level": false,
+      "channels": [
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o",
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "DVVGURL2YLQ4OH5SUTS3NUVT",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Tenders",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "7WZUSIQXE3EFGQ7FWZKF7TPG", "ordinal": 2 },
+      "is_top_level": false,
+      "channels": [
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o",
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "PT3XZ7KZHTJBD7RY7DXSCGDR",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Wings",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "7WZUSIQXE3EFGQ7FWZKF7TPG", "ordinal": 4 },
+      "is_top_level": false,
+      "channels": [
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o",
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "MJDNEJRGH4GOTHKHVYUCQSMQ",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Sides",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "7WZUSIQXE3EFGQ7FWZKF7TPG", "ordinal": 5 },
+      "is_top_level": false,
+      "channels": [
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o",
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "6JOPQSWFCYTHDTVL3KPUIZUY",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Family Packs",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "7WZUSIQXE3EFGQ7FWZKF7TPG", "ordinal": 6 },
+      "is_top_level": false,
+      "channels": [
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o",
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "ECUM5V2VZ6E5762IO4OLLW5R",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Carolina Bitez",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799545249792 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "SN2FBZ3MFXVQSVK25YJL6OSS",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Bitez",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799528472576 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "KQ75USG2DV2XUVHPKBMXCEGI",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Carolina Favorites",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "7WZUSIQXE3EFGQ7FWZKF7TPG", "ordinal": 16777224 },
+      "is_top_level": false,
+      "channels": [
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o",
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "UOEGYVIA367NWBHC3BCJ2LRY",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Carolina Bites",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "7WZUSIQXE3EFGQ7FWZKF7TPG", "ordinal": 33554440 },
+      "is_top_level": false,
+      "channels": [
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o",
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "PN4YMYINEYFAL2634GW2FGEG",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Fried Shrimp",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "7WZUSIQXE3EFGQ7FWZKF7TPG", "ordinal": 50331656 },
+      "is_top_level": false,
+      "channels": [
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o",
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "SOVD2CJHTCLJMSGM2D265X32",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Bottled Drinks",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799511695360 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "CAROLINA NEW",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "ordinal": -2251799494918144 },
+      "is_top_level": true,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "OVUMFLYCLJJBJC2VDOVM7N3F",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Carolina Meals",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": 0 },
+      "is_top_level": false,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "DQ5KO2UNQGHNLUCOKAYHWRX7",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Carolina Favorites",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": 1 },
+      "is_top_level": false,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "CKXKTZJYERM45TH67RBMADA3",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Wings",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": 2 },
+      "is_top_level": false,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "R55IX6WRNHYHLLNPZ33U2RJW",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Sides",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": 3 },
+      "is_top_level": false,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "OTZJ7VGXS5ZDMBFFMUQQLGC3",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Family Packs",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": 4 },
+      "is_top_level": false,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "7Z3HYDJGUDSLUBAVUBP44UQ4",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Sliders & Signature",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": 5 },
+      "is_top_level": false,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "6CHACNLYHQJOOF7O4XWTNN56",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Carolina Fire Mozz",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": 6 },
+      "is_top_level": false,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "5GPX5PQGXUKQUHYGHIW6SB2C",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Tenders",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": 7 },
+      "is_top_level": false,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "I4P2LOZK56YYO5RY3Y4HAT2D",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Carolina Bites",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": 8 },
+      "is_top_level": false,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "DGYEY3YZVOK4A47EMJP54XB3",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Fried Shrimp",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": 9 },
+      "is_top_level": false,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "TOJ5CASPOKAUOPD2EMN3JCAQ",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Fountain Drink",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799478140928 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "EVYQJR4RI76SGLX4CLOVSHEC",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Drinks",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "ZM3EM7VNJ6VJBOJU22ZSPMOH", "ordinal": 16777225 },
+      "is_top_level": false,
+      "channels": [
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "ZM3EM7VNJ6VJBOJU22ZSPMOH"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "ZHP2I75YD6D6H5PF6QNKCDQF",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Drinks",
+      "category_type": "MENU_CATEGORY",
+      "parent_category": { "id": "7WZUSIQXE3EFGQ7FWZKF7TPG", "ordinal": 67108872 },
+      "is_top_level": false,
+      "channels": [
+        "CH_PjemVrd60dEJj1y4jy8XClQtUImT99FAROeCwTR29945o",
+        "CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o",
+        "CH_GQd3aK6hNPqg8UTJfzJhClQtUImT99FAROeCwTR29945o",
+        "CH_is4bvsNHvESOalM9NyqbClQtUImT99FAROeCwTR29945o"
+      ],
+      "online_visibility": true,
+      "root_category": "7WZUSIQXE3EFGQ7FWZKF7TPG"
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "SLX5CXIO3WT342CJWHGWVJNM",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Extras",
+      "category_type": "REGULAR_CATEGORY",
+      "parent_category": { "ordinal": -2251799461363712 },
+      "is_top_level": true,
+      "channels": ["CH_rtBlO6m6OOgUQ16o66eoClQtUImT99FAROeCwTR29945o"],
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "CATEGORY",
+    "id": "RSNB6MTKX6OFXVRYMAINBR7A",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "category_data": {
+      "name": "Small Screen Routing",
+      "category_type": "KITCHEN_CATEGORY",
+      "parent_category": { "ordinal": -2251799444586496 },
+      "is_top_level": true,
+      "online_visibility": true
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "XA7BIBAJDWWT5ATHTRXRKQJO",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "modifier_list_data": {
+      "name": "Heat Level",
+      "ordinal": 2,
+      "selection_type": "MULTIPLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "JQRDMNKIGNQ7XSDAXT7KGGXY",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Plain",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "ordinal": 0,
+            "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "SP73TCNP2BTLJZLFB5N4SUWA",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Mild",
+            "ordinal": 1,
+            "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "2KX2OAQLHIXL3CDZZZ6O6FLO",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Spicy",
+            "ordinal": 2,
+            "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "SMSZKT5HP2D7QZGHU4M75IKG",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Blazin",
+            "ordinal": 3,
+            "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "A46LQNZUCGH2N4JATISMKZKI",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Carolina Reaper",
+            "ordinal": 4,
+            "modifier_list_id": "XA7BIBAJDWWT5ATHTRXRKQJO"
+          }
+        }
+      ],
+      "is_conversational": false,
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "A7J2KGB57R4IBVHTPXZ5WITX",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "modifier_list_data": {
+      "name": "Choose a Drink",
+      "ordinal": 3,
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "7GB37XFHDUPO6MUJTXJLT5RB",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Coke",
+            "ordinal": 0,
+            "modifier_list_id": "A7J2KGB57R4IBVHTPXZ5WITX"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "FCUIU5YVKVRXZDVVW7TALMYD",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Coke Zero",
+            "ordinal": 1,
+            "modifier_list_id": "A7J2KGB57R4IBVHTPXZ5WITX"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "KNDVWL7VENJWYTDANU6RRK7O",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Sprite",
+            "ordinal": 2,
+            "modifier_list_id": "A7J2KGB57R4IBVHTPXZ5WITX"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "TCIL5ITMSNADU6B5C4QE7W2I",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Water",
+            "ordinal": 3,
+            "modifier_list_id": "A7J2KGB57R4IBVHTPXZ5WITX"
+          }
+        }
+      ],
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "MOHG6U2SD3LFNCFYZS2ZKOE4",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "modifier_list_data": {
+      "name": "Heat Level Choice",
+      "ordinal": 4,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "B2QSRQZGVWUVIJIDQAQXEY3Z",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Plain",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": true,
+            "ordinal": 0,
+            "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "KGVEX7SKGDCSQ3CHPL5ULFCE",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Mild",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 1,
+            "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "SJSQLDQYATBABNSS3WIYK5VB",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Spicy",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 2,
+            "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "S4ESHBIBTVOPDC5PQ2U3FQDD",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Blazin",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 3,
+            "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "7W5JZ3BR32BKY36LJ7LD7WUX",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Carolina Reaper",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 4,
+            "modifier_list_id": "MOHG6U2SD3LFNCFYZS2ZKOE4"
+          }
+        }
+      ],
+      "is_conversational": false,
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "WO6XUUZTPRH3BK6RZQABBJOR",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "modifier_list_data": {
+      "name": "Soda Choice",
+      "ordinal": 5,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "TGGMPWUBUYXBNEMGZYCYG6AJ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 1 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": true,
+            "ordinal": 0,
+            "modifier_list_id": "WO6XUUZTPRH3BK6RZQABBJOR"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "HUEGPWH2OZ7QP35BLC3T4TBV",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 2 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 1,
+            "modifier_list_id": "WO6XUUZTPRH3BK6RZQABBJOR"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "2R3XOLC7TZRXN2RQNVXCUEYQ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 3 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 2,
+            "modifier_list_id": "WO6XUUZTPRH3BK6RZQABBJOR"
+          }
+        }
+      ],
+      "is_conversational": false,
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "GJMDHO5D3QAT56TAUWW52HVS",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "modifier_list_data": {
+      "name": "Soda Choice 1",
+      "ordinal": 6,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "T7BZRGXWVHQUIPR5X3F6KJR5",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 1 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": true,
+            "ordinal": 0,
+            "modifier_list_id": "GJMDHO5D3QAT56TAUWW52HVS"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "ZRACBV57HRZ42KOOTT7SLEVX",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 2 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 1,
+            "modifier_list_id": "GJMDHO5D3QAT56TAUWW52HVS"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "ORHJBEMJONSB33YITJVMGIQC",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 3 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 2,
+            "modifier_list_id": "GJMDHO5D3QAT56TAUWW52HVS"
+          }
+        }
+      ],
+      "is_conversational": false,
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "WI7WEJZIVXBIDQUDOPH2WIXZ",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "modifier_list_data": {
+      "name": "Soda Choice 2",
+      "ordinal": 7,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "UYA2NH22K7KS63CV4D5MEBKE",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 1 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": true,
+            "ordinal": 0,
+            "modifier_list_id": "WI7WEJZIVXBIDQUDOPH2WIXZ"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "ZE6T37N7YZ2QYGC6GOXL76L2",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 2 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 1,
+            "modifier_list_id": "WI7WEJZIVXBIDQUDOPH2WIXZ"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "ZTXN2U7NFB5NIRWJ2HAIOXPZ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 3 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 2,
+            "modifier_list_id": "WI7WEJZIVXBIDQUDOPH2WIXZ"
+          }
+        }
+      ],
+      "is_conversational": false,
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "KJ5KVASW2M7EDX7YINDHQXN2",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "modifier_list_data": {
+      "name": "Soda Choice 3",
+      "ordinal": 8,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "GUF3WXPGUE2DJDNOZGWNOZ3W",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 1 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": true,
+            "ordinal": 0,
+            "modifier_list_id": "KJ5KVASW2M7EDX7YINDHQXN2"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "GD3BRLB3KDELTW3GP6JHJARQ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 2 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 1,
+            "modifier_list_id": "KJ5KVASW2M7EDX7YINDHQXN2"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "CDAR3DBHGSCDOIXZS6IBRIA7",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 3 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 2,
+            "modifier_list_id": "KJ5KVASW2M7EDX7YINDHQXN2"
+          }
+        }
+      ],
+      "is_conversational": false,
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "75OXNBZCT5AXR6RVEKBTXBDD",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "modifier_list_data": {
+      "name": "Soda Choice 4",
+      "ordinal": 9,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "5AWNMXSJIC7AVMNVXGOSCN27",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 1 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": true,
+            "ordinal": 0,
+            "modifier_list_id": "75OXNBZCT5AXR6RVEKBTXBDD"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "Y2Q4SMW2SOD7UBXE2CU37RFQ",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 2 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 1,
+            "modifier_list_id": "75OXNBZCT5AXR6RVEKBTXBDD"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "GN7XHZI4YCX6ESUWMFAIRXF5",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 3 (1 Liter)",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 2,
+            "modifier_list_id": "75OXNBZCT5AXR6RVEKBTXBDD"
+          }
+        }
+      ],
+      "is_conversational": false,
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "UYYVK2EILGOSRBOXNTGNXMNX",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "modifier_list_data": {
+      "name": "Kids Drink Addition",
+      "ordinal": 10,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "TUPBVLJZSCFRJQY7KW7SDI3M",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Drink 1",
+            "price_money": { "amount": 199, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 0,
+            "modifier_list_id": "UYYVK2EILGOSRBOXNTGNXMNX"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "EQEMHL7E33BHHKJ5UF7QYKDT",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Drink 2",
+            "price_money": { "amount": 199, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 1,
+            "modifier_list_id": "UYYVK2EILGOSRBOXNTGNXMNX"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "MSB6YICHSIEGZUKWNJW55U5W",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Drink 3",
+            "price_money": { "amount": 199, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 2,
+            "modifier_list_id": "UYYVK2EILGOSRBOXNTGNXMNX"
+          }
+        }
+      ],
+      "is_conversational": false,
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "5EJLD3QQCMQIGDNWUWJKN7UE",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "modifier_list_data": {
+      "name": "Soda Choice (Soda)",
+      "ordinal": 11,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "GWFSHIHGYWZMKUC4QCXEZYQF",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 1",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": true,
+            "ordinal": 0,
+            "modifier_list_id": "5EJLD3QQCMQIGDNWUWJKN7UE"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "DT5IH2UNS65FTMKCN2S2VBRN",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 2",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 1,
+            "modifier_list_id": "5EJLD3QQCMQIGDNWUWJKN7UE"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "O56BEROZSWIA2ZHS4XJC3Z7Q",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Soda 3",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 2,
+            "modifier_list_id": "5EJLD3QQCMQIGDNWUWJKN7UE"
+          }
+        }
+      ],
+      "is_conversational": false,
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "H27LSXFZSKSDYWOV36XQ7EDV",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "modifier_list_data": {
+      "name": "Meal Upgrades",
+      "ordinal": 12,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "VTY23Z6DKIN4P23MJJLL5WVD",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "fountain drink",
+            "price_money": { "amount": 249, "currency": "USD" },
+            "ordinal": 0,
+            "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "BJZGTYAYAYXXA56FE4RFXD4H",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "Cheese Fries",
+            "price_money": { "amount": 199, "currency": "USD" },
+            "ordinal": 1,
+            "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "4AEU3YFF2KYTS3FLJDPS4GJ7",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "deluxe slider instead of classic",
+            "price_money": { "amount": 300, "currency": "USD" },
+            "ordinal": 2,
+            "modifier_list_id": "H27LSXFZSKSDYWOV36XQ7EDV"
+          }
+        }
+      ],
+      "allow_quantities": false,
+      "modifier_type": "LIST",
+      "internal_name": "Carolina Meals – Meal Upgrades"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "ENCQ2BRNSIF2F2FEYGJFKZQD",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "modifier_list_data": {
+      "name": "Add-Ons",
+      "ordinal": 13,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "QB5CIJKHZRTUYTLVUTY66GKU",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "+1 tender",
+            "price_money": { "amount": 450, "currency": "USD" },
+            "ordinal": 0,
+            "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "HQNSKBUOHHGVS3OJS6ASQ72M",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "+5 Shrimp",
+            "price_money": { "amount": 696, "currency": "USD" },
+            "ordinal": 1,
+            "modifier_list_id": "ENCQ2BRNSIF2F2FEYGJFKZQD"
+          }
+        }
+      ],
+      "allow_quantities": false,
+      "modifier_type": "LIST",
+      "internal_name": "Carolina Meals – Add-Ons"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "JSD5MLJQPC224Q23CNXP4IT6",
+    "is_deleted": false,
+    "present_at_all_locations": false,
+    "present_at_location_ids": ["LK073724RZ6T4"],
+    "modifier_list_data": {
+      "name": "Heat Levels",
+      "ordinal": 14,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "BNRKTYZ3RQ7RXI6DQKQEBCB2",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Blazin",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": true,
+            "ordinal": 0,
+            "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "H5M3Y22KN2AAQHBWKKZEPUTU",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Carolina Reaper",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 1,
+            "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "AMKV4P6PZXMCISZU36B7T7H6",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Mild",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 2,
+            "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "V27O6MUTD43R6KJRXUEOLJQP",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Plain",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 3,
+            "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "NOPNECBG6QSEIPTAZY445VKT",
+          "is_deleted": false,
+          "present_at_all_locations": false,
+          "present_at_location_ids": ["LK073724RZ6T4"],
+          "modifier_data": {
+            "name": "Spicy",
+            "price_money": { "amount": 0, "currency": "USD" },
+            "on_by_default": false,
+            "ordinal": 4,
+            "modifier_list_id": "JSD5MLJQPC224Q23CNXP4IT6"
+          }
+        }
+      ],
+      "is_conversational": false,
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "FC3GSBRBFDP2VRCK4RZYY5T5",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "modifier_list_data": {
+      "name": "Wings sauce",
+      "ordinal": 15,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "CFF7SUCMV4EW6TWJBF3S7NGP",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "Honey Hot",
+            "ordinal": 0,
+            "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "MNTKD2DAQX6VCI6VLTPP4L6B",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "Lemon Pepper",
+            "ordinal": 1,
+            "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "RRESGS63PXM3F7NUYLZVSZC4",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "Hot Buffalo",
+            "ordinal": 2,
+            "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "GJG36MIRPSQK75NYAA7PXZVU",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "Garlic Parm",
+            "ordinal": 3,
+            "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "GA5SQBCCAPLLOA5SJ5QH4TTN",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "BBQ",
+            "ordinal": 4,
+            "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "PTEXSXRG7XRRPT77YEF6KBB6",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "Mango Habanero",
+            "ordinal": 5,
+            "modifier_list_id": "FC3GSBRBFDP2VRCK4RZYY5T5"
+          }
+        }
+      ],
+      "allow_quantities": false,
+      "is_conversational": false,
+      "modifier_type": "LIST"
+    }
+  },
+  {
+    "type": "MODIFIER_LIST",
+    "id": "H6LUIX7MTMQGL2ZNOR7BFIXW",
+    "is_deleted": false,
+    "present_at_all_locations": true,
+    "modifier_list_data": {
+      "name": "Breading",
+      "ordinal": 16,
+      "selection_type": "SINGLE",
+      "modifiers": [
+        {
+          "type": "MODIFIER",
+          "id": "IA74Z6XDLMV24RE2UYENHXWJ",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "Breaded",
+            "ordinal": 0,
+            "modifier_list_id": "H6LUIX7MTMQGL2ZNOR7BFIXW"
+          }
+        },
+        {
+          "type": "MODIFIER",
+          "id": "ID52OVVZSRWHDX7ATS6LGMBQ",
+          "is_deleted": false,
+          "present_at_all_locations": true,
+          "modifier_data": {
+            "name": "Not Breaded",
+            "ordinal": 1,
+            "modifier_list_id": "H6LUIX7MTMQGL2ZNOR7BFIXW"
+          }
+        }
+      ],
+      "allow_quantities": false,
+      "modifier_type": "LIST"
+    }
+  }
+]

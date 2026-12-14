@@ -39,31 +39,94 @@ function squareItem(list: CatalogObject[], name: string): SquareItem {
 describe('normalizeCatalog (catálogo real de Carolina)', () => {
   const menu = normalizeCatalog(objects(), LOC, 'Carolina Hot Chicken');
 
-  it('solo las categorías del menú raíz elegido, en su orden', () => {
+  it('categorías del menú elegido primero (las que tienen ítems), "More" al final', () => {
     expect(menu.menuName).toBe('Carolina Hot Chicken');
     expect(menu.categories.map((c) => c.name)).toEqual([
       'Carolina Meals',
-      'Sliders & Signature',
       'Tenders',
       'Wings',
       'Sides',
-      'Family Packs',
-      'Carolina Favorites',
       'Carolina Bites',
-      'Fried Shrimp',
-      'Drinks',
+      'More',
     ]);
-    expect(menu.categories.map((c) => c.sortOrder)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(menu.categories.map((c) => c.sortOrder)).toEqual([0, 1, 2, 3, 4, 5]);
   });
 
-  it('ítems fuera del menú, sin precio fijo o de otro menú no entran', () => {
+  it('sin precio fijo no entra; sin categoría o colgado de otro menú raíz → "More"', () => {
     const names = menu.items.map((i) => i.name);
     expect(names).not.toContain('Combo 1'); // sin precio
-    expect(names).not.toContain('Inferno Mix Bowl'); // sin categoría del menú
-    expect(names).not.toContain('Fountain Small'); // categoría raíz de otro menú
     expect(names).toEqual(
       expect.arrayContaining(['Carolina 1', 'Carolina 2', 'Tenders', 'Wings', 'Fries']),
     );
+    const more = menu.categories.find((c) => c.name === 'More')!;
+    expect(more.squareId).toBe('MORE');
+    expect(
+      menu.items.filter((i) => i.categorySquareId === more.squareId).map((i) => i.name),
+    ).toEqual(['Inferno Mix Bowl', 'Fountain Small']);
+  });
+
+  it('mismo nombre normalizado y mismos precios → uno solo (gana el del menú elegido)', () => {
+    const list = objects();
+    const tenders = squareItem(list, 'Tenders');
+    const twin = structuredClone(tenders);
+    twin.id = 'ITEM_TENDERS_TWIN';
+    twin.item_data!.name = ' tenders! ';
+    twin.item_data!.categories = [];
+    twin.item_data!.category_id = undefined;
+    list.unshift(twin);
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(out.items.filter((i) => /tenders/i.test(i.name) && !/,/.test(i.name))).toEqual([
+      expect.objectContaining({ squareItemId: tenders.id }),
+    ]);
+  });
+
+  it('categoría de cocina nunca; categorías de igual nombre se fusionan', () => {
+    const list = objects();
+    const kitchen: CatalogObject = {
+      type: 'CATEGORY',
+      id: 'CAT_KITCHEN',
+      category_data: { name: 'Fryer', category_type: 'KITCHEN_CATEGORY' },
+    };
+    const otherWings: CatalogObject = {
+      type: 'CATEGORY',
+      id: 'CAT_WINGS_REGULAR',
+      category_data: { name: 'WINGS', category_type: 'REGULAR_CATEGORY' },
+    };
+    list.push(kitchen, otherWings);
+    const fries = squareItem(list, 'Inferno Mix Bowl');
+    fries.item_data!.categories = [{ id: 'CAT_KITCHEN' }, { id: 'CAT_WINGS_REGULAR' }];
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    expect(out.categories.map((c) => c.name)).not.toContain('Fryer');
+    const wings = out.categories.find((c) => c.name === 'Wings')!;
+    expect(out.categories.filter((c) => c.name.toLowerCase() === 'wings')).toHaveLength(1);
+    expect(itemNamed(out, 'Inferno Mix Bowl').categorySquareId).toBe(wings.squareId);
+  });
+
+  it('picante agotado en la location no se ofrece; otra opción agotada queda no disponible', () => {
+    const list = objects();
+    const heatId = groupsOf(menu, 'Wings').find((g) => g.name === 'Heat Level Choice')!.squareId;
+    const heat = list.find((o) => o.id === heatId) as SquareModifierList;
+    const hot = heat.modifier_list_data!.modifiers![0]!;
+    hot.modifier_data!.location_overrides = [{ location_id: LOC, sold_out: true }];
+    const sauceId = groupsOf(menu, 'Wings').find((g) => g.name === 'Wings sauce')!.squareId;
+    const sauce = list.find((o) => o.id === sauceId) as SquareModifierList;
+    const bbq = sauce.modifier_list_data!.modifiers![0]!;
+    bbq.modifier_data!.location_overrides = [{ location_id: LOC, sold_out: true }];
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    const [, outHeat, outSauce] = groupsOf(out, 'Wings');
+    expect(outHeat!.options.map((o) => o.squareId)).not.toContain(hot.id);
+    expect(outHeat!.minSelect).toBe(1);
+    expect(outSauce!.options.find((o) => o.squareId === bbq.id)!.isAvailable).toBe(false);
+  });
+
+  it('lista $0 de selección múltiple = extras opcionales (no obligatoria)', () => {
+    const list = objects();
+    const sauceId = groupsOf(menu, 'Wings').find((g) => g.name === 'Wings sauce')!.squareId;
+    const sauce = list.find((o) => o.id === sauceId) as SquareModifierList;
+    sauce.modifier_list_data!.selection_type = 'MULTIPLE';
+    const out = normalizeCatalog(list, LOC, 'Carolina Hot Chicken');
+    const outSauce = groupsOf(out, 'Wings').find((g) => g.name === 'Wings sauce')!;
+    expect([outSauce.minSelect, outSauce.maxSelect]).toEqual([0, outSauce.options.length]);
   });
 
   it('CA3: Wings trae tamaños, picante, salsa y empanizado como elecciones obligatorias', () => {
@@ -110,7 +173,7 @@ describe('normalizeCatalog (catálogo real de Carolina)', () => {
     expect(groupsOf(menu, 'Carolina Trio').map((g) => g.name)).not.toContain('Heat Level');
   });
 
-  it('agotado en la location o ausente → no disponible; todas las variaciones agotadas → ítem no disponible', () => {
+  it('agotado → no disponible; ausente en la location → fuera del menú', () => {
     const list = objects();
     const wings = squareItem(list, 'Wings');
     for (const variation of wings.item_data!.variations!) {
@@ -131,7 +194,7 @@ describe('normalizeCatalog (catálogo real de Carolina)', () => {
       false,
       true,
     ]);
-    expect(itemNamed(out, 'Fries').isAvailable).toBe(false);
+    expect(out.items.map((i) => i.name)).not.toContain('Fries');
   });
 
   it('min/max explícitos de Square mandan sobre la heurística (override del ítem → grupo propio)', () => {

@@ -110,15 +110,24 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
       dryRun: false,
       ran: true,
       menuName: 'Carolina Hot Chicken',
-      categories: { created: 10, updated: 0 },
-      items: { created: 9, updated: 0, removed: stubItems },
+      // Solo las categorías con ítems (TASK-040): 5 del menú elegido + "More".
+      categories: { created: 6, updated: 0 },
+      items: { created: 12, updated: 0, removed: stubItems },
       location: { linked: true, updated: true, created: false, othersClosed: 1 },
     });
     expect(result.modifierGroups.created).toBeGreaterThanOrEqual(8);
 
     const menu = await fetchMenu();
     expect(menu.currency).toBe('USD');
-    expect(menu.categories.flatMap((c) => c.items)).toHaveLength(9);
+    expect(menu.categories.flatMap((c) => c.items)).toHaveLength(12);
+    expect(menu.categories.map((c) => c.name)).toEqual([
+      'Carolina Meals',
+      'Tenders',
+      'Wings',
+      'Sides',
+      'Carolina Bites',
+      'More',
+    ]);
     const tenders = item(menu, 'Tenders');
     expect(tenders.basePriceCents).toBe(895);
     expect(tenders.modifierGroups[0]).toMatchObject({ name: 'Size', minSelect: 1, maxSelect: 1 });
@@ -238,7 +247,7 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
 
   it('la categoría ocultada por el staff sigue oculta tras el sync', async () => {
     const category = await prisma.menuCategory.findFirstOrThrow({
-      where: { tenantId: tenant.id, name: 'Drinks', deletedAt: null },
+      where: { tenantId: tenant.id, name: 'Carolina Bites', deletedAt: null },
     });
     await prisma.menuCategory.updateMany({
       where: { tenantId: tenant.id, id: category.id },
@@ -250,7 +259,7 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
         where: { tenantId: tenant.id, id: category.id },
       });
       expect(row.isActive).toBe(false);
-      expect((await fetchMenu()).categories.map((c) => c.name)).not.toContain('Drinks');
+      expect((await fetchMenu()).categories.map((c) => c.name)).not.toContain('Carolina Bites');
     } finally {
       await prisma.menuCategory.updateMany({
         where: { tenantId: tenant.id, id: category.id },
