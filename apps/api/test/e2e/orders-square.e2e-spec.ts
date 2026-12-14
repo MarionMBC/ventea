@@ -508,6 +508,68 @@ describe('Pedidos de la app pagados con Square (TASK-038)', () => {
       expect((await rowOf(order.id)).status).toBe('pending_payment');
     });
 
+    it('link sin borrar pero Square ya cobró: cancel → 409 ORDER_ALREADY_PAID; vencimiento → confirmed', async () => {
+      const first = orderSchema.parse((await placeOrder(token).expect(201)).body);
+      const second = orderSchema.parse((await placeOrder(token).expect(201)).body);
+      square.pay((await squareOrderOf(first.id)).id);
+      square.pay((await squareOrderOf(second.id)).id);
+      const now = new Date();
+      await prisma.order.updateMany({
+        where: { tenantId: tenant.id, id: second.id },
+        data: { paymentExpiresAt: new Date(now.getTime() - 60_000) },
+      });
+      square.failing.add('deletePaymentLink');
+      try {
+        const response = await customerCall('post', `/api/orders/${first.id}/cancel`, token).expect(
+          409,
+        );
+        expect(response.body).toMatchObject({ code: 'ORDER_ALREADY_PAID' });
+        await expiry().runOnce(now);
+      } finally {
+        square.failing.delete('deletePaymentLink');
+      }
+      expect(await rowOf(first.id)).toMatchObject({ status: 'confirmed', paymentStatus: 'paid' });
+      expect(await rowOf(second.id)).toMatchObject({ status: 'confirmed', paymentStatus: 'paid' });
+    });
+
+    it('link borrado pero Square no responde al consultar el pago: 502 y sin link muerto', async () => {
+      const order = orderSchema.parse((await placeOrder(token).expect(201)).body);
+      square.failing.add('retrieveOrder');
+      try {
+        await customerCall('post', `/api/orders/${order.id}/cancel`, token).expect(502);
+      } finally {
+        square.failing.delete('retrieveOrder');
+      }
+      const row = await rowOf(order.id);
+      expect(row.status).toBe('pending_payment');
+      expect(row.squareCheckoutUrl).toBeNull();
+      const read = await customerCall('get', `/api/orders/${order.id}`, token).expect(200);
+      expect(orderSchema.parse(read.body).payment?.checkoutUrl).toBeNull();
+    });
+
+    it('staff marca reembolsado: cancelled + paid → refunded; un webhook repetido no lo vuelve a paid', async () => {
+      const order = orderSchema.parse((await placeOrder(token).expect(201)).body);
+      await customerCall('post', `/api/orders/${order.id}/cancel`, token).expect(200);
+      const squareOrderId = (await squareOrderOf(order.id)).id;
+      square.pay(squareOrderId);
+      await webhook(paymentEvent(squareOrderId)).expect(200);
+      expect((await rowOf(order.id)).paymentStatus).toBe('paid');
+
+      const owner = await loginStaff(app, tenant);
+      const staffPost = (id: string) =>
+        http()
+          .post(`/api/staff/orders/${id}/refunded`)
+          .set('X-Tenant-Slug', tenant.slug)
+          .set('Authorization', `Bearer ${owner.accessToken}`);
+      const marked = await staffPost(order.id).expect(200);
+      expect(marked.body).toMatchObject({ status: 'cancelled', paymentStatus: 'refunded' });
+      await staffPost(order.id).expect(409);
+      await staffPost(randomUUID()).expect(404);
+
+      await webhook(paymentEvent(squareOrderId)).expect(200);
+      expect((await rowOf(order.id)).paymentStatus).toBe('refunded');
+    });
+
     it('vencimiento sin poder borrar el link: no cancela y lo reintenta más tarde', async () => {
       const order = orderSchema.parse((await placeOrder(token).expect(201)).body);
       const now = new Date();
@@ -600,12 +662,11 @@ describe('Pedidos de la app pagados con Square (TASK-038)', () => {
       });
     });
 
-    it('webhook: por IP, también con firma inválida → 429', async () => {
+    it('webhook: por IP → 429 (con firma válida o inválida)', async () => {
+      // Un llamado con cupo amplio deja al menos un intento en la ventana del minuto.
+      await webhook(paymentEvent('SQ_X')).expect(200);
       await withLimit('SQUARE_WEBHOOK_RATE_LIMIT_PER_MINUTE', '1', async () => {
-        // El cupo de 1/min se cuenta junto con los llamados previos de este minuto.
-        await webhook(paymentEvent('SQ_X'), 'otra-clave').expect((r) =>
-          expect([401, 429]).toContain(r.status),
-        );
+        await webhook(paymentEvent('SQ_X')).expect(429);
         await webhook(paymentEvent('SQ_X'), 'otra-clave').expect(429);
       });
     });

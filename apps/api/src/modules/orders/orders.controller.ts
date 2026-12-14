@@ -133,6 +133,16 @@ export class StaffOrdersController {
     return this.orders.listForStaff(staff.tenantId, query);
   }
 
+  /** Reembolso hecho en Square (TASK-038): quita el aviso "Refund in Square". */
+  @Post(':id/refunded')
+  @HttpCode(HttpStatus.OK)
+  markRefunded(
+    @CurrentStaff() staff: StaffPrincipal,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<StaffOrder> {
+    return this.orders.markRefundedByStaff(staff.tenantId, id);
+  }
+
   @Patch(':id/status')
   updateStatus(
     @CurrentStaff() staff: StaffPrincipal,

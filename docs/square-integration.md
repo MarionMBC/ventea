@@ -35,12 +35,13 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
    cliente responde 409 `ORDER_ALREADY_PAID`. Un pedido cobrado nunca se cancela.
 7. Si aun así llega un pago (webhook) de un pedido que Ventea ya canceló, no se reabre: queda `cancelled` con
    `paymentStatus: "paid"` (= reembolsar en Square), la API registra `NEEDS REFUND` en el log de error y el historial
-   del panel lo marca "Refund in Square". Sin reembolsos automáticos.
+   del panel lo marca "Refund in Square". Sin reembolsos automáticos: el local reembolsa en Square y toca "Mark refunded"
+   (`POST /api/staff/orders/:id/refunded`, `paymentStatus: "refunded"`), que quita el aviso.
 8. Un pedido cobrado por Square (`paymentStatus: "paid"`) no se cancela desde la app: 409 `ORDER_ALREADY_PAID`; la app no
    ofrece "Cancel order". Si el link de pago no se puede borrar en Square, ni el cancel (502) ni el vencimiento
    (reintenta a los 5 min) cancelan el pedido.
 9. Puntos ganados = subtotal − descuento (sin el impuesto de Square). Límites: crear pedido 5/min y refresh 10/min por
-   cliente (429); webhook 120/min por IP.
+   cliente (429); webhook 600/min por IP (`SQUARE_WEBHOOK_RATE_LIMIT_PER_MINUTE`; Square reintenta los 429).
 
 ## Errores
 
@@ -66,4 +67,6 @@ la página solo dice "vuelve a la app", sin botón. Id que no es uuid ⇒ 400 si
 
 `pending_payment` = "Waiting for payment" (botón "Pay now" reabre `payment.checkoutUrl`, "Cancel order").
 `payment.checkoutUrl` viene en `GET /api/orders` y `GET /api/orders/:id` solo mientras `pending_payment` (después `null`).
+También es `null` en un `pending_payment` cuyo link ya se retiró (cancelación o vencimiento en curso): sin URL la app no
+ofrece "Pay now".
 `confirmed` en adelante = igual que hoy.

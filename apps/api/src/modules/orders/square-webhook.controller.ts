@@ -102,7 +102,7 @@ export class SquareWebhookController {
   @RateLimit({
     bucket: 'square-webhook',
     envKey: 'SQUARE_WEBHOOK_RATE_LIMIT_PER_MINUTE',
-    defaultPerHour: 120,
+    defaultPerHour: 600,
     windowHours: 1 / 60,
   })
   @UseGuards(RateLimitGuard)

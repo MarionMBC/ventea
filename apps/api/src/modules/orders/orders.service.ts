@@ -371,6 +371,32 @@ export class OrdersService {
   }
 
   /**
+   * El local ya devolvió en Square el cobro de un pedido cancelado: `paid → refunded` y el
+   * aviso "Refund in Square" del panel desaparece. Solo pedidos de Square cancelados y cobrados.
+   */
+  async markRefundedByStaff(tenantId: string, orderId: string): Promise<StaffOrder> {
+    const { count } = await this.prisma.order.updateMany({
+      where: {
+        tenantId,
+        id: orderId,
+        status: 'cancelled',
+        paymentStatus: 'paid',
+        paymentProvider: 'square',
+      },
+      data: { paymentStatus: 'refunded' },
+    });
+    if (count === 0) {
+      const exists = await this.prisma.order.findFirst({
+        where: { tenantId, id: orderId },
+        select: { id: true },
+      });
+      if (!exists) throw new NotFoundException('Pedido no encontrado');
+      throw new ConflictException('El pedido no tiene un cobro de Square pendiente de reembolso');
+    }
+    return this.getStaffOrderOrThrow(tenantId, orderId);
+  }
+
+  /**
    * `POST /api/orders/:id/payment/refresh`: consulta Square y, si ya cobró, el pedido pasa a
    * `confirmed` + `paid`. Idempotente. 502 si Square no responde.
    */
@@ -455,12 +481,14 @@ export class OrdersService {
     let cancelled = 0;
     for (const order of due) {
       try {
+        const retired = await this.retireLink(tenantId, order);
+        // Pagado gana siempre, aunque el link no se haya podido borrar.
+        if (await this.settleFromSquare(tenantId, order)) continue;
         // Con el link vivo el cliente todavía podría pagar: no se cancela hasta borrarlo.
-        if (!(await this.checkout.deactivate(order.squarePaymentLinkId))) {
+        if (!retired) {
           await this.postponeExpiry(tenantId, order, now, 'no se pudo borrar el link');
           continue;
         }
-        if (await this.settleFromSquare(tenantId, order)) continue;
         await this.transition(tenantId, order, 'cancelled');
         cancelled += 1;
       } catch (error) {
@@ -473,6 +501,21 @@ export class OrdersService {
       }
     }
     return cancelled;
+  }
+
+  /**
+   * Borra el link en Square y, si salió bien, también la URL guardada: si después falla la
+   * consulta del pago, el pedido no queda ofreciendo un link muerto. Devuelve si se borró.
+   */
+  private async retireLink(tenantId: string, order: PendingPayment): Promise<boolean> {
+    const retired = await this.checkout.deactivate(order.squarePaymentLinkId);
+    if (retired) {
+      await this.prisma.order.updateMany({
+        where: { tenantId, id: order.id, status: 'pending_payment' },
+        data: { squareCheckoutUrl: null },
+      });
+    }
+    return retired;
   }
 
   private async postponeExpiry(
@@ -496,11 +539,13 @@ export class OrdersService {
   private async ensureCheckout(tenantId: string, orderId: string): Promise<void> {
     const order = await this.prisma.order.findFirst({
       where: { tenantId, id: orderId },
-      select: { status: true, squareCheckoutUrl: true },
+      select: { status: true, squareOrderId: true },
     });
     // Lo descartó un pedido concurrente con la misma clave (Square falló): 502, no 404.
     if (!order) throw providerUnavailable();
-    if (order.status !== 'pending_payment' || order.squareCheckoutUrl) return;
+    // Con orden de Square ya creada no se vuelve a pedir el link: si se retiró (cancel o
+    // vencimiento en curso), un reintento con la misma clave no debe revivirlo.
+    if (order.status !== 'pending_payment' || order.squareOrderId) return;
     try {
       await this.checkout.start(tenantId, orderId);
     } catch (error) {
@@ -532,8 +577,7 @@ export class OrdersService {
       select: PENDING_PAYMENT_SELECT,
     });
     if (!order) throw new NotFoundException('Pedido no encontrado');
-    // Sin borrar el link no se cancela: el cliente podría pagar un pedido cancelado.
-    if (!(await this.checkout.deactivate(order.squarePaymentLinkId))) throw providerUnavailable();
+    const retired = await this.retireLink(tenantId, order);
     let paid: boolean;
     try {
       paid = await this.settleFromSquare(tenantId, order);
@@ -543,6 +587,8 @@ export class OrdersService {
       throw error;
     }
     if (paid) throw alreadyPaid();
+    // Sin borrar el link no se cancela: el cliente podría pagar un pedido cancelado.
+    if (!retired) throw providerUnavailable();
     try {
       await this.transition(tenantId, order, 'cancelled');
     } catch (error) {
@@ -569,7 +615,13 @@ export class OrdersService {
     });
     if (count > 0) return;
     const marked = await this.prisma.order.updateMany({
-      where: { tenantId, id: order.id, status: 'cancelled', paymentStatus: { not: 'paid' } },
+      // `refunded`: el local ya lo devolvió (marcado en el panel); un webhook repetido no lo reabre.
+      where: {
+        tenantId,
+        id: order.id,
+        status: 'cancelled',
+        paymentStatus: { notIn: ['paid', 'refunded'] },
+      },
       data: { paymentStatus: 'paid' },
     });
     if (marked.count > 0) {
