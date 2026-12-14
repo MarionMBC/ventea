@@ -593,11 +593,51 @@ describe('TASK-042: SQUARE_MENU_ONLY (solo el menú elegido)', () => {
     expect(only.groups.every((g) => used.has(g.squareId))).toBe(true);
   });
 
-  it('ítem en una sección del menú y en una categoría común: entra, en la del menú', () => {
+  const rootId = (menuName: string) =>
+    fixture.objects.find(
+      (o) =>
+        o.type === 'CATEGORY' &&
+        (o as { category_data?: { name?: string } }).category_data?.name === menuName,
+    )!.id!;
+
+  it('ítem en una categoría común y en una sección del menú: entra, en la del menú', () => {
     const chosen = sections('CAROLINA NEW');
-    const only = normalizeCatalog(objects(), LOC, 'CAROLINA NEW', new Set(), true);
-    for (const item of only.items) expect(chosen.has(item.categorySquareId)).toBe(true);
+    const list = objects();
+    const common = list.find(
+      (o) =>
+        o.type === 'CATEGORY' &&
+        !(o as { category_data?: { parent_category?: { id?: string } } }).category_data
+          ?.parent_category?.id &&
+        (o as { category_data?: { category_type?: string } }).category_data?.category_type !==
+          'MENU_CATEGORY',
+    )!;
+    const base = normalizeCatalog(objects(), LOC, 'CAROLINA NEW', new Set(), true).items[0];
+    const item = list.find((o) => o.id === base.squareItemId) as SquareItem;
+    item.item_data!.categories = [{ id: common.id! }, ...(item.item_data!.categories ?? [])];
+    const only = normalizeCatalog(list, LOC, 'CAROLINA NEW', new Set(), true);
+    const out = only.items.find((i) => i.squareItemId === base.squareItemId)!;
+    expect(chosen.has(out.categorySquareId)).toBe(true);
     expect(only.categories.map((c) => c.sortOrder)).toEqual(only.categories.map((_, i) => i));
+  });
+
+  it('ítem colgado directo del menú raíz (sin sección): queda fuera', () => {
+    const list = objects();
+    const base = normalizeCatalog(objects(), LOC, 'CAROLINA NEW', new Set(), true).items[0];
+    const item = list.find((o) => o.id === base.squareItemId) as SquareItem;
+    item.item_data!.categories = [{ id: rootId('CAROLINA NEW') }];
+    item.item_data!.category_id = undefined;
+    const only = normalizeCatalog(list, LOC, 'CAROLINA NEW', new Set(), true);
+    expect(only.items.map((i) => i.squareItemId)).not.toContain(base.squareItemId);
+  });
+
+  it('con categorías vinculadas del menú viejo: mismos nombres y orden de CAROLINA NEW', () => {
+    const fresh = normalizeCatalog(objects(), LOC, 'CAROLINA NEW', new Set(), true);
+    const linked = sections('Carolina Hot Chicken');
+    const migrated = normalizeCatalog(objects(), LOC, 'CAROLINA NEW', linked, true);
+    expect(migrated.categories.map((c) => c.name)).toEqual(fresh.categories.map((c) => c.name));
+    expect(migrated.items.map((i) => i.squareItemId).sort()).toEqual(
+      fresh.items.map((i) => i.squareItemId).sort(),
+    );
   });
 
   it('SquareSettings.menuOnly: solo "true" lo activa', () => {
