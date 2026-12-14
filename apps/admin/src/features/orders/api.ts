@@ -73,6 +73,14 @@ export async function fetchHistory(
     .sort((a, b) => b.placedAt.getTime() - a.placedAt.getTime());
 }
 
+/** El local ya reembolsó en Square el cobro de un pedido cancelado (TASK-038). */
+export function markOrderRefunded(client: ApiClient, orderId: string): Promise<StaffOrder> {
+  return client.request(`/staff/orders/${encodeURIComponent(orderId)}/refunded`, {
+    method: 'POST',
+    schema: staffOrderSchema,
+  });
+}
+
 export function updateOrderStatus(
   client: ApiClient,
   orderId: string,

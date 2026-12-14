@@ -4,7 +4,7 @@ import { describeError, useI18n } from '@/i18n';
 import { IconAlert, IconHistory } from '@/ui/icons';
 
 import { startOfLocalDay } from './api';
-import { useNow, useOrderHistory } from './hooks';
+import { useMarkRefunded, useNow, useOrderHistory } from './hooks';
 import { useOrdersContext } from './OrdersSection';
 import { needsRefund, statusLabel } from './transitions';
 
@@ -85,6 +85,7 @@ function HistoryDay({ since, until, isToday }: { since: Date; until: Date; isTod
   const { currency } = useOrdersContext();
   const i18n = useI18n();
   const { t, money, clock, customerName } = i18n;
+  const markRefunded = useMarkRefunded();
   const { data: fetched, error, isPending, refetch } = useOrderHistory(since);
   // La API solo filtra «desde»: el tope del día se aplica acá.
   const orders = fetched?.filter((order) => order.placedAt.getTime() < until.getTime());
@@ -157,8 +158,18 @@ function HistoryDay({ since, until, isToday }: { since: Date; until: Date; isTod
                 {t(statusLabel(order.status))}
               </span>
               {needsRefund(order) && (
-                <span className="refund-badge" role="status">
-                  {t('history.refundInSquare')}
+                <span className="refund-row">
+                  <span className="refund-badge" role="status">
+                    {t('history.refundInSquare')}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--small"
+                    disabled={markRefunded.isPending}
+                    onClick={() => markRefunded.mutate(order.id)}
+                  >
+                    {t('history.markRefunded')}
+                  </button>
                 </span>
               )}
               <span className="history-row__total">{money(order.totalCents, currency)}</span>

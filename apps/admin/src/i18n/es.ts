@@ -102,6 +102,7 @@ export const es: Messages = {
   'board.emptyBody': 'Los pedidos nuevos aparecen aquí solos.',
   'awaiting.title': 'Esperando pago',
   'history.refundInSquare': 'Reembolsar en Square',
+  'history.markRefunded': 'Marcar reembolsado',
   'awaiting.hint': 'Pedidos de la app sin pagar todavía. Pasan a Nuevos cuando el cliente paga.',
   'board.columns': 'Columna a mostrar',
   'board.columnEmpty': 'Sin pedidos',

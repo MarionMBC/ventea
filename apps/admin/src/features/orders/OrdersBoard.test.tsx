@@ -354,6 +354,28 @@ describe('Reembolso pendiente (TASK-038)', () => {
     expect(within(refunded).getByText('Refund in Square')).toBeTruthy();
     expect(screen.getAllByText('Refund in Square')).toHaveLength(1);
   });
+
+  it('"Mark refunded" avisa a la API y el aviso desaparece', async () => {
+    const square = { provider: 'square' as const, checkoutUrl: null, expiresAt: null };
+    const order = makeOrder({
+      code: 'CHC-8201',
+      status: 'cancelled',
+      paymentStatus: 'paid',
+      payment: square,
+    });
+    const { api } = renderPanel([order], { path: '/admin/orders/history' });
+    api.setOverride((req) => {
+      if (req.method === 'POST' && req.path === `/api/staff/orders/${order.id}/refunded`) {
+        const stored = api.state.orders.find((o) => o.id === order.id)!;
+        stored.paymentStatus = 'refunded';
+        return json(stored);
+      }
+      return undefined;
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark refunded' }));
+    await waitFor(() => expect(screen.queryByText('Refund in Square')).toBeNull());
+    expect(api.count('POST', `/api/staff/orders/${order.id}/refunded`)).toBe(1);
+  });
 });
 
 describe('Login y sesión', () => {

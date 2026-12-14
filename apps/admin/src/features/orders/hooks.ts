@@ -18,6 +18,7 @@ import {
   AWAITING_PAYMENT_QUERY_KEY,
   fetchActiveOrders,
   fetchAwaitingPayment,
+  markOrderRefunded,
   fetchHistory,
   historyQueryKey,
   ORDERS_QUERY_KEY,
@@ -51,6 +52,16 @@ export function useAwaitingPayment() {
     queryKey: AWAITING_PAYMENT_QUERY_KEY,
     queryFn: ({ signal }) => fetchAwaitingPayment(client, signal),
     refetchInterval: BOARD_REFRESH_MS,
+  });
+}
+
+/** "Mark refunded": quita el aviso de reembolso y recarga el historial. */
+export function useMarkRefunded() {
+  const client = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (orderId: string) => markOrderRefunded(client, orderId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY }),
   });
 }
 

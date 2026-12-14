@@ -105,6 +105,7 @@ export const en = {
   'board.emptyBody': 'New orders show up here automatically.',
   'awaiting.title': 'Awaiting payment',
   'history.refundInSquare': 'Refund in Square',
+  'history.markRefunded': 'Mark refunded',
   'awaiting.hint': 'App orders not paid yet. They move to New once the customer pays.',
   'board.columns': 'Column to show',
   'board.columnEmpty': 'No orders',
