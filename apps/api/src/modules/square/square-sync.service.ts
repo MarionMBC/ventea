@@ -395,8 +395,10 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         result.images.imported += 1;
       } catch (error) {
         result.images.failed += 1;
+        // Nombre y error vienen de Square/la red: escapados para que no inyecten líneas en el log.
+        const reason = error instanceof Error ? error.message : String(error);
         this.logger.warn(
-          `Imagen de "${item.name}" no importada: ${error instanceof Error ? error.message : String(error)}`,
+          `Imagen de ${JSON.stringify(item.name)} no importada: ${JSON.stringify(reason)}`,
         );
       }
     }
