@@ -284,7 +284,13 @@ export const createApiClient = ({
       if (response.status === 401 && auth && sentWith) session.clear('expired');
       throw errorFrom(response);
     }
-    return parseJson(response.text) as T;
+    const data = parseJson(response.text);
+    /* A 200 that is not JSON is not our API (a wifi captive portal, a proxy page, a dev
+       server's HTML fallback): retryable, never a success with an empty body. */
+    if (data === undefined && response.text.trim() !== '') {
+      throw new ApiError(0, networkErrorMessage());
+    }
+    return data as T;
   };
 
   return {
