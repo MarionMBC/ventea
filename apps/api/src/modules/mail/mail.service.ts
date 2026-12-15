@@ -349,6 +349,7 @@ export class MailService implements BeforeApplicationShutdown {
       this.sentAt.push(Date.now());
       await this.transport.send({
         from: this.settings.from,
+        replyTo: this.settings.replyTo,
         to: message.to,
         subject: message.subject,
         text: rendered.text,

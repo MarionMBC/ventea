@@ -65,6 +65,35 @@ describe('brand config', () => {
     ['a script URL as logo', { logoUrl: 'javascript:alert(1)' }],
     ['an unsupported language', { defaultLanguage: 'fr' }],
     ['a lower-case currency', { currency: 'usd' }],
+    ['a contact that is not an email', { contactEmail: 'Info at carolina' }],
+    ['a contact with mailto parameters', { contactEmail: 'a@b.co?cc=x@evil.com' }],
+    ['a contact with a numeric TLD', { contactEmail: 'a@b.12' }],
+    [
+      'a delivery name with control characters',
+      { delivery: [{ name: 'Door\nDash', url: 'https://x.com' }] },
+    ],
+    [
+      'the same delivery URL twice',
+      {
+        delivery: [
+          { name: 'A', url: 'https://x.com' },
+          { name: 'B', url: 'https://x.com' },
+        ],
+      },
+    ],
+    ['delivery that is not a list', { delivery: { name: 'DoorDash' } }],
+    ['a delivery link over http', { delivery: [{ name: 'DoorDash', url: 'http://x.com' }] }],
+    ['a delivery script URL', { delivery: [{ name: 'X', url: 'javascript:alert(1)' }] }],
+    ['a delivery link without name', { delivery: [{ name: ' ', url: 'https://x.com' }] }],
+    [
+      'more than four delivery links',
+      {
+        delivery: Array.from({ length: 5 }, (_, i) => ({
+          name: `M${i}`,
+          url: `https://m${i}.com`,
+        })),
+      },
+    ],
   ])('rejects %s', (_label, override) => {
     expect(() => parseBrandConfig({ ...valid, ...override })).toThrow(BrandConfigError);
   });
@@ -72,5 +101,37 @@ describe('brand config', () => {
   test('push is on only when explicitly true', () => {
     expect(parseBrandConfig({ ...valid, push: { enabled: 'yes' } }).push.enabled).toBe(false);
     expect(parseBrandConfig({ ...valid, push: { enabled: true } }).push.enabled).toBe(true);
+  });
+
+  test('contact email and delivery links are optional and trimmed', () => {
+    const brand = parseBrandConfig(valid);
+    expect(brand).not.toHaveProperty('contactEmail');
+    expect(brand).not.toHaveProperty('delivery');
+    expect(parseBrandConfig({ ...valid, delivery: [] })).not.toHaveProperty('delivery');
+    const withLinks = parseBrandConfig({
+      ...valid,
+      contactEmail: ' info@demo.com ',
+      delivery: [{ name: ' DoorDash ', url: 'https://order.online/store/1' }],
+    });
+    expect(withLinks.contactEmail).toBe('info@demo.com');
+    expect(
+      parseBrandConfig({ ...valid, contactEmail: 'hi@xn--bcher-kva.example' }).contactEmail,
+    ).toBe('hi@xn--bcher-kva.example');
+    expect(withLinks.delivery).toEqual([{ name: 'DoorDash', url: 'https://order.online/store/1' }]);
+  });
+
+  test('Carolina links DoorDash and Uber Eats like its website and uses its own contact email', () => {
+    const carolina = parseBrandConfig(readJson('brands/brand.carolina.json'));
+    expect(carolina.contactEmail).toBe('Info@carolinahotchicken.com');
+    expect(carolina.delivery).toEqual([
+      { name: 'DoorDash', url: 'https://order.online/store/50617091' },
+      {
+        name: 'Uber Eats',
+        url: 'https://www.ubereats.com/store/carolina-hot-chicken/iG4Hq4p2VT2LtG3BeeqSOg',
+      },
+    ]);
+    expect(parseBrandConfig(readJson('brands/brand.demo-burgers.json'))).not.toHaveProperty(
+      'delivery',
+    );
   });
 });

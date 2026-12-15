@@ -50,7 +50,27 @@ export interface BrandConfig {
    * prefix (Carolina: `chc.`). See `legacyStorage.ts`.
    */
   legacyStoragePrefix?: string;
+  /**
+   * The restaurant's own contact address, shown in Privacy / Terms / Support. Without it
+   * those pages show the platform's (`hola@ventea.tech`).
+   */
+  contactEmail?: string;
+  /**
+   * Marketplaces that deliver for the brand (DoorDash, Uber Eats…). The app only links to
+   * their store page: the order is placed and paid there, never through our API.
+   */
+  delivery?: DeliveryLink[];
 }
+
+export interface DeliveryLink {
+  /** Shown on the button, e.g. "DoorDash". */
+  name: string;
+  /** The brand's store page on that marketplace (https only). */
+  url: string;
+}
+
+/** More than this would not fit as buttons on the home screen. */
+export const MAX_DELIVERY_LINKS = 4;
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const BUNDLE_ID = /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/;
@@ -96,6 +116,57 @@ const optionalUrl = (source: Record<string, unknown>, key: string): string | nul
   return value;
 };
 
+/*
+ * Pragmatic check: one @, a dot in the domain, no spaces. No `?&#%/` either: the address goes
+ * into a `mailto:` link and must not carry query parameters. TLD may be punycode (`xn--…`).
+ */
+const EMAIL = /^[^\s@<>"?&#%/]+@[^\s@<>"?&#%/]+\.(?:[a-z]{2,}|xn--[a-z0-9-]+)$/i;
+// eslint-disable-next-line no-control-regex -- the point is to reject control characters
+const CONTROL = /[\u0000-\u001f\u007f]/;
+
+const optionalEmail = (source: Record<string, unknown>, key: string): string | undefined => {
+  const value = source[key];
+  if (value === undefined || value === null || value === '') return undefined;
+  if (typeof value !== 'string' || value.length > 254 || !EMAIL.test(value.trim())) {
+    throw new BrandConfigError(`"${key}" must be an email address`);
+  }
+  return value.trim();
+};
+
+const isHttpsUrl = (value: string): boolean => {
+  if (/\s/.test(value)) return false;
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+/** https only: the link leaves the app for a third-party store page. */
+const parseDelivery = (value: unknown): DeliveryLink[] | undefined => {
+  if (value === undefined || value === null) return undefined;
+  if (!Array.isArray(value)) throw new BrandConfigError('"delivery" must be a list');
+  if (value.length > MAX_DELIVERY_LINKS) {
+    throw new BrandConfigError(`"delivery" has at most ${MAX_DELIVERY_LINKS} links`);
+  }
+  const links = value.map((item, index) => {
+    if (!isRecord(item)) throw new BrandConfigError(`"delivery[${index}]" must be an object`);
+    const name = typeof item.name === 'string' ? item.name.trim() : '';
+    if (!name || name.length > 40 || CONTROL.test(name)) {
+      throw new BrandConfigError(`"delivery[${index}].name" is required (40 characters max)`);
+    }
+    const url = typeof item.url === 'string' ? item.url.trim() : '';
+    if (!isHttpsUrl(url)) {
+      throw new BrandConfigError(`"delivery[${index}].url" must be an https URL`);
+    }
+    return { name, url };
+  });
+  if (new Set(links.map((link) => link.url)).size !== links.length) {
+    throw new BrandConfigError('"delivery" has the same URL twice');
+  }
+  return links.length > 0 ? links : undefined;
+};
+
 export const parseBrandConfig = (input: unknown): BrandConfig => {
   if (!isRecord(input)) throw new BrandConfigError('must be a JSON object');
   const colors = input.colors;
@@ -114,6 +185,8 @@ export const parseBrandConfig = (input: unknown): BrandConfig => {
   }
 
   const push = isRecord(input.push) ? input.push : {};
+  const contactEmail = optionalEmail(input, 'contactEmail');
+  const delivery = parseDelivery(input.delivery);
 
   return {
     tenantSlug: requireString(input, 'tenantSlug', SLUG),
@@ -134,5 +207,7 @@ export const parseBrandConfig = (input: unknown): BrandConfig => {
     ...(input.legacyStoragePrefix === undefined || input.legacyStoragePrefix === null
       ? {}
       : { legacyStoragePrefix: requireString(input, 'legacyStoragePrefix', STORAGE_PREFIX) }),
+    ...(contactEmail ? { contactEmail } : {}),
+    ...(delivery ? { delivery } : {}),
   };
 };

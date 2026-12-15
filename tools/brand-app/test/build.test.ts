@@ -30,7 +30,7 @@ import {
   keystoreFiles,
   userPath,
 } from '../src/paths';
-import { storeListing } from '../src/store-listing';
+import { listingExtras, storeListing } from '../src/store-listing';
 import { capacitorConfig, isExcluded, prepareWorkDir } from '../src/workdir';
 
 const brand: BrandConfig = {
@@ -292,5 +292,13 @@ describe('textos de tienda', () => {
     );
     expect(en).toContain('The official Demo Burgers app.');
     expect(en).toContain(`**Descripción corta (≤ 80):** ${'x'.repeat(80)}\n`);
+  });
+});
+
+describe('extras de la ficha de tienda', () => {
+  test('el email de soporte cae al contactEmail de la marca si la plataforma no trae uno', () => {
+    const withContact = { ...brand, contactEmail: 'Info@carolinahotchicken.com' };
+    expect(listingExtras(null, withContact).supportEmail).toBe('Info@carolinahotchicken.com');
+    expect(listingExtras(null, brand).supportEmail).toBeNull();
   });
 });

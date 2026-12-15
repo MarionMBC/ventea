@@ -1,0 +1,7 @@
+/* Delivery marketplaces on the home screen: one button per marketplace, side by side when they fit. */
+.vt-delivery__links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--vt-space-3);
+  margin-top: var(--vt-space-3);
+}

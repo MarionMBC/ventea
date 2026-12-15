@@ -44,6 +44,7 @@ Object.assign(process.env, {
   // schedulers apagados (los tests despachan con kick/dispatchPending y su propio reloj).
   SMTP_URL: '',
   MAIL_FROM: '',
+  MAIL_REPLY_TO: '',
   PLATFORM_ALERT_EMAILS: '',
   MAIL_RATE_LIMIT_PER_MINUTE: '',
   MAIL_SCHEDULER_ENABLED: 'false',

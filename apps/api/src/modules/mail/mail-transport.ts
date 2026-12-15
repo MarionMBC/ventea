@@ -6,6 +6,8 @@ export const MAIL_TRANSPORT = Symbol('MAIL_TRANSPORT');
 /** Correo listo para salir. `to`, `subject` y `from` ya validados (sin CR/LF). */
 export interface OutgoingMail {
   from: { name: string | null; address: string };
+  /** Adónde van las respuestas; sin él, al remitente. */
+  replyTo?: string | null;
   to: string;
   subject: string;
   text: string;
@@ -54,6 +56,7 @@ export class SmtpMailTransport implements MailTransport {
       from: mail.from.name
         ? { name: mail.from.name, address: mail.from.address }
         : mail.from.address,
+      ...(mail.replyTo ? { replyTo: mail.replyTo } : {}),
       to: mail.to,
       subject: mail.subject,
       text: mail.text,

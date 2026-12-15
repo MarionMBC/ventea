@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import {
   hasUnambiguousLink,
   LINK_CHECK_MAX,
@@ -10,11 +11,16 @@ import { redactSensitive } from '@/common/logging/redact';
 import {
   headerText,
   parseMailFrom,
+  parseReplyTo,
   parseRecipient,
   parseRecipientList,
 } from '@/modules/mail/mail-address';
 import { escapeHtml, isSafeLink, renderEmail } from '@/modules/mail/mail-templates';
-import { createMailTransport, NoopMailTransport } from '@/modules/mail/mail-transport';
+import {
+  createMailTransport,
+  NoopMailTransport,
+  SmtpMailTransport,
+} from '@/modules/mail/mail-transport';
 import { maskEmails } from '@/modules/mail/mail.service';
 import { lifecycleEmailDue } from '@/modules/notifications/lifecycle-rules';
 
@@ -83,6 +89,17 @@ describe('direcciones y headers del correo', () => {
 const LINKS = { hosts: ['ventea.tech'] };
 const render = (kind: string, lang: 'es' | 'en', payload: unknown) =>
   renderEmail(kind, lang, payload, LINKS);
+
+describe('MAIL_REPLY_TO', () => {
+  it('vacía = sin Reply-To; una dirección se normaliza; lista, nombre o CR/LF tiran', () => {
+    expect(parseReplyTo(undefined)).toBeNull();
+    expect(parseReplyTo('  ')).toBeNull();
+    expect(parseReplyTo(' Info@CarolinaHotChicken.com ')).toBe('info@carolinahotchicken.com');
+    expect(() => parseReplyTo('a@x.com, b@x.com')).toThrow('MAIL_REPLY_TO');
+    expect(() => parseReplyTo('Info <info@x.com>')).toThrow('MAIL_REPLY_TO');
+    expect(() => parseReplyTo('info@x.com\r\nBcc: y@evil.com')).toThrow('MAIL_REPLY_TO');
+  });
+});
 
 describe('plantillas', () => {
   it('escapa los datos de la marca en el HTML y no deja etiquetas crudas', () => {
@@ -444,6 +461,24 @@ describe('transporte', () => {
     const err = redactSensitive('connect fail smtps://avisos:S3cr3t@smtp.zoho.com:465 timeout');
     expect(err).toBe('connect fail smtps://avisos:[REDACTED]@smtp.zoho.com:465 timeout');
     expect(redactSensitive(JSON.stringify({ smtpUrl: 'smtp://x:y@h' }))).not.toContain('x:y');
+  });
+
+  it('Reply-To llega a SMTP solo cuando está configurado', async () => {
+    const transport = new SmtpMailTransport('smtps://u:p@smtp.example.com:465');
+    const sendMail = jest.fn((_options: Record<string, unknown>) => Promise.resolve({}));
+    (transport as unknown as { transporter: { sendMail: typeof sendMail } }).transporter.sendMail =
+      sendMail;
+    const mail = {
+      from: { name: 'Carolina Hot Chicken', address: 'app@carolinahotchicken.com' },
+      to: 'ana@example.com',
+      subject: 'Hola',
+      text: 't',
+      html: '<p>t</p>',
+    };
+    await transport.send({ ...mail, replyTo: 'info@carolinahotchicken.com' });
+    await transport.send({ ...mail, replyTo: null });
+    expect(sendMail.mock.calls[0]?.[0]).toMatchObject({ replyTo: 'info@carolinahotchicken.com' });
+    expect(sendMail.mock.calls[1]?.[0]).not.toHaveProperty('replyTo');
   });
 
   it('enmascara direcciones en los logs', () => {

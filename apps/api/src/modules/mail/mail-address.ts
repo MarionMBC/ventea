@@ -63,6 +63,19 @@ export function parseMailFrom(raw: string | undefined): MailSender {
 }
 
 /**
+ * `MAIL_REPLY_TO`: una sola dirección a la que van las respuestas (el contacto de la marca
+ * cuando el remitente es un buzón que nadie lee, p. ej. `app@`). Vacía → sin Reply-To. Mal
+ * formada → tira (la API no arranca).
+ */
+export function parseReplyTo(raw: string | undefined): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  const address = parseRecipient(value);
+  if (!address) throw new Error('MAIL_REPLY_TO: use una sola dirección "correo@dominio"');
+  return address;
+}
+
+/**
  * Texto apto para un header (asunto): sin caracteres de control (se cambian por un espacio),
  * espacios colapsados y recortado a `max` caracteres.
  */

@@ -2,7 +2,7 @@ import { useBrand } from '../../brand/useBrand';
 import { BackHeader } from '../../components/navigation/AppHeader';
 import { formatDate, getLanguage, t } from '../../i18n';
 import { ScreenShell } from '../screens/ScreenShell';
-import { LEGAL_CONTACT_EMAIL, LEGAL_UPDATED, legalText, type LegalDoc } from './legalContent';
+import { CONTACT_EMAIL, LEGAL_UPDATED, legalText, type LegalDoc } from './legalContent';
 import '../screens/screens.css';
 import './legal.css';
 
@@ -49,7 +49,7 @@ export const LegalScreen = ({ doc, onBack }: LegalScreenProps) => {
           </section>
         ))}
         <p className="vt-caption">
-          <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         </p>
       </article>
     </ScreenShell>

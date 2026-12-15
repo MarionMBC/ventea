@@ -19,6 +19,9 @@ Código idéntico al del SaaS (ADR 0006, `docs/deployment.md#instalación-dedica
 mkdir -p ~/carolina-prod && cd ~/carolina-prod       # copiar acá docker-compose.yml y copy-users.sh
 # .env: IMAGE_API, IMAGE_WEB (etiquetas concretas, nunca latest), HOST, TENANT_SLUG,
 #       POSTGRES_USER/DB/PASSWORD, DATABASE_URL, JWT_SECRET (openssl rand -base64 48, distinto al de ventea-test)
+#       Correos (opcional): SMTP_URL, MAIL_FROM="Carolina Hot Chicken <app@carolinahotchicken.com>",
+#       MAIL_REPLY_TO=Info@carolinahotchicken.com. El compose fija LIFECYCLE_EMAILS_ENABLED='false': el dueño
+#       no recibe avisos de la suscripción a Ventea (prueba por vencer, pago pendiente).
 docker compose up -d
 docker compose exec -T api node apps/api/dist/scripts/create-tenant.js \
   --slug carolina-hot-chicken --name "Carolina Hot Chicken" --owner-email demo@admin.com --currency USD

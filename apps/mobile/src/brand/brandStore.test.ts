@@ -118,6 +118,17 @@ describe('brand store', () => {
     expect(JSON.parse(storage.getItem('k') ?? '{}')).toMatchObject({ currency: 'CLP' });
   });
 
+  test('an answer that is not a tenant object leaves the brand as it was', () => {
+    const apply = vi.fn();
+    const store = createBrandStore({ storage: memoryStorage(), cacheKey: 'k', apiUrl: API, apply });
+    const before = store.get();
+    for (const answer of [undefined, null, 'ok', [], 3]) {
+      store.applyTenant(answer as unknown as Tenant);
+    }
+    expect(store.get()).toBe(before);
+    expect(apply).toHaveBeenCalledTimes(1);
+  });
+
   test('the next launch starts from the cached brand', () => {
     const storage = memoryStorage();
     createBrandStore({ storage, cacheKey: 'k', apiUrl: API, apply: () => undefined }).applyTenant(

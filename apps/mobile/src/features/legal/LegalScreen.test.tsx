@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { LegalScreen } from './LegalScreen';
-import { legalText } from './legalContent';
+import { contactEmailOf, legalText } from './legalContent';
 
 describe('LegalScreen', () => {
   test('privacy policy names the brand, the operator and how to delete the account', () => {
@@ -31,6 +31,18 @@ describe('LegalScreen', () => {
         expect(JSON.stringify(text)).not.toMatch(/\{(brand|operator|email)\}/);
         expect(text.intro).toContain('Carolina Hot Chicken');
       }
+    }
+  });
+
+  test('a brand with its own contact email gets it in every document', () => {
+    expect(contactEmailOf({})).toBe('hola@ventea.tech');
+    expect(contactEmailOf({ contactEmail: 'Info@carolinahotchicken.com' })).toBe(
+      'Info@carolinahotchicken.com',
+    );
+    for (const doc of ['privacy', 'terms', 'support'] as const) {
+      const text = JSON.stringify(legalText(doc, 'en', 'Carolina', 'Info@carolinahotchicken.com'));
+      expect(text).toContain('Info@carolinahotchicken.com');
+      expect(text).not.toContain('hola@ventea.tech');
     }
   });
 });

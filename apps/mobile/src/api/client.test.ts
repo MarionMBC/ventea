@@ -62,6 +62,23 @@ const callOf = (fetchMock: { mock: { calls: FetchCall[] } }, index: number): Fet
 };
 
 describe('api client', () => {
+  test.each([
+    ['an HTML page (captive portal, proxy)', '<!doctype html><title>Wi-Fi login</title>'],
+    ['truncated JSON', '{"a":'],
+  ])('a 200 with %s is a network error, not a success', async (_label, body) => {
+    const { client, fetchMock } = setup(false);
+    fetchMock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+    await expect(client.get('/api/tenant')).rejects.toMatchObject({ status: 0 });
+  });
+
+  test('an empty answer (204, or only whitespace) is still undefined', async () => {
+    const { client, fetchMock } = setup(false);
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await expect(client.get('/api/me')).resolves.toBeUndefined();
+    fetchMock.mockResolvedValueOnce(new Response('  ', { status: 200 }));
+    await expect(client.get('/api/me')).resolves.toBeUndefined();
+  });
+
   test('sends the tenant header and the bearer token', async () => {
     const { client, fetchMock } = setup();
     fetchMock.mockResolvedValueOnce(json(200, { ok: true }));
