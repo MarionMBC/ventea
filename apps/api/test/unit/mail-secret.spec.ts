@@ -69,3 +69,19 @@ describe('MailSettings: links por modo de tenant', () => {
     expect(settings({ TENANT_MODE: 'multi' }).secretLinkKey).toBeNull();
   });
 });
+
+describe('MAIL_REPLY_TO en la configuración', () => {
+  it('sin variable no hay Reply-To; con ella, la dirección del contacto de la marca', () => {
+    expect(settings({}).replyTo).toBeNull();
+    expect(
+      settings({
+        MAIL_FROM: 'Carolina Hot Chicken <app@carolinahotchicken.com>',
+        MAIL_REPLY_TO: 'Info@carolinahotchicken.com',
+      }),
+    ).toMatchObject({
+      from: { name: 'Carolina Hot Chicken', address: 'app@carolinahotchicken.com' },
+      replyTo: 'info@carolinahotchicken.com',
+    });
+    expect(() => settings({ MAIL_REPLY_TO: 'no-es-correo' })).toThrow('MAIL_REPLY_TO');
+  });
+});

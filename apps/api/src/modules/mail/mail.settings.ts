@@ -3,7 +3,7 @@ import { hkdfSync } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { parseMailFrom, parseRecipientList, type MailSender } from './mail-address';
+import { parseMailFrom, parseRecipientList, parseReplyTo, type MailSender } from './mail-address';
 import { parseCredentialsKey } from '@/modules/push/push-crypto';
 
 import type { LinkPolicy } from './mail-templates';
@@ -16,6 +16,7 @@ const DEFAULT_RATE_PER_MINUTE = 30;
  *
  * - `SMTP_URL`: vacía = no se envía nada (correos `skipped`). Ver `createMailTransport`.
  * - `MAIL_FROM`: remitente (`Ventea <hola@ventea.tech>` por defecto).
+ * - `MAIL_REPLY_TO`: adónde van las respuestas (una dirección). Vacía = al remitente.
  * - `PLATFORM_ALERT_EMAILS`: avisos a la plataforma (lista). Vacía = los admins de plataforma.
  * - `MAIL_RATE_LIMIT_PER_MINUTE`: tope de envíos SMTP por minuto y proceso (30).
  * - `TENANT_BASE_DOMAIN`: dominio de los links (`<slug>.<dominio>`, `app.<dominio>`). Un correo
@@ -31,6 +32,7 @@ const DEFAULT_RATE_PER_MINUTE = 30;
 @Injectable()
 export class MailSettings {
   readonly from: MailSender;
+  readonly replyTo: string | null;
   readonly platformAlertEmails: string[];
   readonly ratePerMinute: number;
   readonly baseDomain: string;
@@ -45,6 +47,7 @@ export class MailSettings {
 
   constructor(config: ConfigService) {
     this.from = parseMailFrom(config.get<string>('MAIL_FROM'));
+    this.replyTo = parseReplyTo(config.get<string>('MAIL_REPLY_TO'));
     this.platformAlertEmails = parseRecipientList(
       config.get<string>('PLATFORM_ALERT_EMAILS'),
       'PLATFORM_ALERT_EMAILS',

@@ -10,6 +10,7 @@ import { redactSensitive } from '@/common/logging/redact';
 import {
   headerText,
   parseMailFrom,
+  parseReplyTo,
   parseRecipient,
   parseRecipientList,
 } from '@/modules/mail/mail-address';
@@ -83,6 +84,17 @@ describe('direcciones y headers del correo', () => {
 const LINKS = { hosts: ['ventea.tech'] };
 const render = (kind: string, lang: 'es' | 'en', payload: unknown) =>
   renderEmail(kind, lang, payload, LINKS);
+
+describe('MAIL_REPLY_TO', () => {
+  it('vacía = sin Reply-To; una dirección se normaliza; lista, nombre o CR/LF tiran', () => {
+    expect(parseReplyTo(undefined)).toBeNull();
+    expect(parseReplyTo('  ')).toBeNull();
+    expect(parseReplyTo(' Info@CarolinaHotChicken.com ')).toBe('info@carolinahotchicken.com');
+    expect(() => parseReplyTo('a@x.com, b@x.com')).toThrow('MAIL_REPLY_TO');
+    expect(() => parseReplyTo('Info <info@x.com>')).toThrow('MAIL_REPLY_TO');
+    expect(() => parseReplyTo('info@x.com\r\nBcc: y@evil.com')).toThrow('MAIL_REPLY_TO');
+  });
+});
 
 describe('plantillas', () => {
   it('escapa los datos de la marca en el HTML y no deja etiquetas crudas', () => {
