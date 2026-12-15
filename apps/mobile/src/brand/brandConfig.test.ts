@@ -67,6 +67,7 @@ describe('brand config', () => {
     ['a lower-case currency', { currency: 'usd' }],
     ['a contact that is not an email', { contactEmail: 'Info at carolina' }],
     ['a contact with mailto parameters', { contactEmail: 'a@b.co?cc=x@evil.com' }],
+    ['a contact with a numeric TLD', { contactEmail: 'a@b.12' }],
     [
       'a delivery name with control characters',
       { delivery: [{ name: 'Door\nDash', url: 'https://x.com' }] },

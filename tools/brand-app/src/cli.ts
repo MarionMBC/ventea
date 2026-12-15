@@ -61,7 +61,7 @@ import {
 } from './paths';
 import { PlatformApi } from './platform-api';
 import { run } from './run';
-import { storeListing, type ListingExtras } from './store-listing';
+import { listingExtras, storeListing } from './store-listing';
 import { editFile, prepareWorkDir, writeJson } from './workdir';
 
 /**
@@ -250,16 +250,6 @@ async function capSync(paths: BrandPaths, platform: string): Promise<void> {
     ],
     { cwd: paths.work },
   );
-}
-
-/** Store listing fields; in file mode the support email falls back to the brand's `contactEmail`. */
-function listingExtras(buildConfig: BuildConfig | null, brand: BrandConfig): ListingExtras {
-  return {
-    storeShortDescription: buildConfig?.branding.storeShortDescription ?? null,
-    supportEmail: buildConfig?.branding.supportEmail ?? brand.contactEmail ?? null,
-    websiteUrl: buildConfig?.branding.websiteUrl ?? null,
-    publisher: buildConfig?.app.publisher ?? null,
-  };
 }
 
 async function signingFor(args: AppArgs, brand: BrandConfig): Promise<Signing | null> {

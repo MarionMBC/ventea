@@ -1,3 +1,5 @@
+import type { BuildConfig } from '@ventea/shared';
+
 import type { BrandConfig } from './config';
 
 /**
@@ -10,6 +12,19 @@ export interface ListingExtras {
   supportEmail: string | null;
   websiteUrl: string | null;
   publisher: 'ventea' | 'client' | null;
+}
+
+/**
+ * Campos de tienda que no están en la marca. El email de soporte cae al `contactEmail` de la
+ * marca cuando la plataforma no trae uno (siempre en modo file, sin `buildConfig`).
+ */
+export function listingExtras(buildConfig: BuildConfig | null, brand: BrandConfig): ListingExtras {
+  return {
+    storeShortDescription: buildConfig?.branding.storeShortDescription ?? null,
+    supportEmail: buildConfig?.branding.supportEmail ?? brand.contactEmail ?? null,
+    websiteUrl: buildConfig?.branding.websiteUrl ?? null,
+    publisher: buildConfig?.app.publisher ?? null,
+  };
 }
 
 const TODO = '‹completar›';

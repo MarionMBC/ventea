@@ -120,7 +120,7 @@ const optionalUrl = (source: Record<string, unknown>, key: string): string | nul
  * Pragmatic check: one @, a dot in the domain, no spaces. No `?&#%/` either: the address goes
  * into a `mailto:` link and must not carry query parameters. TLD may be punycode (`xn--…`).
  */
-const EMAIL = /^[^\s@<>"?&#%/]+@[^\s@<>"?&#%/]+\.[a-z0-9-]{2,}$/i;
+const EMAIL = /^[^\s@<>"?&#%/]+@[^\s@<>"?&#%/]+\.(?:[a-z]{2,}|xn--[a-z0-9-]+)$/i;
 // eslint-disable-next-line no-control-regex -- the point is to reject control characters
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
