@@ -10,8 +10,12 @@ import {
 
 const FIRST_RUN_DELAY_MS = 2 * 60_000;
 
-function schedulerWith(runLifecycle: () => Promise<unknown>, runGc = jest.fn<MediaGc['run']>()) {
-  const config = { get: () => undefined } as unknown as ConfigService;
+function schedulerWith(
+  runLifecycle: () => Promise<unknown>,
+  runGc = jest.fn<MediaGc['run']>(),
+  env: Record<string, string> = {},
+) {
+  const config = { get: (key: string) => env[key] } as unknown as ConfigService;
   const mailer = { runLifecycle } as unknown as LifecycleMailer;
   const gc = { run: runGc } as unknown as MediaGc;
   return { scheduler: new LifecycleScheduler(config, mailer, gc), runGc };
@@ -41,6 +45,19 @@ describe('LifecycleScheduler', () => {
     runGc.mockResolvedValue({ tenants: 0, skipped: 0, removedFiles: 0, removedBytes: 0 });
     scheduler.onApplicationBootstrap();
     await jest.advanceTimersByTimeAsync(FIRST_RUN_DELAY_MS);
+    expect(runGc).toHaveBeenCalledTimes(1);
+    await scheduler.beforeApplicationShutdown();
+  });
+
+  it('LIFECYCLE_EMAILS_ENABLED=false no encola avisos de suscripción pero corre el GC', async () => {
+    const runLifecycle = jest.fn(() => Promise.resolve({ locked: true, enqueued: 1 }));
+    const { scheduler, runGc } = schedulerWith(runLifecycle, undefined, {
+      LIFECYCLE_EMAILS_ENABLED: 'false',
+    });
+    runGc.mockResolvedValue({ tenants: 0, skipped: 0, removedFiles: 0, removedBytes: 0 });
+    scheduler.onApplicationBootstrap();
+    await jest.advanceTimersByTimeAsync(FIRST_RUN_DELAY_MS);
+    expect(runLifecycle).not.toHaveBeenCalled();
     expect(runGc).toHaveBeenCalledTimes(1);
     await scheduler.beforeApplicationShutdown();
   });

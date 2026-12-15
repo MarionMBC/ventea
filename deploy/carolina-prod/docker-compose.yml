@@ -46,6 +46,7 @@ services:
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-}
       MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
+      LIFECYCLE_EMAILS_ENABLED: ${LIFECYCLE_EMAILS_ENABLED:-true}
     volumes: [media:/data/media]
     networks: [internal, dokploy-network]
     depends_on:

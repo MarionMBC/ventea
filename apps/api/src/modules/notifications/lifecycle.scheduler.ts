@@ -26,7 +26,9 @@ export const LIFECYCLE_SHUTDOWN_WAIT_MS = 5_000;
  * `LIFECYCLE_EMAILS_INTERVAL_MINUTES` (60) y cada correo sale una sola vez por su `dedupeKey`;
  * correrlo seguido solo hace que el aviso de `past_due` llegue cerca de la hora en que entró.
  * Todas las réplicas lo programan; el advisory lock deja correr a una. Se apaga con
- * `MAIL_SCHEDULER_ENABLED=false` (tests).
+ * `MAIL_SCHEDULER_ENABLED=false` (tests). `LIFECYCLE_EMAILS_ENABLED=false` apaga solo estos correos
+ * (avisos de la suscripción a Ventea, que no aplican a una instalación dedicada como Carolina) y
+ * deja el GC de medios.
  *
  * En la misma vuelta, después de los correos, corre el GC de medios huérfanos (`MediaGc`, con el
  * lock de medios de cada marca). Un fallo de uno no frena al otro.
@@ -83,13 +85,15 @@ export class LifecycleScheduler implements OnApplicationBootstrap, BeforeApplica
   }
 
   private async runOnce(): Promise<void> {
-    try {
-      const run = await this.mailer.runLifecycle();
-      if (run.locked && run.enqueued > 0) {
-        this.logger.log(`Correos de ciclo de vida encolados: ${run.enqueued}`);
+    if (this.config.get<string>('LIFECYCLE_EMAILS_ENABLED') !== 'false') {
+      try {
+        const run = await this.mailer.runLifecycle();
+        if (run.locked && run.enqueued > 0) {
+          this.logger.log(`Correos de ciclo de vida encolados: ${run.enqueued}`);
+        }
+      } catch (error) {
+        this.logger.error(`Job de correos de ciclo de vida falló: ${errorText(error)}`);
       }
-    } catch (error) {
-      this.logger.error(`Job de correos de ciclo de vida falló: ${errorText(error)}`);
     }
     if (this.stopping) return;
     try {
