@@ -1,0 +1,2 @@
+Ledger TASK-043: rama agentic/TASK-043-2026-12-15-carolina-app-delivery-doordash-uber-eats @ 761ecdb · main antes del merge: 9dc1d55
+revertir: git revert -m 1 91a3e66 · re-aplicar tras revertir: git revert <hash-del-revert>
