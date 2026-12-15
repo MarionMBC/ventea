@@ -3,14 +3,31 @@
   "apiUrl": "https://api.carolinahotchicken.com",
   "appName": "Carolina Hot Chicken",
   "bundleId": "com.carolinahotchicken.app",
-  "colors": { "primary": "#E23B2E", "secondary": "#1F1D1B", "accent": "#FDB913" },
+  "colors": {
+    "primary": "#E23B2E",
+    "secondary": "#1F1D1B",
+    "accent": "#FDB913"
+  },
   "logoUrl": "https://api.carolinahotchicken.com/api/media/78b45686-0751-4429-86b3-973de7c617df/f8439b72451772160eb2297e24ff2cd09e3ef9a3d880fab9a86aab644de6554a.webp",
   "iconUrl": "https://api.carolinahotchicken.com/api/media/78b45686-0751-4429-86b3-973de7c617df/f8439b72451772160eb2297e24ff2cd09e3ef9a3d880fab9a86aab644de6554a.webp",
   "defaultLanguage": "en",
   "lockLanguage": true,
   "currency": "USD",
-  "push": { "enabled": true },
+  "push": {
+    "enabled": true
+  },
   "legacyStoragePrefix": "chc.",
+  "contactEmail": "Info@carolinahotchicken.com",
+  "delivery": [
+    {
+      "name": "DoorDash",
+      "url": "https://order.online/store/50617091"
+    },
+    {
+      "name": "Uber Eats",
+      "url": "https://www.ubereats.com/store/carolina-hot-chicken/iG4Hq4p2VT2LtG3BeeqSOg"
+    }
+  ],
   "version": "1.3.0",
   "buildNumber": 16
 }

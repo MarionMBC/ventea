@@ -1,4 +1,5 @@
-import type { Language } from '../../brand/brandConfig';
+import type { BrandConfig, Language } from '../../brand/brandConfig';
+import { BUILD_BRAND } from '../../brand/runtime';
 
 /*
  * Privacy policy and terms of use of every brand app (App Store 5.1.1, Play «Data safety»).
@@ -27,6 +28,11 @@ export interface LegalText {
 /** Platform operator: processes the data on behalf of the restaurant. */
 export const LEGAL_OPERATOR = 'Ventea';
 export const LEGAL_CONTACT_EMAIL = 'hola@ventea.tech';
+/** The brand's own address when its build declares one (Carolina: the one on its website). */
+export const contactEmailOf = (brand: Pick<BrandConfig, 'contactEmail'>): string =>
+  brand.contactEmail ?? LEGAL_CONTACT_EMAIL;
+/** Contact address of this build. */
+export const CONTACT_EMAIL = contactEmailOf(BUILD_BRAND);
 /** ISO date of the current version. */
 export const LEGAL_UPDATED = '2026-12-13';
 
@@ -406,25 +412,30 @@ const es: Record<LegalDoc, LegalText> = {
 
 const TEXTS: Record<Language, Record<LegalDoc, LegalText>> = { en, es };
 
-const fill = (text: string, brand: string) => {
+const fill = (text: string, brand: string, email: string) => {
   const values: Record<string, string> = {
     brand,
     operator: LEGAL_OPERATOR,
-    email: LEGAL_CONTACT_EMAIL,
+    email,
   };
   return text.replace(/\{(brand|operator|email)\}/g, (_, name: string) => values[name] ?? '');
 };
 
-/** The document in `language`, with the brand's name filled in. */
-export const legalText = (doc: LegalDoc, language: Language, brand: string): LegalText => {
+/** The document in `language`, with the brand's name and contact address filled in. */
+export const legalText = (
+  doc: LegalDoc,
+  language: Language,
+  brand: string,
+  email: string = CONTACT_EMAIL,
+): LegalText => {
   const source = TEXTS[language][doc];
   return {
     title: source.title,
-    intro: fill(source.intro, brand),
+    intro: fill(source.intro, brand, email),
     sections: source.sections.map((section) => ({
       title: section.title,
-      paragraphs: section.paragraphs?.map((p) => fill(p, brand)),
-      bullets: section.bullets?.map((b) => fill(b, brand)),
+      paragraphs: section.paragraphs?.map((p) => fill(p, brand, email)),
+      bullets: section.bullets?.map((b) => fill(b, brand, email)),
     })),
   };
 };

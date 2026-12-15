@@ -611,7 +611,7 @@ describe('TASK-042: SQUARE_MENU_ONLY (solo el menú elegido)', () => {
         (o as { category_data?: { category_type?: string } }).category_data?.category_type !==
           'MENU_CATEGORY',
     )!;
-    const base = normalizeCatalog(objects(), LOC, 'CAROLINA NEW', new Set(), true).items[0];
+    const base = normalizeCatalog(objects(), LOC, 'CAROLINA NEW', new Set(), true).items[0]!;
     const item = list.find((o) => o.id === base.squareItemId) as SquareItem;
     item.item_data!.categories = [{ id: common.id! }, ...(item.item_data!.categories ?? [])];
     const only = normalizeCatalog(list, LOC, 'CAROLINA NEW', new Set(), true);
@@ -622,7 +622,7 @@ describe('TASK-042: SQUARE_MENU_ONLY (solo el menú elegido)', () => {
 
   it('ítem colgado directo del menú raíz (sin sección): queda fuera', () => {
     const list = objects();
-    const base = normalizeCatalog(objects(), LOC, 'CAROLINA NEW', new Set(), true).items[0];
+    const base = normalizeCatalog(objects(), LOC, 'CAROLINA NEW', new Set(), true).items[0]!;
     const item = list.find((o) => o.id === base.squareItemId) as SquareItem;
     item.item_data!.categories = [{ id: rootId('CAROLINA NEW') }];
     item.item_data!.category_id = undefined;
