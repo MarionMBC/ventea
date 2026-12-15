@@ -252,10 +252,11 @@ async function capSync(paths: BrandPaths, platform: string): Promise<void> {
   );
 }
 
-function listingExtras(buildConfig: BuildConfig | null): ListingExtras {
+/** Store listing fields; in file mode the support email falls back to the brand's `contactEmail`. */
+function listingExtras(buildConfig: BuildConfig | null, brand: BrandConfig): ListingExtras {
   return {
     storeShortDescription: buildConfig?.branding.storeShortDescription ?? null,
-    supportEmail: buildConfig?.branding.supportEmail ?? null,
+    supportEmail: buildConfig?.branding.supportEmail ?? brand.contactEmail ?? null,
     websiteUrl: buildConfig?.branding.websiteUrl ?? null,
     publisher: buildConfig?.app.publisher ?? null,
   };
@@ -314,7 +315,7 @@ async function main(): Promise<void> {
   log.step(`cap sync ${args.platform}`);
   await capSync(paths, args.platform);
 
-  const listing = storeListing(brand, listingExtras(buildConfig), version, buildNumber);
+  const listing = storeListing(brand, listingExtras(buildConfig, brand), version, buildNumber);
   if (args.prepareOnly || args.platform === 'ios') {
     writeFileSync(path.join(paths.work, 'store-listing.md'), listing);
     log.step('Listo para compilar');

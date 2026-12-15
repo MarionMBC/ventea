@@ -66,6 +66,20 @@ describe('brand config', () => {
     ['an unsupported language', { defaultLanguage: 'fr' }],
     ['a lower-case currency', { currency: 'usd' }],
     ['a contact that is not an email', { contactEmail: 'Info at carolina' }],
+    ['a contact with mailto parameters', { contactEmail: 'a@b.co?cc=x@evil.com' }],
+    [
+      'a delivery name with control characters',
+      { delivery: [{ name: 'Door\nDash', url: 'https://x.com' }] },
+    ],
+    [
+      'the same delivery URL twice',
+      {
+        delivery: [
+          { name: 'A', url: 'https://x.com' },
+          { name: 'B', url: 'https://x.com' },
+        ],
+      },
+    ],
     ['delivery that is not a list', { delivery: { name: 'DoorDash' } }],
     ['a delivery link over http', { delivery: [{ name: 'DoorDash', url: 'http://x.com' }] }],
     ['a delivery script URL', { delivery: [{ name: 'X', url: 'javascript:alert(1)' }] }],
@@ -99,6 +113,9 @@ describe('brand config', () => {
       delivery: [{ name: ' DoorDash ', url: 'https://order.online/store/1' }],
     });
     expect(withLinks.contactEmail).toBe('info@demo.com');
+    expect(
+      parseBrandConfig({ ...valid, contactEmail: 'hi@xn--bcher-kva.example' }).contactEmail,
+    ).toBe('hi@xn--bcher-kva.example');
     expect(withLinks.delivery).toEqual([{ name: 'DoorDash', url: 'https://order.online/store/1' }]);
   });
 

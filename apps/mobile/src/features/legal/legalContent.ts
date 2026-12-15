@@ -1,5 +1,5 @@
 import type { BrandConfig, Language } from '../../brand/brandConfig';
-import { BUILD_BRAND } from '../../brand/runtime';
+import { BUILD_BRAND, IS_BUILD_BRAND } from '../../brand/runtime';
 
 /*
  * Privacy policy and terms of use of every brand app (App Store 5.1.1, Play «Data safety»).
@@ -31,8 +31,8 @@ export const LEGAL_CONTACT_EMAIL = 'hola@ventea.tech';
 /** The brand's own address when its build declares one (Carolina: the one on its website). */
 export const contactEmailOf = (brand: Pick<BrandConfig, 'contactEmail'>): string =>
   brand.contactEmail ?? LEGAL_CONTACT_EMAIL;
-/** Contact address of this build. */
-export const CONTACT_EMAIL = contactEmailOf(BUILD_BRAND);
+/** Contact address of the brand on screen: the build's own, never for another brand it previews. */
+export const CONTACT_EMAIL = IS_BUILD_BRAND ? contactEmailOf(BUILD_BRAND) : LEGAL_CONTACT_EMAIL;
 /** ISO date of the current version. */
 export const LEGAL_UPDATED = '2026-12-13';
 

@@ -39,7 +39,7 @@ describe('LegalScreen', () => {
     expect(contactEmailOf({ contactEmail: 'Info@carolinahotchicken.com' })).toBe(
       'Info@carolinahotchicken.com',
     );
-    for (const doc of ['privacy', 'support'] as const) {
+    for (const doc of ['privacy', 'terms', 'support'] as const) {
       const text = JSON.stringify(legalText(doc, 'en', 'Carolina', 'Info@carolinahotchicken.com'));
       expect(text).toContain('Info@carolinahotchicken.com');
       expect(text).not.toContain('hola@ventea.tech');

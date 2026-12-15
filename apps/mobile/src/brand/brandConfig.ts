@@ -116,8 +116,13 @@ const optionalUrl = (source: Record<string, unknown>, key: string): string | nul
   return value;
 };
 
-/* Pragmatic check (same shape the panel accepts): one @, a dot in the domain, no spaces. */
-const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i;
+/*
+ * Pragmatic check: one @, a dot in the domain, no spaces. No `?&#%/` either: the address goes
+ * into a `mailto:` link and must not carry query parameters. TLD may be punycode (`xn--…`).
+ */
+const EMAIL = /^[^\s@<>"?&#%/]+@[^\s@<>"?&#%/]+\.[a-z0-9-]{2,}$/i;
+// eslint-disable-next-line no-control-regex -- the point is to reject control characters
+const CONTROL = /[\u0000-\u001f\u007f]/;
 
 const optionalEmail = (source: Record<string, unknown>, key: string): string | undefined => {
   const value = source[key];
@@ -147,7 +152,7 @@ const parseDelivery = (value: unknown): DeliveryLink[] | undefined => {
   const links = value.map((item, index) => {
     if (!isRecord(item)) throw new BrandConfigError(`"delivery[${index}]" must be an object`);
     const name = typeof item.name === 'string' ? item.name.trim() : '';
-    if (!name || name.length > 40) {
+    if (!name || name.length > 40 || CONTROL.test(name)) {
       throw new BrandConfigError(`"delivery[${index}].name" is required (40 characters max)`);
     }
     const url = typeof item.url === 'string' ? item.url.trim() : '';
@@ -156,6 +161,9 @@ const parseDelivery = (value: unknown): DeliveryLink[] | undefined => {
     }
     return { name, url };
   });
+  if (new Set(links.map((link) => link.url)).size !== links.length) {
+    throw new BrandConfigError('"delivery" has the same URL twice');
+  }
   return links.length > 0 ? links : undefined;
 };
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { IonActionSheet, IonAlert } from '@ionic/react';
-import { BUILD_BRAND } from '../../brand/runtime';
+import { BUILD_BRAND, IS_BUILD_BRAND } from '../../brand/runtime';
 import { useBrand } from '../../brand/useBrand';
 import { CategoryCard } from '../../components/cards/CategoryCard';
 import { ProductCard, ProductCardSkeleton } from '../../components/cards/ProductCard';
@@ -115,8 +115,9 @@ export const HomeScreen = ({ onOpenCart, onOpenMenu, onSelectProduct }: HomeScre
           placeholder={t('menu.searchPlaceholder')}
         />
 
-        {/* Marketplaces of this build's brand: shown even when the menu fails to load. */}
-        {!query && <DeliveryLinks links={BUILD_BRAND.delivery} />}
+        {/* Marketplaces of this build's brand (never another brand previewed on the same build),
+            shown even when the menu fails to load. */}
+        {!query && <DeliveryLinks links={IS_BUILD_BRAND ? BUILD_BRAND.delivery : undefined} />}
 
         {error ? (
           <RetryState title={t('menu.loadError')} message={error} onRetry={retry} />
