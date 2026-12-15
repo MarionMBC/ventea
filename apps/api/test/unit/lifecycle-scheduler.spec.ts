@@ -49,7 +49,7 @@ describe('LifecycleScheduler', () => {
     await scheduler.beforeApplicationShutdown();
   });
 
-  it.each([{}, { LIFECYCLE_EMAILS_ENABLED: 'true' }])(
+  it.each<Record<string, string>>([{}, { LIFECYCLE_EMAILS_ENABLED: 'true' }])(
     'por defecto corre los avisos (%o)',
     async (env) => {
       const runLifecycle = jest.fn(() => Promise.resolve({ locked: true, enqueued: 0 }));
