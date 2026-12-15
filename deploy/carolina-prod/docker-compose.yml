@@ -45,6 +45,7 @@ services:
       PUSH_CREDENTIALS_KEY: ${PUSH_CREDENTIALS_KEY:-}
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
     volumes: [media:/data/media]
     networks: [internal, dokploy-network]
     depends_on:

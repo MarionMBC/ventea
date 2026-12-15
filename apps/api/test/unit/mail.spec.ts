@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import {
   hasUnambiguousLink,
   LINK_CHECK_MAX,
@@ -15,7 +16,11 @@ import {
   parseRecipientList,
 } from '@/modules/mail/mail-address';
 import { escapeHtml, isSafeLink, renderEmail } from '@/modules/mail/mail-templates';
-import { createMailTransport, NoopMailTransport } from '@/modules/mail/mail-transport';
+import {
+  createMailTransport,
+  NoopMailTransport,
+  SmtpMailTransport,
+} from '@/modules/mail/mail-transport';
 import { maskEmails } from '@/modules/mail/mail.service';
 import { lifecycleEmailDue } from '@/modules/notifications/lifecycle-rules';
 
@@ -456,6 +461,24 @@ describe('transporte', () => {
     const err = redactSensitive('connect fail smtps://avisos:S3cr3t@smtp.zoho.com:465 timeout');
     expect(err).toBe('connect fail smtps://avisos:[REDACTED]@smtp.zoho.com:465 timeout');
     expect(redactSensitive(JSON.stringify({ smtpUrl: 'smtp://x:y@h' }))).not.toContain('x:y');
+  });
+
+  it('Reply-To llega a SMTP solo cuando está configurado', async () => {
+    const transport = new SmtpMailTransport('smtps://u:p@smtp.example.com:465');
+    const sendMail = jest.fn((_options: Record<string, unknown>) => Promise.resolve({}));
+    (transport as unknown as { transporter: { sendMail: typeof sendMail } }).transporter.sendMail =
+      sendMail;
+    const mail = {
+      from: { name: 'Carolina Hot Chicken', address: 'app@carolinahotchicken.com' },
+      to: 'ana@example.com',
+      subject: 'Hola',
+      text: 't',
+      html: '<p>t</p>',
+    };
+    await transport.send({ ...mail, replyTo: 'info@carolinahotchicken.com' });
+    await transport.send({ ...mail, replyTo: null });
+    expect(sendMail.mock.calls[0]?.[0]).toMatchObject({ replyTo: 'info@carolinahotchicken.com' });
+    expect(sendMail.mock.calls[1]?.[0]).not.toHaveProperty('replyTo');
   });
 
   it('enmascara direcciones en los logs', () => {
