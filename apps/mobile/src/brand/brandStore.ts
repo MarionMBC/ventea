@@ -94,6 +94,8 @@ export const createBrandStore = ({
   return {
     get: () => state,
     applyTenant: (tenant) => {
+      /* Not our API's answer (empty body, a portal's `null`): keep the brand we have. */
+      if (typeof tenant !== 'object' || tenant === null || Array.isArray(tenant)) return;
       state = brandFromTenant(state, tenant, apiUrl);
       try {
         storage?.setItem(cacheKey, JSON.stringify(state));
