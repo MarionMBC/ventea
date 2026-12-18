@@ -45,7 +45,7 @@ export const es: Record<MessageKey, string> = {
   'error.api.orderChanged': 'El pedido cambió de estado; recarga e intenta de nuevo',
   'error.api.redeemDisabled': 'El programa de puntos no permite canjes',
   'error.api.pointsInsufficient': 'Saldo de puntos insuficiente',
-  'error.api.qrGuestNotAllowed': 'Crea una cuenta para sumar puntos con el QR',
+  'error.api.qrGuestNotAllowed': 'Crea una cuenta para sumar puntos con el QR.',
   'error.api.redeemMinimum': 'El canje mínimo es de {min} puntos',
   'error.api.redeemOrderTooSmall':
     'El pedido es muy chico para canjear: el canje mínimo es de {min} puntos',

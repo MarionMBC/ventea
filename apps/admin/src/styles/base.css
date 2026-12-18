@@ -207,6 +207,19 @@ img {
   border-color: var(--focus);
 }
 
+/* Value managed elsewhere (e.g. Square): visibly not editable. */
+.field__input[readonly] {
+  background: var(--surface-3);
+  border-style: dashed;
+  color: var(--text-muted);
+  box-shadow: none;
+  cursor: default;
+}
+
+.field__input[readonly]:hover {
+  border-color: var(--border-strong);
+}
+
 .form-error {
   display: flex;
   gap: 0.5rem;
