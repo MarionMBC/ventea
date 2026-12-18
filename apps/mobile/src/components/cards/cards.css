@@ -224,6 +224,39 @@
   font-size: 13px;
 }
 
+/* Brand tile (`categoryImages`): the artwork carries the name and its own frame, so the card
+   drops padding, border and background; fixed square box, no layout jump while it loads. */
+.vt-category--image {
+  padding: 0;
+  gap: var(--vt-space-1);
+  justify-content: flex-start;
+  min-height: 0;
+  background: transparent;
+  border-color: transparent;
+}
+
+.vt-category__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--vt-radius-xl);
+  background: var(--vt-surface-muted);
+}
+
+.vt-category--image .vt-category__count {
+  padding-inline: var(--vt-space-1);
+}
+
+.vt-category--image.vt-category--rail {
+  width: 112px;
+}
+
+.vt-category--image.vt-category--selected {
+  border-color: var(--vt-primary-text);
+}
+
 /* ── Combo card ────────────────────────────────────────────────────────── */
 .vt-combo__ribbon {
   display: flex;

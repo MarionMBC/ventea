@@ -94,6 +94,19 @@ describe('brand config', () => {
         })),
       },
     ],
+    ['category images that are not an object', { categoryImages: ['tenders.webp'] }],
+    ['a category image key that is not normalised', { categoryImages: { Tenders: 't.webp' } }],
+    ['a category image outside the brand folder', { categoryImages: { tenders: '../x.webp' } }],
+    ['an absolute category image path', { categoryImages: { tenders: '/etc/t.webp' } }],
+    ['a category image that is not an image', { categoryImages: { tenders: 'tenders.svg' } }],
+    [
+      'more than sixty category images',
+      {
+        categoryImages: Object.fromEntries(
+          Array.from({ length: 61 }, (_, i) => [`c${i}`, `c${i}.webp`]),
+        ),
+      },
+    ],
   ])('rejects %s', (_label, override) => {
     expect(() => parseBrandConfig({ ...valid, ...override })).toThrow(BrandConfigError);
   });
@@ -118,6 +131,22 @@ describe('brand config', () => {
       parseBrandConfig({ ...valid, contactEmail: 'hi@xn--bcher-kva.example' }).contactEmail,
     ).toBe('hi@xn--bcher-kva.example');
     expect(withLinks.delivery).toEqual([{ name: 'DoorDash', url: 'https://order.online/store/1' }]);
+  });
+
+  test('category images are optional and kept as declared', () => {
+    expect(parseBrandConfig(valid)).not.toHaveProperty('categoryImages');
+    expect(parseBrandConfig({ ...valid, categoryImages: {} })).not.toHaveProperty('categoryImages');
+    expect(
+      parseBrandConfig({ ...valid, categoryImages: { 'sliders-signature': 'categories/s.webp' } })
+        .categoryImages,
+    ).toEqual({ 'sliders-signature': 'categories/s.webp' });
+    expect(parseBrandConfig(readJson('brands/brand.carolina.json')).categoryImages).toMatchObject({
+      tenders: 'categories/tenders.webp',
+      'sliders-signature': 'categories/sliders-signature.webp',
+    });
+    expect(parseBrandConfig(readJson('brands/brand.demo-burgers.json'))).not.toHaveProperty(
+      'categoryImages',
+    );
   });
 
   test('Carolina links DoorDash and Uber Eats like its website and uses its own contact email', () => {
