@@ -1,0 +1,2 @@
+Ledger TASK-048: rama agentic/TASK-048-2026-12-17-carolina-puntos-configurables-en-square- @ 5c4d260 · main antes del merge: b91a35e
+revertir: git revert -m 1 decfc18 · re-aplicar tras revertir: git revert <hash-del-revert>
