@@ -37,13 +37,14 @@ JWT HS256 firmado con `JWT_SECRET`. Cada token lleva:
 - `kind`: `customer`, `staff` o `platform`. El de plataforma no lleva `tid` ni refresh (dura
   1 h): no abre rutas de marca, y los tokens de marca no abren las de plataforma (401).
 
-| Método      | Ruta                    | Quién                                                            |
-| ----------- | ----------------------- | ---------------------------------------------------------------- |
-| POST        | `/api/auth/register`    | público · acredita el bono de bienvenida                         |
-| POST        | `/api/auth/login`       | público · el mismo 401 para email inexistente y clave incorrecta |
-| POST        | `/api/auth/refresh`     | público · `{refreshToken}`, sirve para clientes y staff          |
-| GET · PATCH | `/api/me`               | cliente                                                          |
-| POST        | `/api/staff/auth/login` | público                                                          |
+| Método      | Ruta                    | Quién                                                                                                                             |
+| ----------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| POST        | `/api/auth/register`    | público · acredita el bono de bienvenida · 60/IP/h                                                                                |
+| POST        | `/api/auth/login`       | público · el mismo 401 para email inexistente y clave incorrecta · 120/IP/h                                                       |
+| POST        | `/api/auth/guest`       | público · checkout como invitado (sin clave ni puntos); 409 `ACCOUNT_EXISTS` si el email es de una cuenta · 60/IP/h y 500/marca/h |
+| POST        | `/api/auth/refresh`     | público · `{refreshToken}`, sirve para clientes y staff                                                                           |
+| GET · PATCH | `/api/me`               | cliente                                                                                                                           |
+| POST        | `/api/staff/auth/login` | público                                                                                                                           |
 
 No hay revocación del lado del servidor: cerrar sesión es descartar los tokens. Ver
 `.agent/decisions.md`.

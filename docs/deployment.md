@@ -27,6 +27,8 @@ instancia y una base por región.
 - **Medios y push** (TASK-016): volumen `media` y `PUSH_CREDENTIALS_KEY`, ver
   [abajo](#medios-de-las-marcas).
 - **Correos** (TASK-021): `SMTP_URL` y compañía, ver [abajo](#correos).
+- **Clientes de la app e invitados** (TASK-047): topes de registro, login y checkout como
+  invitado, y retención de invitados, ver [abajo](#clientes-de-la-app-e-invitados).
 
 ## Correos
 
@@ -152,6 +154,24 @@ directorio con dueño `node`, así que un volumen nuevo ya nace escribible. Los 
 - **Verificación tras desplegar:** subir una imagen desde Mi marca o el menú de una marca de
   prueba → asignarla a un ítem → `GET /api/menu` la muestra con URL absoluta → abrirla (200,
   `image/webp`) → `GET /api/tenant` trae `logoUrl`/`iconUrl` absolutos.
+
+## Clientes de la app e invitados
+
+Registro, login y checkout como invitado (`POST /api/auth/{register,login,guest}`) son públicos.
+Los topes cuentan por IP (una IPv6 por su prefijo /64, una IPv4 mapeada `::ffff:` como la IPv4) y
+viven en memoria, por proceso. Son holgados a propósito: muchos clientes del local salen por la
+misma IP (Wi-Fi del local, CGNAT del operador). Vacías = default.
+
+| Variable                                | Default | Qué es                                                                                                                                        |
+| --------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AUTH_REGISTER_RATE_LIMIT_PER_HOUR`     | `60`    | Registros de cliente por IP y hora (frena además la enumeración por el 409)                                                                   |
+| `AUTH_LOGIN_RATE_LIMIT_PER_HOUR`        | `120`   | Logins de cliente por IP y hora, válidos o no                                                                                                 |
+| `AUTH_GUEST_RATE_LIMIT_PER_HOUR`        | `60`    | Altas de invitado por IP y hora (cada alta es una fila de `customers`)                                                                        |
+| `AUTH_GUEST_TENANT_RATE_LIMIT_PER_HOUR` | `500`   | Altas de invitado por marca y hora: acota a quien rota IPs                                                                                    |
+| `GUEST_RETENTION_DAYS`                  | `30`    | Invitados SIN pedidos más viejos que esto se borran cada hora (con el job de correos de ciclo de vida, `MAIL_SCHEDULER_ENABLED`). `0` = nunca |
+
+Los invitados con pedidos no se borran: el pedido es del local. Si el local ve 429 en horas
+pico, subir el tope por IP (no apagarlo).
 
 ## Cobro de suscripciones
 
