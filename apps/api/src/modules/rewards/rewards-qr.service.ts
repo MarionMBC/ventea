@@ -149,7 +149,7 @@ export class RewardsQrService {
           throw qrError(
             ForbiddenException,
             'QR_GUEST_NOT_ALLOWED',
-            'Crea una cuenta para sumar puntos con el QR',
+            'Crea una cuenta para sumar puntos con el QR.',
           );
         }
 

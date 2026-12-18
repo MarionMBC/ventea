@@ -254,7 +254,7 @@ describe('QR de puntos del mostrador (TASK-048)', () => {
     const response = await claim(guest.accessToken, tokenOf(await currentQr())).expect(403);
     expect(response.body).toMatchObject({
       code: 'QR_GUEST_NOT_ALLOWED',
-      message: 'Crea una cuenta para sumar puntos con el QR',
+      message: 'Crea una cuenta para sumar puntos con el QR.',
     });
     expect(await prisma.rewardLedgerEntry.count({ where: { customerId: guest.customer.id } })).toBe(
       0,
