@@ -56,8 +56,14 @@ export type RewardProgram = z.infer<typeof rewardProgramSchema>;
 
 // ─── QR del mostrador (TASK-048) ──────────────────────────────────────────────
 
-/** Segundos que vale cada QR del mostrador: el panel lo renueva solo. */
-export const REWARDS_QR_WINDOW_SECONDS = 60;
+/**
+ * Segundos que vale cada QR del mostrador por defecto (la API lo cambia con
+ * `REWARDS_QR_WINDOW_SECONDS`): el panel lo renueva solo. Corto: una foto del QR deja de valer
+ * enseguida (el reclamo acepta además la ventana anterior).
+ */
+export const REWARDS_QR_WINDOW_SECONDS = 30;
+/** Tope de puntos por escanear el QR (una vez por día): más es un error de tipeo. */
+export const REWARDS_QR_MAX_POINTS = 1_000_000;
 /** Tope del token: lo que no entra es basura, no un QR de Ventea. */
 export const REWARDS_QR_TOKEN_MAX = 512;
 

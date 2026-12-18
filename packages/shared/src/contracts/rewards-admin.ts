@@ -5,7 +5,7 @@ import {
   REWARD_LEDGER_REASON,
   REWARDS_CONFIG_SOURCE,
 } from '../domain/enums.js';
-import { REWARDS_QR_WINDOW_SECONDS, rewardProgramSchema } from './rewards.js';
+import { REWARDS_QR_MAX_POINTS, rewardProgramSchema } from './rewards.js';
 
 /**
  * Programa de puntos desde el panel (TASK-023, `/api/staff/rewards/*`, solo el dueño):
@@ -35,7 +35,7 @@ export const updateRewardProgramSchema = z.strictObject({
   redemptionValueCents: z.number().int().min(0).max(REWARDS_MAX_CENTS),
   minPointsToRedeem: z.number().int().min(0).max(REWARDS_MAX_POINTS),
   signupBonusPoints: z.number().int().min(0).max(REWARDS_MAX_POINTS),
-  qrScanPoints: z.number().int().min(0).max(REWARDS_MAX_POINTS).optional(),
+  qrScanPoints: z.number().int().min(0).max(REWARDS_QR_MAX_POINTS).optional(),
 });
 
 // ─── Catálogo ────────────────────────────────────────────────────────────────
@@ -93,7 +93,9 @@ export const staffRewardsSchema = z.object({
 
 /**
  * `GET /api/staff/rewards/qr` (TASK-048, cualquier staff del local): el QR vigente del mostrador.
- * Con el programa apagado o sin puntos por QR, `enabled: false` y sin token.
+ * Con el programa apagado o sin puntos por QR, `enabled: false` y sin token; `squareItemName`
+ * dice el ítem de Square donde se fijan los puntos del QR cuando los manda Square
+ * (`configSource: 'square'`), si no `null`.
  */
 export const rewardQrSchema = z.discriminatedUnion('enabled', [
   z.object({
@@ -102,9 +104,17 @@ export const rewardQrSchema = z.discriminatedUnion('enabled', [
     points: z.number().int().positive(),
     /** Cuándo deja de valer este QR para generar el siguiente (el reclamo acepta 1 ventana más). */
     expiresAt: z.coerce.date(),
-    windowSeconds: z.literal(REWARDS_QR_WINDOW_SECONDS),
+    /**
+     * Milisegundos que le quedan a este QR según el reloj del servidor: el panel programa el
+     * siguiente con esto y no con su propio reloj (una tablet atrasada pediría tarde).
+     */
+    expiresInMs: z.number().int().nonnegative(),
+    windowSeconds: z.number().int().positive(),
   }),
-  z.object({ enabled: z.literal(false) }),
+  z.object({
+    enabled: z.literal(false),
+    squareItemName: z.string().nullable().default(null),
+  }),
 ]);
 
 // ─── Clientes y libro ────────────────────────────────────────────────────────
