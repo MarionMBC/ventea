@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { Product } from '../../types/product';
 import { buildCartLine, cartSubtotalCents, toOrderLines, withQuantity } from '../cartLine';
 import {
+  canRedeemPoints,
   defaultOptionIds,
   invalidGroups,
   lineTotalCents,
@@ -132,6 +133,13 @@ describe('points redemption', () => {
     expect(
       pointsToRedeem(5000, { ...program, redemptionValueCents: 5, minPointsToRedeem: 0 }, 1291),
     ).toBe(259);
+  });
+
+  test('a point worth 0 means no redeeming (TASK-052: no "Point value" in Square)', () => {
+    expect(canRedeemPoints(program)).toBe(true);
+    expect(canRedeemPoints({ ...program, redemptionValueCents: 0 })).toBe(false);
+    expect(canRedeemPoints({ ...program, isEnabled: false })).toBe(false);
+    expect(pointsToRedeem(5000, { ...program, redemptionValueCents: 0 }, 1290)).toBe(0);
   });
 
   test('the discount is capped at the subtotal', () => {

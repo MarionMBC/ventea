@@ -51,6 +51,15 @@ export const invalidGroups = (product: Product, optionIds: string[]): ProductOpt
   });
 
 /**
+ * The brand lets customers pay with points: programme on and a point worth
+ * something. A brand whose point is worth 0 (with Square, no "Point value"
+ * variation) still earns points but shows no points section at checkout.
+ */
+export const canRedeemPoints = (
+  program: Pick<RewardProgram, 'isEnabled' | 'redemptionValueCents'>,
+): boolean => program.isEnabled && program.redemptionValueCents > 0;
+
+/**
  * Points to redeem when the guest switches "use my points" on: enough to cover
  * the subtotal and no more (the API caps the discount at the subtotal, so any
  * extra point would be burnt for nothing), never more than the balance, and 0
@@ -61,7 +70,7 @@ export const pointsToRedeem = (
   program: Pick<RewardProgram, 'isEnabled' | 'redemptionValueCents' | 'minPointsToRedeem'>,
   subtotalCents: number,
 ): number => {
-  if (!program.isEnabled || program.redemptionValueCents <= 0 || subtotalCents <= 0) return 0;
+  if (!canRedeemPoints(program) || subtotalCents <= 0) return 0;
   const needed = Math.ceil(subtotalCents / program.redemptionValueCents);
   const points = Math.min(balance, needed);
   return points >= Math.max(1, program.minPointsToRedeem) ? points : 0;
