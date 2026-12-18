@@ -69,6 +69,11 @@ export interface Customer {
   firstName: string | null;
   lastName: string | null;
   phone: string | null;
+  /**
+   * Guest checkout session (TASK-047): no password and no points; `email` is
+   * the contact email. Optional: a session saved before it existed is an account.
+   */
+  isGuest?: boolean;
 }
 
 export interface RegisterInput {
@@ -78,6 +83,17 @@ export interface RegisterInput {
   /** 1 to 80 characters. */
   firstName: string;
   lastName: string;
+  /** 5 to 30 characters when present. */
+  phone?: string;
+}
+
+/** Guest checkout (TASK-047): who to contact about the order; no password. */
+export interface GuestCheckoutInput {
+  /** 1 to 80 characters. */
+  firstName: string;
+  /** 1 to 80 characters when present. */
+  lastName?: string;
+  email: string;
   /** 5 to 30 characters when present. */
   phone?: string;
 }

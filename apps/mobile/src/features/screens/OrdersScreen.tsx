@@ -10,6 +10,7 @@ import { BackHeader } from '../../components/navigation/AppHeader';
 import { t } from '../../i18n';
 import { useAuth } from '../auth/authContext';
 import { isActiveOrder, mapOrder } from '../orders/mapOrder';
+import { useReorder } from '../orders/useReorder';
 import { useMenu } from '../menu/useMenu';
 import { useResource } from '../useResource';
 import { ScreenShell } from './ScreenShell';
@@ -26,6 +27,8 @@ export interface OrdersScreenProps {
   onBack?: () => void;
   onTrack?: (orderId: string) => void;
   onOpenMenu?: () => void;
+  /** Where "Reorder" lands once the order is in the cart. */
+  onOpenCart?: () => void;
   onSignIn?: () => void;
 }
 
@@ -40,6 +43,7 @@ export const OrdersScreen = ({
   onBack,
   onTrack,
   onOpenMenu,
+  onOpenCart,
   onSignIn,
 }: OrdersScreenProps) => {
   const { isAuthenticated } = useAuth();
@@ -51,6 +55,7 @@ export const OrdersScreen = ({
   });
   useIonViewWillEnter(() => orders.reload());
   const { findProduct } = useMenu();
+  const { reorder, pendingId, busy } = useReorder(onOpenCart);
 
   const visible = (orders.data ?? [])
     .filter((order) => (filter === 'active' ? isActiveOrder(order) : !isActiveOrder(order)))
@@ -107,7 +112,18 @@ export const OrdersScreen = ({
             ) : (
               <div className="vt-stack-3">
                 {visible.map((order) => (
-                  <OrderCard key={order.id} order={order} onDetails={() => onTrack?.(order.id)} />
+                  <OrderCard
+                    key={order.id}
+                    order={order}
+                    onDetails={() => onTrack?.(order.id)}
+                    onReorder={() => {
+                      /* The raw order keeps the option ids the card view drops. */
+                      const raw = orders.data?.find((candidate) => candidate.id === order.id);
+                      if (raw) void reorder(raw);
+                    }}
+                    reordering={pendingId === order.id}
+                    reorderDisabled={busy}
+                  />
                 ))}
               </div>
             )}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import App from './App';
 import { resetMenuCache } from './features/menu/useMenu';
 
@@ -31,6 +31,24 @@ test('checkout without a session goes to the login, keeping the way back', async
   expect(await screen.findByText('Welcome back', {}, BOOT)).toBeInTheDocument();
   expect(window.location.pathname).toBe('/login');
   expect(new URLSearchParams(window.location.search).get('redirect')).toBe('/checkout');
+});
+
+test('TASK-047: on the way to checkout the login offers guest checkout, and back to checkout', async () => {
+  window.localStorage.clear();
+  window.history.pushState({}, '', '/checkout');
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Continue as guest' }, BOOT));
+  expect(await screen.findByText('Order as a guest', {}, BOOT)).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/guest');
+  expect(new URLSearchParams(window.location.search).get('redirect')).toBe('/checkout');
+});
+
+test('TASK-047: the login for orders or profile does not offer guest checkout', async () => {
+  window.localStorage.clear();
+  window.history.pushState({}, '', '/login?redirect=%2Forders');
+  render(<App />);
+  expect(await screen.findByText('Welcome back', {}, BOOT)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Continue as guest' })).toBeNull();
 });
 
 test('a network error on the menu shows a retry, never a blank screen', async () => {

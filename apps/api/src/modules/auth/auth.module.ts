@@ -2,10 +2,12 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 
+import { RateLimitGuard, RateLimitStore } from '@/modules/platform/rate-limit.guard';
 import { RewardsModule } from '@/modules/rewards/rewards.module';
 
 import { AuthController, StaffAuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { GuestRetention } from './guest-retention.service';
 import { assertJwtSecret, TokenService } from './token.service';
 
 /**
@@ -33,7 +35,7 @@ import { assertJwtSecret, TokenService } from './token.service';
     }),
   ],
   controllers: [AuthController, StaffAuthController],
-  providers: [AuthService, TokenService],
-  exports: [TokenService, AuthService],
+  providers: [AuthService, TokenService, GuestRetention, RateLimitStore, RateLimitGuard],
+  exports: [TokenService, AuthService, GuestRetention],
 })
 export class AuthModule {}

@@ -74,9 +74,6 @@ export const es: Record<MessageKey, string> = {
   'home.deals': 'Ofertas',
   'home.fromMenu': 'Del menú',
   'home.seeMenu': 'Ver menú',
-  'delivery.title': 'Delivery',
-  'delivery.caption': '¿Lo quieres a domicilio? Pídelo con nuestros socios de delivery.',
-  'delivery.open': '{name} (se abre en tu navegador)',
   'menu.searchLabel': 'Buscar en el menú',
   'menu.searchPlaceholder': 'Buscar en el menú',
   'menu.all': 'Todo',
@@ -112,7 +109,9 @@ export const es: Record<MessageKey, string> = {
   'cart.itemsOne': '{count} producto',
   'cart.itemsOther': '{count} productos',
   'cart.qty': 'Cant. {count}',
-  'cart.pickupNote': 'Por ahora solo retiro en local. Puedes usar tus puntos al confirmar.',
+  'cart.pickupNote':
+    'Los pedidos son para retirar en el local. Puedes usar tus puntos al confirmar.',
+  'cart.pickupNoteGuest': 'Los pedidos son para retirar en el local.',
 
   'checkout.title': 'Confirmar pedido',
   'checkout.signIn': 'Inicia sesión para hacer tu pedido y ganar puntos.',
@@ -152,6 +151,7 @@ export const es: Record<MessageKey, string> = {
   'checkout.payOnline': 'Paga en línea con Square',
   'checkout.payOnlineDescription':
     'Pagas en la página segura de Square; la app nunca ve tu tarjeta. El restaurante prepara tu pedido cuando está pagado.',
+  'checkout.payMethods': 'Apple Pay, Google Pay o tarjeta',
   'checkout.points.title': 'Puntos',
   'checkout.points.toggle': 'Usar mis puntos',
   'checkout.points.redeeming': 'Canjeas {points} puntos en este pedido.',
@@ -198,6 +198,15 @@ export const es: Record<MessageKey, string> = {
   'order.reference': 'Pedido #{code}',
   'order.details': 'Detalle',
   'order.reorder': 'Repetir',
+  'order.orderAgain': 'Pedir de nuevo',
+  'order.reordering': 'Agregando al carrito',
+  'reorder.addedOne': 'Agregamos {count} producto a tu carrito.',
+  'reorder.addedOther': 'Agregamos {count} productos a tu carrito.',
+  'reorder.skippedOne': '{count} producto de ese pedido ya no está disponible.',
+  'reorder.skippedOther': '{count} productos de ese pedido ya no están disponibles.',
+  'reorder.nothingAvailable': 'Los productos de ese pedido ya no están disponibles.',
+  'reorder.alreadyInCart': 'Esos productos ya están en tu carrito en la cantidad máxima.',
+  'reorder.menuError': 'No pudimos cargar el menú. Inténtalo de nuevo.',
   'order.yourOrder': 'Tu pedido',
   'order.signIn': 'Inicia sesión para seguir tu pedido.',
   'order.noneSelected': 'Ningún pedido seleccionado',
@@ -263,6 +272,12 @@ export const es: Record<MessageKey, string> = {
   'auth.phoneInvalid': 'Ingresa un teléfono completo.',
   'auth.passwordTooShort': 'Usa al menos {count} caracteres.',
   'auth.passwordHint': 'Al menos {count} caracteres.',
+  'auth.continueAsGuest': 'Continuar como invitado',
+  'auth.continuingAsGuest': 'Continuando',
+  'auth.guestTitle': 'Pedir como invitado',
+  'auth.guestIntro':
+    'Deja tu nombre y correo para que el restaurante pueda contactarte por este pedido. Sin contraseña.',
+  'auth.guestFailed': 'No pudimos seguir como invitado',
   'profile.title': 'Perfil',
   'profile.signIn': 'Inicia sesión para ver tus puntos y tus pedidos.',
   'profile.orders': 'Historial de pedidos',
@@ -281,6 +296,15 @@ export const es: Record<MessageKey, string> = {
   'profile.delete.activeOrder':
     'Tienes un pedido en curso. Podrás borrar tu cuenta cuando se complete o se cancele.',
   'profile.delete.error': 'No pudimos borrar tu cuenta. Intenta de nuevo.',
+  'profile.guest.title': 'Estás pidiendo como invitado',
+  'profile.guest.description':
+    'Crea una cuenta para ganar puntos en tus próximos pedidos. Si creas una cuenta o cierras sesión, este dispositivo olvida tus pedidos como invitado: deja de seguirlos y no te llegará el aviso de «listo».',
+  'profile.guest.leaveTitle': '¿Salir de tu sesión de invitado?',
+  'profile.guest.leaveActive':
+    'Tienes un pedido en curso. Si continúas, este dispositivo deja de seguirlo y no te llegará el aviso de «listo». El restaurante lo prepara igual.',
+  'profile.guest.leaveUnknown':
+    'No pudimos revisar tus pedidos. Si tienes uno en curso, este dispositivo deja de seguirlo y no te llegará el aviso de «listo». El restaurante lo prepara igual.',
+  'profile.guest.stay': 'Seguir como invitado',
   'legal.updated': 'Última actualización: {date}',
   'auth.legalConsent.before': 'Al crear tu cuenta aceptas los ',
   'auth.legalConsent.and': ' y la ',

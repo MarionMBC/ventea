@@ -83,9 +83,6 @@ export const en = {
   'home.deals': 'Deals',
   'home.fromMenu': 'From the menu',
   'home.seeMenu': 'See menu',
-  'delivery.title': 'Delivery',
-  'delivery.caption': 'Want it delivered? Order through our delivery partners.',
-  'delivery.open': '{name} (opens in your browser)',
   'menu.searchLabel': 'Search the menu',
   'menu.searchPlaceholder': 'Search the menu',
   'menu.all': 'All',
@@ -124,7 +121,8 @@ export const en = {
   'cart.itemsOne': '{count} item',
   'cart.itemsOther': '{count} items',
   'cart.qty': 'Qty {count}',
-  'cart.pickupNote': 'Pickup only for now. Points can be used at checkout.',
+  'cart.pickupNote': 'Orders are for pickup. Points can be used at checkout.',
+  'cart.pickupNoteGuest': 'Orders are for pickup.',
 
   // Checkout
   'checkout.title': 'Checkout',
@@ -166,6 +164,7 @@ export const en = {
   'checkout.payOnline': 'Pay online with Square',
   'checkout.payOnlineDescription':
     'You pay on Square’s secure page; the app never sees your card. The restaurant starts your order once it is paid.',
+  'checkout.payMethods': 'Apple Pay, Google Pay or card',
   'checkout.points.title': 'Points',
   'checkout.points.toggle': 'Use my points',
   'checkout.points.redeeming': 'Redeeming {points} points on this order.',
@@ -213,6 +212,15 @@ export const en = {
   'order.reference': 'Order #{code}',
   'order.details': 'Details',
   'order.reorder': 'Reorder',
+  'order.orderAgain': 'Order again',
+  'order.reordering': 'Adding to your cart',
+  'reorder.addedOne': 'Added {count} item to your cart.',
+  'reorder.addedOther': 'Added {count} items to your cart.',
+  'reorder.skippedOne': '{count} item from that order is no longer available.',
+  'reorder.skippedOther': '{count} items from that order are no longer available.',
+  'reorder.nothingAvailable': 'The items from that order are no longer available.',
+  'reorder.alreadyInCart': 'Those items are already in your cart at the maximum quantity.',
+  'reorder.menuError': 'We could not load the menu. Try again.',
   'order.yourOrder': 'Your order',
   'order.signIn': 'Sign in to follow your order.',
   'order.noneSelected': 'No order selected',
@@ -278,6 +286,12 @@ export const en = {
   'auth.phoneInvalid': 'Enter a full phone number.',
   'auth.passwordTooShort': 'Use at least {count} characters.',
   'auth.passwordHint': 'At least {count} characters.',
+  'auth.continueAsGuest': 'Continue as guest',
+  'auth.continuingAsGuest': 'Continuing',
+  'auth.guestTitle': 'Order as a guest',
+  'auth.guestIntro':
+    'Leave your name and email so the restaurant can reach you about this order. No password needed.',
+  'auth.guestFailed': 'Could not continue as a guest',
   'profile.title': 'Profile',
   'profile.signIn': 'Sign in to see your points and your orders.',
   'profile.orders': 'Order history',
@@ -296,6 +310,15 @@ export const en = {
   'profile.delete.activeOrder':
     'You have an order in progress. You can delete your account once it is completed or cancelled.',
   'profile.delete.error': 'We couldn’t delete your account. Try again.',
+  'profile.guest.title': 'You are ordering as a guest',
+  'profile.guest.description':
+    'Create an account to earn points on your next orders. Creating an account or signing out makes this device forget your guest orders: it stops following them and you will not get the “order ready” notification.',
+  'profile.guest.leaveTitle': 'Leave your guest session?',
+  'profile.guest.leaveActive':
+    'You have an order in progress. If you continue, this device stops following it and you will not get the “order ready” notification. The restaurant still prepares it.',
+  'profile.guest.leaveUnknown':
+    'We could not check your orders. If you have one in progress, this device stops following it and you will not get the “order ready” notification. The restaurant still prepares it.',
+  'profile.guest.stay': 'Stay as a guest',
   'legal.updated': 'Last updated: {date}',
   'auth.legalConsent.before': 'By creating an account you accept the ',
   'auth.legalConsent.and': ' and the ',

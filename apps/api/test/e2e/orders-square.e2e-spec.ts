@@ -277,6 +277,33 @@ describe('Pedidos de la app pagados con Square (TASK-038)', () => {
     });
   });
 
+  it('TASK-047: pedido de invitado → link con Apple/Google Pay y su email de contacto', async () => {
+    const session = await http()
+      .post('/api/auth/guest')
+      .set('X-Tenant-Slug', tenant.slug)
+      .send({ firstName: 'Leo', email: 'leo.guest@example.com', phone: '803-555-0199' })
+      .expect(201);
+    const token = (session.body as { accessToken: string }).accessToken;
+    const order = orderSchema.parse((await placeOrder(token).expect(201)).body);
+    expect(order.status).toBe('pending_payment');
+
+    const body = square.linkBodies.at(-1) as {
+      idempotency_key: string;
+      order: { fulfillments: { pickup_details: { recipient: unknown } }[] };
+      checkout_options: Record<string, unknown>;
+    };
+    expect(body.idempotency_key).toBe(`app-link-${order.id}`);
+    expect(body.checkout_options.accepted_payment_methods).toEqual({
+      apple_pay: true,
+      google_pay: true,
+    });
+    expect(body.order.fulfillments[0]!.pickup_details.recipient).toEqual({
+      display_name: 'Leo',
+      email_address: 'leo.guest@example.com',
+      phone_number: '+18035550199',
+    });
+  });
+
   describe('CA2 — webhook firmado', () => {
     let token: string;
     let order: Order;

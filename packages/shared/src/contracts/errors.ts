@@ -33,6 +33,8 @@ export const planLimitSchema = z.object({
  * - QR del mostrador (TASK-048, `POST /api/rewards/qr/claim`): `QR_INVALID` (400, no es un QR
  *   de la marca), `QR_EXPIRED` (400, QR viejo: escanear el de la pantalla), `QR_DISABLED` (409,
  *   la marca no da puntos por QR), `QR_ALREADY_CLAIMED_TODAY` (409, uno por día).
+ * - `ACCOUNT_EXISTS` (409): checkout como invitado con el email de una cuenta (TASK-047); la app
+ *   ofrece iniciar sesión.
  */
 export const API_ERROR_CODE = [
   'plan_limit',
@@ -44,6 +46,7 @@ export const API_ERROR_CODE = [
   'QR_EXPIRED',
   'QR_DISABLED',
   'QR_ALREADY_CLAIMED_TODAY',
+  'ACCOUNT_EXISTS',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODE)[number];
 

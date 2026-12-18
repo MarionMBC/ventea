@@ -22,6 +22,7 @@ import type { ApiOrder } from '../../api/types';
 import { paymentOutcome } from '../orders/placeOrder';
 import { cancelUnlessPaid } from '../orders/unpaidOrder';
 import { useMenu } from '../menu/useMenu';
+import { useReorder } from '../orders/useReorder';
 import { useResource } from '../useResource';
 import { ScreenShell } from './ScreenShell';
 import { RetryState, SignInState } from './ScreenStates';
@@ -31,6 +32,8 @@ export interface OrderTrackingScreenProps {
   orderId?: string;
   embedded?: boolean;
   onBack?: () => void;
+  /** Where "Order again" lands once the order is in the cart. */
+  onOpenCart?: () => void;
   onSignIn?: () => void;
 }
 
@@ -53,6 +56,7 @@ export const OrderTrackingScreen = ({
   orderId,
   embedded = false,
   onBack,
+  onOpenCart,
   onSignIn,
 }: OrderTrackingScreenProps) => {
   const { isAuthenticated } = useAuth();
@@ -100,6 +104,7 @@ export const OrderTrackingScreen = ({
   });
 
   const { findProduct } = useMenu();
+  const { reorder, busy: reordering } = useReorder(onOpenCart);
   const order = resource.data ? mapOrder(resource.data, findProduct) : undefined;
   /* Ticks only while a time limit can still run out, so the button disappears by itself. */
   const clock = useClock(Boolean(order?.cancellable && cancellation?.windowMinutes != null));
@@ -156,6 +161,8 @@ export const OrderTrackingScreen = ({
 
   const awaitingPayment = order.status === 'awaitingPayment';
   const canCancel = awaitingPayment || canCancelNow(order, cancellation, clock);
+  /* A picked-up order can be placed again in one tap. */
+  const canReorder = order.status === 'delivered';
 
   /** Tells what the payment check found once the order is no longer waiting for payment. */
   const showChecked = (checked: Pick<ApiOrder, 'code' | 'status'>) => {
@@ -238,6 +245,19 @@ export const OrderTrackingScreen = ({
                 {t('order.payNow')}
               </Button>
             )}
+          </StickyActionArea>
+        ) : canReorder && resource.data ? (
+          <StickyActionArea>
+            <Button
+              variant="primary"
+              size="md"
+              block
+              loading={reordering}
+              loadingLabel={t('order.reordering')}
+              onClick={() => resource.data && void reorder(resource.data)}
+            >
+              {t('order.orderAgain')}
+            </Button>
           </StickyActionArea>
         ) : undefined
       }
