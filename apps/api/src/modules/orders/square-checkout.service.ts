@@ -4,6 +4,7 @@ import { SquareSyncService } from '@/modules/square/square-sync.service';
 import {
   SQUARE_CLIENT,
   SquareApiError,
+  type SquareAcceptedPaymentMethods,
   type SquareClient,
   type SquareOrder,
 } from '@/modules/square/square.client';
@@ -32,6 +33,15 @@ export function providerUnavailable(): BadGatewayException {
     code: 'PAYMENT_PROVIDER_UNAVAILABLE',
   });
 }
+
+/**
+ * Billeteras habilitadas en la página de pago (TASK-047): Apple Pay en Safari/iOS y Google Pay
+ * en Chrome/Android, además de tarjeta. Square las muestra solo donde el dispositivo las admite.
+ */
+export const ACCEPTED_PAYMENT_METHODS: SquareAcceptedPaymentMethods = {
+  apple_pay: true,
+  google_pay: true,
+};
 
 /** Resultado del cobro según Square. */
 export type SquarePaymentState = 'paid' | 'unpaid' | 'missing';
@@ -80,7 +90,16 @@ export class SquareCheckoutService {
       where: { tenantId, id: orderId },
       include: {
         tenant: { select: { name: true, currency: true } },
-        customer: { select: { firstName: true, lastName: true, email: true, phone: true } },
+        customer: {
+          select: {
+            firstName: true,
+            lastName: true,
+            email: true,
+            phone: true,
+            isGuest: true,
+            contactEmail: true,
+          },
+        },
         lines: {
           where: { tenantId },
           include: {
@@ -147,7 +166,8 @@ export class SquareCheckoutService {
       [order.customer?.firstName, order.customer?.lastName].filter(Boolean).join(' ').trim() ||
       'App customer';
     const phone = e164(order.customer?.phone);
-    const email = order.customer?.email;
+    // Invitado (TASK-047): su `email` es interno; el recibo va al de contacto.
+    const email = order.customer?.isGuest ? order.customer.contactEmail : order.customer?.email;
     const created = await this.call(() =>
       this.square.createPaymentLink({
         idempotency_key: `app-link-${order.id}`,
@@ -177,6 +197,7 @@ export class SquareCheckoutService {
         },
         checkout_options: {
           ask_for_shipping_address: false,
+          accepted_payment_methods: ACCEPTED_PAYMENT_METHODS,
           ...(this.settings.publicApiUrl
             ? {
                 redirect_url: `${this.settings.publicApiUrl}/api/payments/square/return?order=${order.id}`,

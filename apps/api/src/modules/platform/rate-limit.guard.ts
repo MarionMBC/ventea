@@ -1,3 +1,5 @@
+import { isIPv4, isIPv6 } from 'node:net';
+
 import {
   HttpException,
   HttpStatus,
@@ -63,7 +65,8 @@ export class RateLimitStore {
  * Anti-abuso de las rutas públicas de plataforma (registro, login de plataforma). Cuenta
  * TODO intento, válido o no: también frena a quien prueba slugs o claves.
  *
- * La IP es `req.ip`: detrás de Traefik, con `trust proxy` (main.ts), es la del cliente.
+ * La IP es `req.ip`: detrás de Traefik, con `trust proxy` (main.ts), es la del cliente. Una IPv6
+ * cuenta por su prefijo /64 (ver `ipRateLimitKey`).
  */
 @Injectable()
 export class RateLimitGuard implements CanActivate {
@@ -135,7 +138,42 @@ function rateLimitMessage(key: RateLimitOptions['key']): string {
 }
 
 function ipKey(request: Request): string {
-  return request.ip ?? request.socket.remoteAddress ?? 'unknown';
+  return ipRateLimitKey(request.ip ?? request.socket.remoteAddress ?? 'unknown');
+}
+
+/**
+ * Clave de rate limit de una IP. IPv4 (y la IPv4 mapeada `::ffff:a.b.c.d`, que es la misma
+ * conexión) cuenta por dirección. IPv6 cuenta por su prefijo /64: un ISP le da a cada cliente
+ * al menos un /64 y rotar direcciones dentro de él es gratis, así que contar por dirección no
+ * frena a nadie. Lo que no es IP (socket raro) se cuenta tal cual.
+ */
+export function ipRateLimitKey(raw: string): string {
+  // La zona (`fe80::1%eth0`) no es parte de la dirección.
+  const ip = raw.split('%')[0]!;
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(ip);
+  if (mapped && isIPv4(mapped[1]!)) return mapped[1]!;
+  if (isIPv4(ip)) return ip;
+  if (!isIPv6(ip)) return raw;
+  const groups = expandIPv6(ip);
+  return `${groups.slice(0, 4).join(':')}::/64`;
+}
+
+/** Los 8 grupos de 16 bits de una IPv6 válida, en hex sin ceros a la izquierda. */
+function expandIPv6(ip: string): string[] {
+  let address = ip.toLowerCase();
+  // Cola IPv4 (`64:ff9b::1.2.3.4`): pasa a dos grupos hex.
+  const tail = /(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(address);
+  if (tail) {
+    const [a, b, c, d] = tail.slice(1).map(Number) as [number, number, number, number];
+    address = `${address.slice(0, tail.index)}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
+  }
+  const [head = '', rest] = address.split('::');
+  const left = head ? head.split(':') : [];
+  const right = rest ? rest.split(':') : [];
+  const missing = rest === undefined ? 0 : 8 - left.length - right.length;
+  return [...left, ...Array<string>(missing).fill('0'), ...right].map((group) =>
+    Number.parseInt(group, 16).toString(16),
+  );
 }
 
 function principalKey(request: Request): string {

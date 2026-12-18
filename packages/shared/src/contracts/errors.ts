@@ -30,6 +30,8 @@ export const planLimitSchema = z.object({
  * - `PAYMENT_PROVIDER_UNAVAILABLE` (502): Square no respondió; no quedó pedido.
  * - `ORDER_ALREADY_PAID` (409): se pidió cancelar un pedido que Square ya cobró.
  * - `SQUARE_MANAGED_MENU`: alta de ítem o categoría con el menú administrado en Square (TASK-037).
+ * - `ACCOUNT_EXISTS` (409): checkout como invitado con el email de una cuenta (TASK-047); la app
+ *   ofrece iniciar sesión.
  */
 export const API_ERROR_CODE = [
   'plan_limit',
@@ -37,6 +39,7 @@ export const API_ERROR_CODE = [
   'PAYMENT_PROVIDER_UNAVAILABLE',
   'ORDER_ALREADY_PAID',
   'SQUARE_MANAGED_MENU',
+  'ACCOUNT_EXISTS',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODE)[number];
 

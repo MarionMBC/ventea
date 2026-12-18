@@ -71,8 +71,10 @@ const mockApi = ({
   created,
   createStatus = 201,
   refreshed = order('confirmed', { paymentStatus: 'paid' }),
+  pointsEnabled = false,
 }: {
   onlinePayment: 'square' | null;
+  pointsEnabled?: boolean;
   created: unknown;
   createStatus?: number;
   refreshed?: unknown;
@@ -109,7 +111,7 @@ const mockApi = ({
             appDisplayName: null,
           },
           rewardProgram: {
-            isEnabled: false,
+            isEnabled: pointsEnabled,
             pointsPerCurrencyUnit: 1,
             redemptionValueCents: 1,
             minPointsToRedeem: 100,
@@ -239,6 +241,8 @@ describe('checkout with online payment (TASK-039)', () => {
     const { onPlaceOrder } = renderCheckout();
 
     expect(await screen.findByText('Pay online with Square')).toBeInTheDocument();
+    /* TASK-047: the wallets Square's page offers, next to the pay button. */
+    expect(screen.getByText('Apple Pay, Google Pay or card')).toBeInTheDocument();
     /* TASK-049: with Square the guest is never offered paying at the counter. */
     expect(screen.queryByText('Pay at pickup')).toBeNull();
     const pay = await screen.findByRole('button', { name: PAY });
@@ -339,5 +343,43 @@ describe('checkout with online payment (TASK-039)', () => {
     expect(await screen.findByRole('button', { name: /Retry/ })).toBeInTheDocument();
     expect(checkoutAttempts.pending('c-1')).not.toBeNull();
     expect(browser.open).not.toHaveBeenCalled();
+  });
+});
+
+describe('checkout of a guest (TASK-047)', () => {
+  const signInAs = (isGuest: boolean) =>
+    act(() =>
+      sessionStore.set({
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        customer: {
+          id: 'g-1',
+          email: 'leo@example.com',
+          firstName: 'Leo',
+          lastName: null,
+          phone: null,
+          isGuest,
+        },
+      }),
+    );
+
+  test('a guest gets no points section and no balance read, even with a points programme', async () => {
+    signInAs(true);
+    const { calls } = mockApi({ onlinePayment: 'square', created: null, pointsEnabled: true });
+    renderCheckout();
+
+    expect(await screen.findByRole('button', { name: PAY })).toBeInTheDocument();
+    expect(screen.getByText('Apple Pay, Google Pay or card')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Points' })).toBeNull();
+    expect(calls).not.toContain('GET /api/rewards/balance');
+  });
+
+  test('an account with the same programme does see its points', async () => {
+    signInAs(false);
+    const { calls } = mockApi({ onlinePayment: 'square', created: null, pointsEnabled: true });
+    renderCheckout();
+
+    expect(await screen.findByRole('heading', { name: 'Points' })).toBeInTheDocument();
+    expect(calls).toContain('GET /api/rewards/balance');
   });
 });

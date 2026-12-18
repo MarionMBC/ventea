@@ -6,6 +6,7 @@ import type {
   RegisterDeviceInput,
   CreateOrderInput,
   Customer,
+  GuestCheckoutInput,
   Location,
   LoginInput,
   PublicMenu,
@@ -29,6 +30,9 @@ export const register = (input: RegisterInput) =>
   api.post<AuthResponse>('/api/auth/register', input, PUBLIC);
 export const login = (input: LoginInput) =>
   api.post<AuthResponse>('/api/auth/login', input, PUBLIC);
+/** Guest checkout (TASK-047): a session of its own, answered like the login; 409 if the email has an account. */
+export const guestCheckout = (input: GuestCheckoutInput) =>
+  api.post<AuthResponse>('/api/auth/guest', input, PUBLIC);
 
 /* Customer */
 export const getMe = (signal?: AbortSignal) => api.get<Customer>('/api/me', { signal });

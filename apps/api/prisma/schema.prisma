@@ -621,6 +621,11 @@ model Customer {
   /// Habilitó desbloqueo biométrico en algún dispositivo (el secreto vive en el device, no acá).
   biometricEnabled Boolean   @default(false)
   emailVerifiedAt  DateTime?
+  /// Checkout como invitado (TASK-047): sin contraseña ni puntos. Su `email` es interno y único
+  /// (`guest-<uuid>@guest.invalid`): nadie entra con él ni choca con una cuenta real.
+  isGuest          Boolean   @default(false)
+  /// Email de contacto que dejó el invitado (recibo de Square). Solo invitados; no es único.
+  contactEmail     String?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 

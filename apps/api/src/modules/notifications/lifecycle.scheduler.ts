@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import { GuestRetention } from '@/modules/auth/guest-retention.service';
 import { MediaGc } from '@/modules/media/media-gc.service';
 
 import { LifecycleMailer } from './lifecycle-mailer.service';
@@ -31,7 +32,8 @@ export const LIFECYCLE_SHUTDOWN_WAIT_MS = 5_000;
  * deja el GC de medios.
  *
  * En la misma vuelta, después de los correos, corre el GC de medios huérfanos (`MediaGc`, con el
- * lock de medios de cada marca). Un fallo de uno no frena al otro.
+ * lock de medios de cada marca), y al final la retención de invitados sin pedidos
+ * (`GuestRetention`, TASK-047). Un fallo de uno no frena a los demás.
  */
 @Injectable()
 export class LifecycleScheduler implements OnApplicationBootstrap, BeforeApplicationShutdown {
@@ -44,6 +46,7 @@ export class LifecycleScheduler implements OnApplicationBootstrap, BeforeApplica
     private readonly config: ConfigService,
     private readonly mailer: LifecycleMailer,
     private readonly mediaGc: MediaGc,
+    private readonly guestRetention: GuestRetention,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -100,6 +103,12 @@ export class LifecycleScheduler implements OnApplicationBootstrap, BeforeApplica
       await this.mediaGc.run(new Date(), () => this.stopping);
     } catch (error) {
       this.logger.error(`GC de medios huérfanos falló: ${errorText(error)}`);
+    }
+    if (this.stopping) return;
+    try {
+      await this.guestRetention.run();
+    } catch (error) {
+      this.logger.error(`Retención de invitados falló: ${errorText(error)}`);
     }
   }
 }

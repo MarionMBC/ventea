@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { deleteMe, login, register } from '../../api/endpoints';
+import { deleteMe, guestCheckout, login, register } from '../../api/endpoints';
 import { sessionStore } from '../../api/session';
-import type { Customer, LoginInput, RegisterInput } from '../../api/types';
+import type { Customer, GuestCheckoutInput, LoginInput, RegisterInput } from '../../api/types';
 import { push } from '../../native/push';
 import { AuthContext } from './authContext';
 import type { AuthValue } from './authContext';
@@ -47,6 +47,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     void push.afterSignIn();
   }, []);
 
+  const continueAsGuest = useCallback(async (input: GuestCheckoutInput) => {
+    const {
+      accessToken,
+      refreshToken,
+      customer: guest,
+    } = await guestCheckout({
+      ...input,
+      email: input.email.trim().toLowerCase(),
+    });
+    sessionStore.set({ accessToken, refreshToken, customer: guest });
+    void push.afterSignIn();
+  }, []);
+
   const signOut = useCallback(async () => {
     /* The device is forgotten on the API while the session still exists
        (a stale access token is refreshed as usual), within a few seconds at
@@ -70,11 +83,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isAuthenticated: customer !== null,
       signIn,
       signUp,
+      continueAsGuest,
       signOut,
       deleteAccount,
       updateCustomer,
     }),
-    [customer, signIn, signUp, signOut, deleteAccount, updateCustomer],
+    [customer, signIn, signUp, continueAsGuest, signOut, deleteAccount, updateCustomer],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -242,6 +242,7 @@ export class StaffRewardsService {
   /**
    * Clientes con su saldo, del mayor al menor. El saldo es la suma del libro, agrupada en una
    * sola consulta (índice `tenantId, customerId, createdAt`); la búsqueda es por email o nombre.
+   * Sin invitados (TASK-047): no tienen puntos.
    */
   async customers(tenantId: string, query: RewardCustomersQuery): Promise<RewardCustomersPage> {
     const pageSize = REWARD_CUSTOMERS_PAGE_SIZE;
@@ -266,12 +267,12 @@ export class StaffRewardsService {
           WHERE "tenantId" = ${tenantId}
           GROUP BY "customerId"
         ) l ON l."customerId" = c."id"
-        WHERE c."tenantId" = ${tenantId} ${search}
+        WHERE c."tenantId" = ${tenantId} AND NOT c."isGuest" ${search}
         ORDER BY COALESCE(l."balance", 0) DESC, c."createdAt" DESC, c."id"
         LIMIT ${pageSize} OFFSET ${(query.page - 1) * pageSize}`,
       this.prisma.$queryRaw<{ total: bigint }[]>`
         SELECT COUNT(*) AS "total" FROM "customers" c
-        WHERE c."tenantId" = ${tenantId} ${search}`,
+        WHERE c."tenantId" = ${tenantId} AND NOT c."isGuest" ${search}`,
     ]);
 
     return {
@@ -287,8 +288,9 @@ export class StaffRewardsService {
     customerId: string,
     db: PrismaDb = this.prisma,
   ): Promise<RewardCustomerDetail> {
+    // Invitados (TASK-047) fuera del programa de puntos: el panel no los ve ni los ajusta.
     const customer = await db.customer.findFirst({
-      where: { tenantId, id: customerId },
+      where: { tenantId, id: customerId, isGuest: false },
       select: { id: true, email: true, firstName: true, lastName: true },
     });
     if (!customer) throw new NotFoundException('Cliente no encontrado');
@@ -351,7 +353,7 @@ export class StaffRewardsService {
   private async lockCustomer(tx: PrismaDb, tenantId: string, customerId: string): Promise<void> {
     const locked = await tx.$queryRaw<{ id: string }[]>`
       SELECT "id" FROM "customers"
-      WHERE "id" = ${customerId} AND "tenantId" = ${tenantId}
+      WHERE "id" = ${customerId} AND "tenantId" = ${tenantId} AND NOT "isGuest"
       FOR UPDATE`;
     if (locked.length === 0) throw new NotFoundException('Cliente no encontrado');
   }

@@ -16,6 +16,7 @@ const renderWith = (auth: Partial<AuthValue>, screenElement: React.ReactElement)
     isAuthenticated: false,
     signIn: vi.fn(),
     signUp: vi.fn(),
+    continueAsGuest: vi.fn(),
     signOut: vi.fn(),
     deleteAccount: vi.fn(),
     updateCustomer: vi.fn(),

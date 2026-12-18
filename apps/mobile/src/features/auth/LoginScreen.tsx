@@ -19,6 +19,8 @@ export interface LoginScreenProps {
   /** Called once the session exists; the page decides where to go. */
   onSignedIn?: () => void;
   onOpenRegister?: () => void;
+  /** Guest checkout (TASK-047): the button shows only when given (on the way to checkout). */
+  onContinueAsGuest?: () => void;
 }
 
 /**
@@ -31,6 +33,7 @@ export const LoginScreen = ({
   onBack,
   onSignedIn,
   onOpenRegister,
+  onContinueAsGuest,
 }: LoginScreenProps) => {
   const { signIn } = useAuth();
   const [email, setEmail] = useState('');
@@ -108,6 +111,11 @@ export const LoginScreen = ({
         <Button variant="ghost" block onClick={onOpenRegister}>
           {t('auth.newHere')}
         </Button>
+        {onContinueAsGuest && (
+          <Button variant="secondary" block onClick={onContinueAsGuest}>
+            {t('auth.continueAsGuest')}
+          </Button>
+        )}
       </form>
     </ScreenShell>
   );
