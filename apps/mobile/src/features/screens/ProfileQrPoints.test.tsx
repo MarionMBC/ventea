@@ -35,12 +35,12 @@ let claimResponse: () => Response;
 let balance = 120;
 const claims: unknown[] = [];
 
-const mockApi = ({ qrScanPoints }: { qrScanPoints?: number }) => {
+const mockApi = ({ qrScanPoints, me = customer }: { qrScanPoints?: number; me?: object }) => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
-      if (url.endsWith('/api/me')) return json(200, customer);
+      if (url.endsWith('/api/me')) return json(200, me);
       if (url.endsWith('/api/tenant')) {
         return json(200, {
           slug: 'demo-burgers',
@@ -118,6 +118,7 @@ describe('counter QR points (TASK-048)', () => {
     [400, 'QR_EXPIRED', 'That code expired. Scan the one on the screen now.'],
     [400, 'QR_INVALID', 'That QR isn’t ours. Scan the one at the register.'],
     [409, 'QR_DISABLED', 'QR points are off right now.'],
+    [403, 'QR_GUEST_NOT_ALLOWED', 'Create an account to earn points with the QR.'],
     [429, undefined, 'Too many tries. Wait a minute and try again.'],
     [500, undefined, 'We couldn’t add your points. Try again.'],
   ])('API %i %s → tells the customer why', async (status, code, message) => {
@@ -164,5 +165,17 @@ describe('counter QR points (TASK-048)', () => {
     renderProfile();
     expect(await screen.findByText('Points activity')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Scan the counter QR' })).toBeNull();
+  });
+
+  test('a guest (TASK-047) never gets the button: no account to keep the points', async () => {
+    const guest = { ...customer, isGuest: true };
+    act(() =>
+      sessionStore.set({ accessToken: 'access', refreshToken: 'refresh', customer: guest }),
+    );
+    mockApi({ qrScanPoints: 50, me: guest });
+    renderProfile();
+    expect(await screen.findByText('You are ordering as a guest')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Scan the counter QR' })).toBeNull();
+    expect(screen.queryByText(/Earn 50 points once a day/)).toBeNull();
   });
 });

@@ -139,6 +139,7 @@ export const ProfileScreen = ({
   const pointsEnabled = !isGuest && tenant.data?.rewardProgram.isEnabled === true;
   const rewards = pointsEnabled ? (tenant.data?.rewards ?? []) : [];
   const rate = tenant.data?.rewardProgram.pointsPerCurrencyUnit ?? 0;
+  /* A guest never sees the counter QR: pointsEnabled is false for them (the API refuses too). */
   const qrPoints = pointsEnabled ? (tenant.data?.rewardProgram.qrScanPoints ?? 0) : 0;
   const balance = useResource((signal) => getRewardBalance(signal), [pointsEnabled], {
     enabled: isAuthenticated && pointsEnabled,
@@ -240,7 +241,7 @@ export const ProfileScreen = ({
           )}
         </div>
 
-        {!isGuest && qrPoints > 0 && canScanQr() && (
+        {qrPoints > 0 && canScanQr() && (
           <QrPointsScan
             points={qrPoints}
             onClaimed={() => {

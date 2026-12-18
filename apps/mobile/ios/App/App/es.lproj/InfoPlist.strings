@@ -1,0 +1,2 @@
+/* Permisos de iOS en español (TASK-048). */
+"NSCameraUsageDescription" = "La cámara escanea el código QR del mostrador del restaurante para sumar puntos a tu cuenta.";

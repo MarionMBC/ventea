@@ -15,6 +15,7 @@ const CLAIM_ERRORS: Record<string, { tone: 'warning' | 'danger'; key: MessageKey
   QR_EXPIRED: { tone: 'warning', key: 'points.qr.expired' },
   QR_INVALID: { tone: 'danger', key: 'points.qr.invalid' },
   QR_DISABLED: { tone: 'warning', key: 'points.qr.disabled' },
+  QR_GUEST_NOT_ALLOWED: { tone: 'warning', key: 'error.api.qrGuestNotAllowed' },
 };
 
 const claimError = (error: unknown): Exclude<Outcome, null> => {

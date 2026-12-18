@@ -50,6 +50,7 @@ export const en = {
   'error.api.orderChanged': 'This order changed in the meantime. Refresh and try again.',
   'error.api.redeemDisabled': 'Points cannot be redeemed right now.',
   'error.api.pointsInsufficient': 'You do not have enough points.',
+  'error.api.qrGuestNotAllowed': 'Create an account to earn points with the QR.',
   'error.api.redeemMinimum': 'You need to redeem at least {min} points.',
   'error.api.redeemOrderTooSmall':
     'This order is too small to redeem points: the minimum is {min} points.',
