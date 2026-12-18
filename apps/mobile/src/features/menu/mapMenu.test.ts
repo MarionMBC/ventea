@@ -177,5 +177,20 @@ describe('categories', () => {
       ['Lemonade', uuid(11)],
     ]);
     expect(result.categories.map((category) => category.accent)).toEqual(['brand', 'accent']);
+    expect(result.categories.every((category) => !('imageUrl' in category))).toBe(true);
+  });
+
+  test('mapMenu gives a category the brand tile matching its name, none to the rest', () => {
+    const menu: PublicMenu = {
+      locationId: uuid(900),
+      currency: 'USD',
+      categories: [
+        { id: uuid(10), name: 'Sliders & Signature', sortOrder: 0, items: [item()] },
+        { id: uuid(11), name: 'Salsas', sortOrder: 1, items: [item({ id: uuid(2) })] },
+      ],
+    };
+    const result = mapMenu(menu, API, { 'sliders-signature': '/assets/sliders.webp' });
+    expect(result.categories[0]?.imageUrl).toBe('/assets/sliders.webp');
+    expect(result.categories[1]).not.toHaveProperty('imageUrl');
   });
 });

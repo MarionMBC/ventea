@@ -1,4 +1,5 @@
 import type { MenuCategory, MenuItem, ModifierGroup, PublicMenu } from '../../api/types';
+import { CATEGORY_IMAGES, categoryImageUrl } from '../../brand/categoryImages';
 import { resolveMediaUrl } from '../../brand/media';
 import { API_URL } from '../../brand/runtime';
 import type {
@@ -16,7 +17,7 @@ import type {
  *
  * Nothing here knows a particular brand: categories keep their API id and
  * name, every modifier group is drawn the same way, and photos come only from
- * `imageUrl`.
+ * `imageUrl`. Category tiles are the brand's own assets, looked up by name.
  */
 
 /** Lower case, accents stripped, letters and digits only. */
@@ -138,7 +139,11 @@ export interface MenuViewModel {
   products: Product[];
 }
 
-export const mapMenu = (menu: PublicMenu, apiUrl: string = API_URL): MenuViewModel => {
+export const mapMenu = (
+  menu: PublicMenu,
+  apiUrl: string = API_URL,
+  categoryImages: Readonly<Record<string, string>> = CATEGORY_IMAGES,
+): MenuViewModel => {
   const sorted: MenuCategory[] = [...menu.categories].sort((a, b) => a.sortOrder - b.sortOrder);
   const categories: Category[] = [];
   const products: Product[] = [];
@@ -147,12 +152,14 @@ export const mapMenu = (menu: PublicMenu, apiUrl: string = API_URL): MenuViewMod
     const items = [...category.items].sort((a, b) => a.sortOrder - b.sortOrder);
     /* An empty section is a dead end in the rail and the filter. */
     if (items.length === 0) return;
+    const imageUrl = categoryImageUrl(category.name, categoryImages);
     categories.push({
       id: category.id,
       name: category.name,
       icon: categoryIcon(category.name),
       accent: ACCENTS[index % ACCENTS.length] as CategoryAccent,
       itemCount: items.length,
+      ...(imageUrl ? { imageUrl } : {}),
     });
     products.push(
       ...items.map((item) => mapMenuItem({ ...item, categoryId: category.id }, apiUrl)),
