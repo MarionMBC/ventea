@@ -184,6 +184,25 @@ Compromisos aceptados:
   en una instalación dedicada (una sola marca), así que no hay interferencia. En una instalación
   multi-marca, considerar la clave `tenant + ip`.
 
+## QR de puntos del mostrador (TASK-048)
+
+El cliente suma `qrScanPoints` una vez por día escaneando con la app el QR que muestra el panel en
+`/admin/rewards/qr`. El QR cambia cada ventana y la API acepta además la anterior, así que **hace
+falta una pantalla (tablet) junto a la caja**: un QR impreso deja de valer enseguida. Cualquier
+staff de la marca puede abrir la pantalla; cada vez que el panel pide el QR queda una línea en el
+log (`RewardsQrAudit`, con `staffId` y `tenantId`) para rastrear un QR sacado fuera del local. Los
+invitados (TASK-047) no suman puntos: la API responde `403 QR_GUEST_NOT_ALLOWED`.
+
+| Variable                           | Default | Qué es                                                                                         |
+| ---------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| `REWARDS_QR_WINDOW_SECONDS`        | `30`    | Segundos de cada QR (10 a 300; fuera de rango = default). Una foto vale 30-60 s con el default |
+| `REWARDS_QR_RATE_LIMIT_PER_MINUTE` | `10`    | Intentos de reclamo por cliente y minuto, válidos o no                                         |
+
+Con Square conectado y el ítem «App Rewards» en el catálogo, **quien puede editar el catálogo de
+Square fija los puntos** (registro, por $1 y por QR): dar ese permiso en Square solo a quien
+corresponda. Cada cambio que trae el sync queda en el log (`Puntos de la marca … cambiados desde
+Square: campo antes→después`). Detalle en [square-integration.md](square-integration.md#puntos-configurados-en-square-task-048).
+
 ## Cobro de suscripciones
 
 La API cobra las renovaciones sola: `BillingScheduler` corre el ciclo cada 15 minutos en cada

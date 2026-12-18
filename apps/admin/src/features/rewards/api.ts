@@ -4,12 +4,14 @@ import {
   rewardCatalogItemSchema,
   rewardCustomerDetailSchema,
   rewardCustomersPageSchema,
+  rewardQrSchema,
   staffRewardsSchema,
   type RewardAdjustmentInput,
   type RewardCatalogInput,
   type RewardCatalogItem,
   type RewardCustomerDetail,
   type RewardCustomersPage,
+  type RewardQr,
   type StaffRewards,
   type UpdateRewardProgramInput,
 } from '@ventea/shared';
@@ -29,6 +31,52 @@ export function useRewards(enabled = true) {
     enabled,
     queryFn: ({ signal }) =>
       client.request<StaffRewards>('/staff/rewards', { schema: staffRewardsSchema, signal }),
+  });
+}
+
+export const COUNTER_QR_QUERY_KEY = ['staff-rewards', 'qr'] as const;
+/** Con el QR apagado se vuelve a mirar cada tanto: el dueño puede activarlo desde otra pestaña. */
+const QR_OFF_POLL_MS = 30_000;
+/** Reintento del QR cuando el refresco falla: no se espera a la ventana siguiente. */
+const QR_RETRY_MS = 3_000;
+/** Margen sobre `expiresInMs` antes de dar el QR en pantalla por vencido (latencia de la red). */
+const QR_STALE_GRACE_MS = 2_000;
+
+/**
+ * El QR en pantalla ya no vale: el último refresco falló o pasó su vencimiento (según el
+ * servidor, contado desde que llegó) más la gracia. Mostrarlo igual haría escanear un código
+ * que la API rechaza.
+ */
+export function isCounterQrStale(
+  qr: RewardQr | undefined,
+  receivedAt: number,
+  now: number,
+  failed: boolean,
+): boolean {
+  if (!qr?.enabled) return false;
+  return failed || now >= receivedAt + qr.expiresInMs + QR_STALE_GRACE_MS;
+}
+
+/** Cuándo pedir el QR siguiente: lo que le queda según el servidor, más un margen. */
+export function counterQrRefetchMs(qr: RewardQr | undefined): number {
+  if (!qr?.enabled) return QR_OFF_POLL_MS;
+  return Math.max(1_000, qr.expiresInMs + 250);
+}
+
+/**
+ * QR del mostrador (TASK-048, cualquier staff). Se pide el siguiente justo cuando vence el
+ * actual, contando con el tiempo que dice el servidor (`expiresInMs`) y no con el reloj de la
+ * tablet; la API acepta además el de la ventana anterior, así que el cambio no corta un escaneo.
+ */
+export function useCounterQr() {
+  const client = useApi();
+  return useQuery({
+    queryKey: COUNTER_QR_QUERY_KEY,
+    queryFn: ({ signal }) =>
+      client.request<RewardQr>('/staff/rewards/qr', { schema: rewardQrSchema, signal }),
+    refetchInterval: (query) =>
+      query.state.status === 'error' ? QR_RETRY_MS : counterQrRefetchMs(query.state.data),
+    refetchIntervalInBackground: true,
   });
 }
 
@@ -58,7 +106,10 @@ export function useUpdateProgram() {
       }),
     onSuccess: async (data) => {
       queryClient.setQueryData(REWARDS_QUERY_KEY, data);
-      await queryClient.invalidateQueries({ queryKey: TENANT_QUERY_KEY });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: TENANT_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: COUNTER_QR_QUERY_KEY }),
+      ]);
     },
   });
 }

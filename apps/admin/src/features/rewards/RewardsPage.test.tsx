@@ -28,7 +28,10 @@ function makeRewards(): StaffRewards {
       redemptionValueCents: 1,
       minPointsToRedeem: 100,
       signupBonusPoints: 50,
+      qrScanPoints: 0,
     },
+    configSource: 'panel',
+    squareItemName: null,
     catalog: [
       {
         id: REWARD_ID,
@@ -58,14 +61,17 @@ function renderRewards({
   role = 'owner',
   failAdjustments = 0,
   adjustmentGate,
+  rewards = {},
 }: {
+  /** Pisa campos de `GET /api/staff/rewards` (TASK-048: configuración en Square). */
+  rewards?: Partial<StaffRewards>;
   role?: 'owner' | 'manager' | 'staff';
   failAdjustments?: number;
   /** El POST del ajuste responde recién cuando se resuelve (envío en vuelo). */
   adjustmentGate?: Promise<void>;
 } = {}) {
   const state = {
-    rewards: makeRewards(),
+    rewards: { ...makeRewards(), ...rewards },
     menu: makeMenu(),
     detail: {
       customer,
@@ -172,6 +178,7 @@ describe('parseRate / programInput', () => {
         redemptionValue: '0.05',
         minPointsToRedeem: '100',
         signupBonusPoints: '0',
+        qrScanPoints: '25',
       }),
     ).toEqual({
       input: {
@@ -180,6 +187,7 @@ describe('parseRate / programInput', () => {
         redemptionValueCents: 5,
         minPointsToRedeem: 100,
         signupBonusPoints: 0,
+        qrScanPoints: 25,
       },
     });
     expect(
@@ -189,8 +197,11 @@ describe('parseRate / programInput', () => {
         redemptionValue: '0.05',
         minPointsToRedeem: '1.5',
         signupBonusPoints: '0',
+        qrScanPoints: '-5',
       }),
-    ).toEqual({ errors: { pointsPerCurrencyUnit: true, minPointsToRedeem: true } });
+    ).toEqual({
+      errors: { pointsPerCurrencyUnit: true, minPointsToRedeem: true, qrScanPoints: true },
+    });
   });
 });
 
@@ -223,6 +234,9 @@ describe('Puntos', () => {
     expect(api.count('PUT', '/api/staff/rewards/program')).toBe(0);
 
     fireEvent.change(rate, { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Points for scanning the counter QR'), {
+      target: { value: '50' },
+    });
     fireEvent.click(screen.getByRole('switch', { name: 'Loyalty program' }));
     expect(screen.getByText(/With the program off/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -233,9 +247,37 @@ describe('Puntos', () => {
       redemptionValueCents: 1,
       minPointsToRedeem: 100,
       signupBonusPoints: 50,
+      qrScanPoints: 50,
     });
     // La app (GET /api/tenant) se recarga para reflejarlo.
     await waitFor(() => expect(api.count('GET', '/api/tenant')).toBeGreaterThan(1));
+  });
+
+  it('con los puntos en Square: registro, por $1 y QR en solo lectura; lo demás se edita (TASK-048)', async () => {
+    const { api } = renderRewards({
+      rewards: { configSource: 'square', squareItemName: 'App Rewards' },
+    });
+    const rate = (await screen.findByLabelText(/Points per/)) as HTMLInputElement;
+    expect(rate.readOnly).toBe(true);
+    expect((screen.getByLabelText('Sign-up bonus') as HTMLInputElement).readOnly).toBe(true);
+    expect(
+      (screen.getByLabelText('Points for scanning the counter QR') as HTMLInputElement).readOnly,
+    ).toBe(true);
+    expect(screen.getByText(/come from Square: edit the item “App Rewards”/)).toBeTruthy();
+    const min = screen.getByLabelText('Minimum points to pay with points') as HTMLInputElement;
+    expect(min.readOnly).toBe(false);
+    fireEvent.change(min, { target: { value: '150' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/Program saved/)).toBeTruthy();
+    expect(api.calls.find((c) => c.method === 'PUT')!.body).toMatchObject({
+      minPointsToRedeem: 150,
+    });
+  });
+
+  it('con Square conectado y los puntos en el panel, explica cómo pasarlos a Square', async () => {
+    renderRewards({ rewards: { squareItemName: 'App Rewards' } });
+    expect(await screen.findByText(/Prefer Square\? Create the item “App Rewards”/)).toBeTruthy();
+    expect(((await screen.findByLabelText(/Points per/)) as HTMLInputElement).readOnly).toBe(false);
   });
 
   it('crea una recompensa de descuento desde el panel lateral', async () => {

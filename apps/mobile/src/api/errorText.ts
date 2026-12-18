@@ -44,6 +44,7 @@ export const SERVER_MESSAGES: Readonly<Record<string, MessageKey>> = {
   // points
   'El programa de puntos no permite canjes': 'error.api.redeemDisabled',
   'Saldo de puntos insuficiente': 'error.api.pointsInsufficient',
+  'Crea una cuenta para sumar puntos con el QR.': 'error.api.qrGuestNotAllowed',
   // catalogue and tenant
   'Sucursal no encontrada': 'error.api.locationNotFound',
   'Tenant no encontrado': 'error.api.tenantNotFound',

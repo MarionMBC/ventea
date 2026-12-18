@@ -23,6 +23,7 @@ import {
 } from './square-catalog';
 import { SquareApiError, SQUARE_CLIENT, type SquareClient } from './square.client';
 import { SquareSettings } from './square.settings';
+import { applyRewardsConfig, isRewardsItem, readRewardsConfig } from './square-rewards';
 import { SquareSyncStatus } from './square-status';
 
 /** Contadores de una entidad en una corrida. */
@@ -44,6 +45,11 @@ export interface SquareSyncResult {
   modifierOptions: EntityCounts;
   location: { created: boolean; updated: boolean; linked: boolean; othersClosed: number };
   images: { imported: number; failed: number; pending: number };
+  /**
+   * Puntos de la app (TASK-048): `square` = el ítem de configuración existe y manda; `updated` =
+   * esta corrida cambió el programa de puntos.
+   */
+  rewards: { source: 'panel' | 'square'; updated: boolean };
   /** Total de cambios: 0 = Ventea ya reflejaba Square. */
   changes: number;
 }
@@ -239,7 +245,8 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       `Sync de Square${result.dryRun ? ' (dry-run)' : ''}${options.reason ? ` [${options.reason}]` : ''}: ` +
         `${result.changes} cambios · categorías ${fmt(result.categories)} · ítems ${fmt(result.items)} · ` +
         `grupos ${fmt(result.modifierGroups)} · opciones ${fmt(result.modifierOptions)} · ` +
-        `imágenes ${result.images.imported} (${result.images.failed} fallidas)`,
+        `imágenes ${result.images.imported} (${result.images.failed} fallidas) · ` +
+        `puntos desde ${result.rewards.source}${result.rewards.updated ? ' (actualizados)' : ''}`,
     );
     return result;
   }
@@ -249,10 +256,17 @@ export class SquareSyncService implements BeforeApplicationShutdown {
     dryRun: boolean,
     force: boolean,
   ): Promise<SquareSyncResult> {
-    const [objects, squareLocation] = await Promise.all([
+    const [catalog, squareLocation] = await Promise.all([
       this.square.listCatalog(),
       this.square.retrieveLocation(this.settings.locationId),
     ]);
+    // TASK-048: el ítem de configuración de puntos se lee aparte y nunca entra al menú.
+    const rewardsConfig = readRewardsConfig(
+      catalog,
+      this.settings.rewardsItemName,
+      this.settings.locationId,
+    );
+    const objects = catalog.filter((o) => !isRewardsItem(o, this.settings.rewardsItemName));
     const linkedCategories = await this.prisma.menuCategory.findMany({
       where: { tenantId: tenant.id, deletedAt: null, squareId: { not: null } },
       select: { squareId: true },
@@ -281,11 +295,16 @@ export class SquareSyncService implements BeforeApplicationShutdown {
     const images = await this.importImages(tenant.id, menu, dryRun, result, panelPhotos);
 
     let replacedImages: (string | null)[];
+    let rewardChanges: string[] = [];
     try {
       replacedImages = await this.prisma.$transaction(
         async (tx) => {
           const replaced = await this.apply(tx, tenant.id, menu, location, images, result);
+          const applied = await applyRewardsConfig(tx, tenant.id, rewardsConfig);
+          result.rewards = { source: applied.source, updated: applied.updated };
+          rewardChanges = applied.changes;
           result.changes =
+            (result.rewards.updated ? 1 : 0) +
             total(result.categories) +
             total(result.items) +
             total(result.modifierGroups) +
@@ -305,6 +324,12 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         [...images.values()].filter((image) => image.created).map((image) => image.imageUrl),
       );
       throw error;
+    }
+    // TASK-048: quien edita el catálogo de Square fija los puntos; cada cambio queda en el log.
+    if (rewardChanges.length > 0) {
+      this.logger.log(
+        `Puntos de la marca ${tenant.id} cambiados desde Square: ${rewardChanges.join(', ')}`,
+      );
     }
     // Después del commit: las fotos viejas que nadie usa se borran (como al editar desde el panel).
     await this.media.releaseUnused(tenant.id, replacedImages);
@@ -813,6 +838,7 @@ function emptyResult(dryRun: boolean): SquareSyncResult {
     modifierOptions: counts(),
     location: { created: false, updated: false, linked: false, othersClosed: 0 },
     images: { imported: 0, failed: 0, pending: 0 },
+    rewards: { source: 'panel', updated: false },
     changes: 0,
   };
 }

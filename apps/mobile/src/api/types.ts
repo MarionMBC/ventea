@@ -25,7 +25,13 @@ export type FulfillmentType = 'pickup' | 'dine_in' | 'delivery';
 export type PaymentStatus = 'pending' | 'authorized' | 'paid' | 'refunded' | 'failed';
 
 export type RewardLedgerReason =
-  'order_earned' | 'redemption' | 'manual_adjustment' | 'expiration' | 'signup_bonus';
+  | 'order_earned'
+  | 'redemption'
+  | 'manual_adjustment'
+  | 'expiration'
+  | 'signup_bonus'
+  /** Counter QR scanned with the app (TASK-048). */
+  | 'qr_scan';
 
 /** Header the API reads the tenant from when there is no subdomain. */
 export const TENANT_HEADER = 'X-Tenant-Slug';
@@ -135,6 +141,8 @@ export interface RewardProgram {
   redemptionValueCents: number;
   minPointsToRedeem: number;
   signupBonusPoints: number;
+  /** Points for scanning the counter QR, once a day (TASK-048). 0 = off; absent on older APIs. */
+  qrScanPoints?: number;
 }
 
 /** A catalog reward (TASK-023): redeemed at the counter for points. */
@@ -314,6 +322,12 @@ export interface RewardBalance {
   customerId: string;
   balance: number;
   lifetimeEarned: number;
+}
+
+/** `POST /api/rewards/qr/claim` (TASK-048): points just added and the new balance. */
+export interface RewardQrClaimResult {
+  points: number;
+  balance: number;
 }
 
 export interface RewardLedgerEntry {

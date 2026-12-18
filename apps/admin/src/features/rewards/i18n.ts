@@ -29,6 +29,12 @@ export const rewardsEn = {
   'rewards.minRedeem': 'Minimum points to pay with points',
   'rewards.signupBonus': 'Sign-up bonus',
   'rewards.signupBonusHint': 'Points a new customer gets when creating an account.',
+  'rewards.qrPoints': 'Points for scanning the counter QR',
+  'rewards.qrPointsHint': 'Once a day per customer. 0 turns the QR off. Show it from Counter QR.',
+  'rewards.fromSquare':
+    'Sign-up bonus, points per {unit} and QR points come from Square: edit the item “{item}” in your Square Dashboard (each variation’s price = points). Changes arrive with the next menu sync.',
+  'rewards.squareHow':
+    'Prefer Square? Create the item “{item}” with the variations “Sign up”, “Per $1” and “QR scan”: each price becomes the points and Square takes over these values.',
   'rewards.example': 'Example: a {spend} order earns {points} points.',
   'rewards.rateInvalid': 'Enter a number from 0 to 1000 with up to 2 decimals.',
   'rewards.amountInvalid': 'Enter an amount, e.g. 0.05.',
@@ -121,6 +127,29 @@ export const rewardsEn = {
   'rewards.reason.manual_adjustment': 'Manual adjustment',
   'rewards.reason.expiration': 'Expired',
   'rewards.reason.signup_bonus': 'Sign-up bonus',
+  'rewards.reason.qr_scan': 'Counter QR',
+
+  'rewards.qr.pageTitle': 'Counter QR · Ventea',
+  'rewards.qr.title': 'Counter QR',
+  'rewards.qr.subtitle':
+    'Leave this screen open next to the register. Customers scan it with your app to earn points.',
+  'rewards.qr.loading': 'Loading the QR…',
+  'rewards.qr.stale': 'No connection: the code is no longer valid. Retrying…',
+  'rewards.qr.error': 'We couldn’t load the QR',
+  'rewards.qr.earn_one': 'Scan with our app and earn {count} point',
+  'rewards.qr.earn_other': 'Scan with our app and earn {count} points',
+  'rewards.qr.rule': 'Once a day per customer. The code changes every {seconds} seconds.',
+  'rewards.qr.alt': 'QR code to earn points in the app',
+  'rewards.qr.off': 'The counter QR is off',
+  'rewards.qr.offOwner':
+    'Set “Points for scanning the counter QR” in Rewards (with the program on).',
+  'rewards.qr.offStaff': 'Ask the owner to turn it on in Rewards.',
+  'rewards.qr.offSquareOwner':
+    'QR points come from Square: set the price of the “QR scan” variation of the item “{item}” in your Square Dashboard (and keep the program on in Rewards). It arrives with the next menu sync.',
+  'rewards.qr.offSquareStaff': 'Ask the owner to set the QR points in Square (item “{item}”).',
+  'rewards.qr.goRewards': 'Go to Rewards',
+  'rewards.qr.fullscreen': 'Full screen',
+  'rewards.qr.exitFullscreen': 'Exit full screen',
 };
 
 export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
@@ -151,6 +180,13 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.minRedeem': 'Mínimo de puntos para pagar con puntos',
   'rewards.signupBonus': 'Bono de registro',
   'rewards.signupBonusHint': 'Puntos que recibe un cliente nuevo al crear su cuenta.',
+  'rewards.qrPoints': 'Puntos por escanear el QR del mostrador',
+  'rewards.qrPointsHint':
+    'Una vez al día por cliente. 0 apaga el QR. Muéstralo desde QR del mostrador.',
+  'rewards.fromSquare':
+    'El bono de registro, los puntos por {unit} y los del QR vienen de Square: edita el ítem «{item}» en tu Dashboard de Square (el precio de cada variación = puntos). Los cambios llegan con el próximo sync del menú.',
+  'rewards.squareHow':
+    '¿Prefieres Square? Crea el ítem «{item}» con las variaciones «Sign up», «Per $1» y «QR scan»: cada precio pasa a ser los puntos y Square manda sobre estos valores.',
   'rewards.example': 'Ejemplo: un pedido de {spend} suma {points} puntos.',
   'rewards.rateInvalid': 'Escribe un número de 0 a 1000 con hasta 2 decimales.',
   'rewards.amountInvalid': 'Escribe un monto, p. ej. 0.05.',
@@ -244,4 +280,28 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.reason.manual_adjustment': 'Ajuste manual',
   'rewards.reason.expiration': 'Vencimiento',
   'rewards.reason.signup_bonus': 'Bono de registro',
+  'rewards.reason.qr_scan': 'QR del mostrador',
+
+  'rewards.qr.pageTitle': 'QR del mostrador · Ventea',
+  'rewards.qr.title': 'QR del mostrador',
+  'rewards.qr.subtitle':
+    'Deja esta pantalla abierta junto a la caja. Tus clientes la escanean con tu app y suman puntos.',
+  'rewards.qr.loading': 'Cargando el QR…',
+  'rewards.qr.stale': 'Sin conexión: el código no está vigente. Reintentando…',
+  'rewards.qr.error': 'No pudimos cargar el QR',
+  'rewards.qr.earn_one': 'Escanea con nuestra app y gana {count} punto',
+  'rewards.qr.earn_other': 'Escanea con nuestra app y gana {count} puntos',
+  'rewards.qr.rule': 'Una vez al día por cliente. El código cambia cada {seconds} segundos.',
+  'rewards.qr.alt': 'Código QR para sumar puntos en la app',
+  'rewards.qr.off': 'El QR del mostrador está apagado',
+  'rewards.qr.offOwner':
+    'Define «Puntos por escanear el QR del mostrador» en Puntos (con el programa activo).',
+  'rewards.qr.offStaff': 'Pídele al dueño que lo active en Puntos.',
+  'rewards.qr.offSquareOwner':
+    'Los puntos del QR vienen de Square: pon el precio de la variación «QR scan» del ítem «{item}» en tu Dashboard de Square (y deja el programa activo en Puntos). Llega con el próximo sync del menú.',
+  'rewards.qr.offSquareStaff':
+    'Pídele al dueño que defina los puntos del QR en Square (ítem «{item}»).',
+  'rewards.qr.goRewards': 'Ir a Puntos',
+  'rewards.qr.fullscreen': 'Pantalla completa',
+  'rewards.qr.exitFullscreen': 'Salir de pantalla completa',
 };

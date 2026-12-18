@@ -22,6 +22,7 @@ import {
   type UpdateRewardProgramInput,
 } from '@ventea/shared';
 
+import { SquareSettings } from '@/modules/square/square.settings';
 import type { PrismaClientExtended, PrismaDb } from '@/prisma/prisma.client';
 import { isUniqueViolation } from '@/prisma/prisma-errors';
 import { PRISMA } from '@/prisma/prisma.module';
@@ -78,6 +79,7 @@ export function toProgram(
     redemptionValueCents: number;
     minPointsToRedeem: number;
     signupBonusPoints: number;
+    qrScanPoints: number;
   } | null,
 ): RewardProgram {
   return {
@@ -86,6 +88,7 @@ export function toProgram(
     redemptionValueCents: row?.redemptionValueCents ?? 0,
     minPointsToRedeem: row?.minPointsToRedeem ?? 0,
     signupBonusPoints: row?.signupBonusPoints ?? 0,
+    qrScanPoints: row?.qrScanPoints ?? 0,
   };
 }
 
@@ -125,6 +128,7 @@ export class StaffRewardsService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
     private readonly rewards: RewardsService,
+    private readonly square: SquareSettings,
   ) {}
 
   /** Recompensas activas que la app muestra (`GET /api/tenant`). Vacío con el programa apagado. */
@@ -152,16 +156,39 @@ export class StaffRewardsService {
       this.catalog(tenantId),
     ]);
     if (!tenant) throw new NotFoundException('Tenant no encontrado');
-    return { currency: tenant.currency, program: toProgram(program), catalog };
+    return {
+      currency: tenant.currency,
+      program: toProgram(program),
+      configSource: this.configSource(program?.configSource),
+      squareItemName: this.square.enabled ? this.square.rewardsItemName : null,
+      catalog,
+    };
   }
 
   async updateProgram(tenantId: string, input: UpdateRewardProgramInput): Promise<StaffRewards> {
-    await this.prisma.rewardProgram.upsert({
-      where: { tenantId },
-      create: { tenantId, ...input },
-      update: input,
+    // TASK-048: con la configuración en Square (`configSource = square`), registro, puntos por $1
+    // y QR los manda el sync. Se escriben con un UPDATE condicionado a `configSource = 'panel'`,
+    // que Postgres reevalúa tras el lock de la fila: si un sync pasa a Square a la vez, gana Square
+    // (leer el origen antes y escribir después dejaba una carrera).
+    const { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints, ...rest } = input;
+    await this.prisma.$transaction(async (tx) => {
+      await tx.rewardProgram.upsert({
+        where: { tenantId },
+        create: { tenantId, ...input },
+        update: rest,
+      });
+      await tx.rewardProgram.updateMany({
+        // Sin Square habilitado nadie sincroniza: un `square` guardado de antes no bloquea el panel.
+        where: this.square.enabled ? { tenantId, configSource: 'panel' } : { tenantId },
+        data: { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints },
+      });
     });
     return this.overview(tenantId);
+  }
+
+  /** `square` solo vale con Square habilitado: si no, el panel es la única fuente posible. */
+  private configSource(stored: 'panel' | 'square' | undefined): 'panel' | 'square' {
+    return stored === 'square' && this.square.enabled ? 'square' : 'panel';
   }
 
   private async catalog(tenantId: string): Promise<RewardCatalogItem[]> {
