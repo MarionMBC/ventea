@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
-import { rewardProgramSchema } from '@ventea/shared';
+import { REWARDS_QR_MAX_POINTS, rewardProgramSchema } from '@ventea/shared';
 import { z } from 'zod';
 
 /**
@@ -43,8 +43,13 @@ export const menuFileSchema = z
       .string()
       .regex(/^[A-Z]{3}$/, 'currency: código ISO 4217 de 3 letras')
       .optional(),
-    /** Programa de puntos del tenant, en unidades menores de `currency`. Se aplica con el menú. */
-    rewardProgram: rewardProgramSchema.optional(),
+    /**
+     * Programa de puntos del tenant, en unidades menores de `currency`. Se aplica con el menú.
+     * Sin `qrScanPoints` (archivos anteriores a TASK-048) se conserva el valor guardado.
+     */
+    rewardProgram: rewardProgramSchema
+      .extend({ qrScanPoints: z.number().int().min(0).max(REWARDS_QR_MAX_POINTS).optional() })
+      .optional(),
     modifierGroups: z.array(groupFileSchema).default([]),
     categories: z
       .array(
@@ -154,10 +159,19 @@ export async function importMenu(
       }
 
       if (menu.rewardProgram) {
+        // TASK-048: con la configuración en Square (`configSource = square`), registro, puntos
+        // por $1 y QR los manda el sync; el import no los pisa. El UPDATE condicionado se
+        // reevalúa tras el lock de la fila: un sync que pasa a Square en paralelo también gana.
+        const { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints, ...rest } =
+          menu.rewardProgram;
         await tx.rewardProgram.upsert({
           where: { tenantId },
-          update: menu.rewardProgram,
+          update: rest,
           create: { tenantId, ...menu.rewardProgram },
+        });
+        await tx.rewardProgram.updateMany({
+          where: { tenantId, configSource: 'panel' },
+          data: { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints },
         });
       }
 

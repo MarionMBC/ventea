@@ -135,6 +135,28 @@ ofrece "Pay now".
   WHERE "tenantId" = '<tenantId>' AND id = '<locationId>';
   ```
 
+## Puntos configurados en Square (TASK-048)
+
+Square no tiene bono de registro ni «QR que da N puntos» (y Carolina no usa Square Loyalty): el
+saldo vive en Ventea y los parámetros se editan en un **ítem de configuración** del catálogo de
+Square, «App Rewards» por defecto (`SQUARE_REWARDS_ITEM_NAME`). El precio de cada variación son
+los puntos: «Sign up» (bono de registro), «Per $1» (puntos por dólar, hasta 2 decimales) y
+«QR scan» (puntos por el QR del mostrador, tope 1.000.000); también con nombres en español.
+
+- **Qué ítem cuenta**: el primero con ese nombre (sin mayúsculas/acentos) que no esté archivado y
+  esté presente en la location configurada (`SQUARE_LOCATION_ID`). Precio de cada variación: el
+  override de esa location si lo tiene, si no el general. Variación ausente en la location, de
+  precio variable o sin precio = ese valor no cambia.
+- El sync lo lleva al programa (`configSource = square`) y nunca lo importa al menú. Sin el ítem,
+  manda el panel otra vez, con los últimos valores. El panel muestra esos tres valores en solo
+  lectura; su `PUT` y el import de menú (`menu-import`) no los pisan (update condicionado a
+  `configSource = 'panel'`, sin carrera con un sync en paralelo).
+- **Quien edita el catálogo de Square fija los puntos.** Cada cambio queda en el log del sync
+  (`Puntos de la marca <tenantId> cambiados desde Square: qrScanPoints 30→40, …`).
+- **Pendiente del dueño**: la web de Carolina (otro repo) lee el mismo catálogo; hay que ocultar
+  «App Rewards» de la venta online y del POS (en Square: sin canal online y fuera de los menús del
+  punto de venta), o aparece como producto.
+
 ## Revertir la migración `20261213000000_square_integration`
 
 Primero la de la foto del panel (`20261214000000_menu_item_image_from_panel`), si se aplicó:

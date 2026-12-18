@@ -21,6 +21,7 @@ export const en = {
   'nav.menu': 'Menu',
   'nav.locations': 'Locations',
   'nav.rewards': 'Rewards',
+  'nav.counterQr': 'Counter QR',
   'nav.staff': 'Team',
   'nav.reports': 'Reports',
 

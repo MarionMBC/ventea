@@ -864,19 +864,47 @@ model OrderLineOption {
 
 /// Reglas del programa de puntos: cada marca configura el suyo.
 model RewardProgram {
-  tenantId              String   @id
-  isEnabled             Boolean  @default(false)
+  tenantId              String              @id
+  isEnabled             Boolean             @default(false)
   /// Puntos otorgados por unidad monetaria gastada (ej. 1.0 = 1 punto por peso).
-  pointsPerCurrencyUnit Float    @default(1)
+  pointsPerCurrencyUnit Float               @default(1)
   /// Valor en centavos de 1 punto al canjear.
-  redemptionValueCents  Int      @default(1)
-  minPointsToRedeem     Int      @default(0)
-  signupBonusPoints     Int      @default(0)
-  updatedAt             DateTime @updatedAt
+  redemptionValueCents  Int                 @default(1)
+  minPointsToRedeem     Int                 @default(0)
+  signupBonusPoints     Int                 @default(0)
+  /// Puntos por escanear el QR del mostrador, uno por cliente y día (TASK-048). 0 = apagado.
+  qrScanPoints          Int                 @default(0)
+  /// TASK-048: `square` = registro, puntos por $1 y QR los manda el ítem de configuración del
+  /// catálogo de Square («App Rewards»; el sync los pisa y el panel los muestra en solo lectura).
+  configSource          RewardsConfigSource @default(panel)
+  updatedAt             DateTime            @updatedAt
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@map("reward_programs")
+}
+
+enum RewardsConfigSource {
+  panel
+  square
+}
+
+/// Reclamo del QR del mostrador (TASK-048): uno por cliente y día calendario de la marca. El
+/// único (tenantId, customerId, day) es el que frena el segundo escaneo, aunque lleguen a la vez.
+/// Sin relación a Customer/Tenant: cuelga del asiento que acreditó (y se borra con él).
+model RewardQrClaim {
+  id            String   @id @default(uuid())
+  tenantId      String
+  customerId    String
+  /// Día calendario en la zona horaria de la marca.
+  day           DateTime @db.Date
+  ledgerEntryId String   @unique
+  createdAt     DateTime @default(now())
+
+  ledgerEntry RewardLedgerEntry @relation(fields: [ledgerEntryId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, customerId, day])
+  @@map("reward_qr_claims")
 }
 
 /// Libro contable append-only de puntos. El saldo es SUM(points), nunca un
@@ -910,6 +938,7 @@ model RewardLedgerEntry {
   order    Order?             @relation(fields: [orderId], references: [id], onDelete: SetNull)
   staff    StaffMember?       @relation(fields: [staffId], references: [id], onDelete: SetNull)
   reward   RewardCatalogItem? @relation(fields: [rewardId], references: [id], onDelete: SetNull)
+  qrClaim  RewardQrClaim?
 
   @@unique([tenantId, idempotencyKey])
   @@index([tenantId, customerId, createdAt])
@@ -952,6 +981,7 @@ enum RewardLedgerReason {
   manual_adjustment
   expiration
   signup_bonus
+  qr_scan
 }
 
 /// Eventos de webhook de Square ya procesados (TASK-038): idempotencia por `event_id`.

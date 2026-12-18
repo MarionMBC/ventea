@@ -90,6 +90,8 @@ export function RewardsPage() {
           key={JSON.stringify(rewards.data.program)}
           program={rewards.data.program}
           currency={rewards.data.currency}
+          configSource={rewards.data.configSource}
+          squareItemName={rewards.data.squareItemName}
         />
         <CatalogCard data={rewards.data} />
       </div>

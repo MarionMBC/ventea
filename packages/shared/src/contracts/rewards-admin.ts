@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
-import { REWARD_CATALOG_KIND, REWARD_LEDGER_REASON } from '../domain/enums.js';
-import { rewardProgramSchema } from './rewards.js';
+import {
+  REWARD_CATALOG_KIND,
+  REWARD_LEDGER_REASON,
+  REWARDS_CONFIG_SOURCE,
+} from '../domain/enums.js';
+import { REWARDS_QR_MAX_POINTS, rewardProgramSchema } from './rewards.js';
 
 /**
  * Programa de puntos desde el panel (TASK-023, `/api/staff/rewards/*`, solo el dueño):
@@ -20,13 +24,18 @@ const pointsPerUnitSchema = z
   .max(1000)
   .refine((value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6, 'Hasta 2 decimales');
 
-/** `PUT /api/staff/rewards/program`: reemplaza las reglas completas. */
+/**
+ * `PUT /api/staff/rewards/program`: reemplaza las reglas completas. `qrScanPoints` (TASK-048) es
+ * opcional: un panel anterior no lo manda y se conserva el valor guardado. Con la configuración en
+ * Square (`configSource: 'square'`), registro, puntos por $1 y QR se ignoran: los manda Square.
+ */
 export const updateRewardProgramSchema = z.strictObject({
   isEnabled: z.boolean(),
   pointsPerCurrencyUnit: pointsPerUnitSchema,
   redemptionValueCents: z.number().int().min(0).max(REWARDS_MAX_CENTS),
   minPointsToRedeem: z.number().int().min(0).max(REWARDS_MAX_POINTS),
   signupBonusPoints: z.number().int().min(0).max(REWARDS_MAX_POINTS),
+  qrScanPoints: z.number().int().min(0).max(REWARDS_QR_MAX_POINTS).optional(),
 });
 
 // ─── Catálogo ────────────────────────────────────────────────────────────────
@@ -71,8 +80,42 @@ export const rewardCatalogItemSchema = publicRewardSchema.extend({
 export const staffRewardsSchema = z.object({
   currency: z.string().length(3),
   program: rewardProgramSchema,
+  /**
+   * TASK-048: `square` = registro, puntos por $1 y QR los manda el ítem `squareItemName` del
+   * catálogo de Square (solo lectura en el panel). `squareItemName` viene con Square conectado
+   * (también en `panel`, para explicar cómo pasarlos a Square). Con default: una API anterior no
+   * lo manda.
+   */
+  configSource: z.enum(REWARDS_CONFIG_SOURCE).default('panel'),
+  squareItemName: z.string().nullable().default(null),
   catalog: z.array(rewardCatalogItemSchema),
 });
+
+/**
+ * `GET /api/staff/rewards/qr` (TASK-048, cualquier staff del local): el QR vigente del mostrador.
+ * Con el programa apagado o sin puntos por QR, `enabled: false` y sin token; `squareItemName`
+ * dice el ítem de Square donde se fijan los puntos del QR cuando los manda Square
+ * (`configSource: 'square'`), si no `null`.
+ */
+export const rewardQrSchema = z.discriminatedUnion('enabled', [
+  z.object({
+    enabled: z.literal(true),
+    token: z.string(),
+    points: z.number().int().positive(),
+    /** Cuándo deja de valer este QR para generar el siguiente (el reclamo acepta 1 ventana más). */
+    expiresAt: z.coerce.date(),
+    /**
+     * Milisegundos que le quedan a este QR según el reloj del servidor: el panel programa el
+     * siguiente con esto y no con su propio reloj (una tablet atrasada pediría tarde).
+     */
+    expiresInMs: z.number().int().nonnegative(),
+    windowSeconds: z.number().int().positive(),
+  }),
+  z.object({
+    enabled: z.literal(false),
+    squareItemName: z.string().nullable().default(null),
+  }),
+]);
 
 // ─── Clientes y libro ────────────────────────────────────────────────────────
 
@@ -140,6 +183,7 @@ export type RewardCatalogInput = z.infer<typeof rewardCatalogInputSchema>;
 export type PublicReward = z.infer<typeof publicRewardSchema>;
 export type RewardCatalogItem = z.infer<typeof rewardCatalogItemSchema>;
 export type StaffRewards = z.infer<typeof staffRewardsSchema>;
+export type RewardQr = z.infer<typeof rewardQrSchema>;
 export type RewardCustomersQuery = z.infer<typeof rewardCustomersQuerySchema>;
 export type RewardCustomer = z.infer<typeof rewardCustomerSchema>;
 export type RewardCustomersPage = z.infer<typeof rewardCustomersPageSchema>;

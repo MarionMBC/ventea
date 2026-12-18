@@ -30,6 +30,10 @@ export const planLimitSchema = z.object({
  * - `PAYMENT_PROVIDER_UNAVAILABLE` (502): Square no respondió; no quedó pedido.
  * - `ORDER_ALREADY_PAID` (409): se pidió cancelar un pedido que Square ya cobró.
  * - `SQUARE_MANAGED_MENU`: alta de ítem o categoría con el menú administrado en Square (TASK-037).
+ * - QR del mostrador (TASK-048, `POST /api/rewards/qr/claim`): `QR_INVALID` (400, no es un QR
+ *   de la marca), `QR_EXPIRED` (400, QR viejo: escanear el de la pantalla), `QR_DISABLED` (409,
+ *   la marca no da puntos por QR), `QR_ALREADY_CLAIMED_TODAY` (409, uno por día),
+ *   `QR_GUEST_NOT_ALLOWED` (403, un invitado de TASK-047 no acumula puntos: crear cuenta).
  * - `ACCOUNT_EXISTS` (409): checkout como invitado con el email de una cuenta (TASK-047); la app
  *   ofrece iniciar sesión.
  */
@@ -39,6 +43,11 @@ export const API_ERROR_CODE = [
   'PAYMENT_PROVIDER_UNAVAILABLE',
   'ORDER_ALREADY_PAID',
   'SQUARE_MANAGED_MENU',
+  'QR_INVALID',
+  'QR_EXPIRED',
+  'QR_DISABLED',
+  'QR_ALREADY_CLAIMED_TODAY',
+  'QR_GUEST_NOT_ALLOWED',
   'ACCOUNT_EXISTS',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODE)[number];

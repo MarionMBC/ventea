@@ -28,6 +28,7 @@ import { TenantList } from '@/features/platform/TenantList';
 import { JoinPage, ResetPasswordPage } from '@/features/team/LinkPages';
 import { TeamPage } from '@/features/team/TeamPage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
+import { CounterQrPage } from '@/features/rewards/CounterQrPage';
 import { RewardsPage } from '@/features/rewards/RewardsPage';
 import { I18nProvider } from '@/i18n';
 import { ApiError } from '@/lib/api';
@@ -138,6 +139,7 @@ export function App({
                       <Route path="/brand" element={<BrandPage />} />
                       <Route path="/locations" element={<LocationsPage />} />
                       <Route path="/rewards" element={<RewardsPage />} />
+                      <Route path="/rewards/qr" element={<CounterQrPage />} />
                       <Route path="/team" element={<TeamPage />} />
                       <Route path="/staff" element={<Navigate to="/team" replace />} />
                       <Route path="/reports" element={<ReportsPage />} />

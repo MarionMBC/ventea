@@ -30,6 +30,10 @@ Object.assign(process.env, {
   ORDERS_RATE_LIMIT_PER_MINUTE: '1000',
   ORDERS_REFRESH_RATE_LIMIT_PER_MINUTE: '1000',
   SQUARE_WEBHOOK_RATE_LIMIT_PER_MINUTE: '1000',
+  // QR de puntos (TASK-048): el tope por defecto (10/min por cliente), que el e2e prueba.
+  REWARDS_QR_RATE_LIMIT_PER_MINUTE: '',
+  // Ventana del QR (TASK-048): la de por defecto (30 s), con la que el e2e firma sus tokens.
+  REWARDS_QR_WINDOW_SECONDS: '',
   // Checkout como invitado (TASK-047): alta pública por IP y por marca; registro y login por IP.
   // Todos los e2e salen de 127.0.0.1: los tests de límite los bajan en runtime.
   AUTH_GUEST_RATE_LIMIT_PER_HOUR: '1000',

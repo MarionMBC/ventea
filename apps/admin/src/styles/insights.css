@@ -731,3 +731,37 @@ section.rw-section {
     display: none;
   }
 }
+
+/* ── QR del mostrador (TASK-048) ─────────────────────────────────────── */
+.rw-qr__stage {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.rw-qr__earn {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Fondo blanco propio (zona de silencio): la cámara lo lee también en tema oscuro. */
+.rw-qr__code {
+  width: min(100%, 420px, 60vh);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+}
+
+/* En pantalla completa el QR ocupa casi todo el alto de la tablet. */
+.rw-qr__stage:fullscreen {
+  align-content: center;
+  border-radius: 0;
+  background: var(--surface);
+}
+
+.rw-qr__stage:fullscreen .rw-qr__code {
+  width: min(90vw, 80vh);
+}

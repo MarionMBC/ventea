@@ -7,6 +7,8 @@ const DEFAULT_MENU_NAME = 'Carolina Hot Chicken';
 const DEFAULT_SYNC_INTERVAL_MIN = 15;
 const DEFAULT_PAYMENT_TTL_MIN = 30;
 const DEFAULT_APP_URL_SCHEME = 'com.carolinahotchicken.app';
+/** Ítem de configuración de puntos en el catálogo de Square (TASK-048). */
+export const DEFAULT_REWARDS_ITEM_NAME = 'App Rewards';
 
 function intOr(raw: string | undefined, fallback: number, min: number): number {
   if (raw === undefined || raw.trim() === '') return fallback;
@@ -31,6 +33,11 @@ export class SquareSettings {
   readonly menuName: string;
   /** `SQUARE_MENU_ONLY=true`: solo los ítems del menú `menuName` (sin el resto del catálogo). */
   readonly menuOnly: boolean;
+  /**
+   * Ítem del catálogo de Square con los puntos de la app (TASK-048): sus variaciones dicen, con
+   * el precio, el bono de registro, los puntos por $1 y los del QR. No entra al menú.
+   */
+  readonly rewardsItemName: string;
   /** Minutos entre syncs automáticos del catálogo. 0 = apagado. */
   readonly syncIntervalMin: number;
   readonly webhookSignatureKey: string;
@@ -56,6 +63,7 @@ export class SquareSettings {
     this.tenantSlug = get('SQUARE_TENANT_SLUG') || get('TENANT_SLUG');
     this.menuName = get('SQUARE_MENU_NAME') || DEFAULT_MENU_NAME;
     this.menuOnly = get('SQUARE_MENU_ONLY').toLowerCase() === 'true';
+    this.rewardsItemName = get('SQUARE_REWARDS_ITEM_NAME') || DEFAULT_REWARDS_ITEM_NAME;
     this.syncIntervalMin = intOr(
       config.get<string>('SQUARE_SYNC_INTERVAL_MIN'),
       DEFAULT_SYNC_INTERVAL_MIN,

@@ -26,6 +26,17 @@ describe('plantilla iOS: requisitos del App Store', () => {
     expect(read('App.xcodeproj/project.pbxproj')).toMatch(/PrivacyInfo\.xcprivacy in Resources/);
   });
 
+  test('cámara (TASK-048): permiso en inglés y en español, copiado como recurso', () => {
+    expect(read('App/Info.plist')).toMatch(/<key>NSCameraUsageDescription<\/key>\s*<string>.+/);
+    expect(read('App/es.lproj/InfoPlist.strings')).toMatch(
+      /^"NSCameraUsageDescription" = "La cámara .+";$/m,
+    );
+    const pbx = read('App.xcodeproj/project.pbxproj');
+    expect(pbx).toContain('/* InfoPlist.strings in Resources */,');
+    expect(pbx).toContain('path = es.lproj/InfoPlist.strings;');
+    expect(pbx).toMatch(/knownRegions = \([^)]*\bes,/);
+  });
+
   test('push: Firebase Messaging por SPM en el target App, sin tocar CapApp-SPM', () => {
     const pbx = read('App.xcodeproj/project.pbxproj');
     expect(pbx).toMatch(

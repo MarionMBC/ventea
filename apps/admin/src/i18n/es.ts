@@ -19,6 +19,7 @@ export const es: Messages = {
   'nav.menu': 'Menú',
   'nav.locations': 'Sucursales',
   'nav.rewards': 'Puntos',
+  'nav.counterQr': 'QR del mostrador',
   'nav.staff': 'Equipo',
   'nav.reports': 'Reportes',
 

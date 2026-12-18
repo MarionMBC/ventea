@@ -10,12 +10,17 @@ import {
 } from '@nestjs/common';
 import { planLimitSchema, type ApiErrorCode, type PlanLimit } from '@ventea/shared';
 
-/** Códigos sin detalle que pasan tal cual al cliente (cobro online, TASK-038). Lista blanca. */
+/** Códigos sin detalle que pasan tal cual al cliente (cobro online TASK-038, QR TASK-048). Lista blanca. */
 const PLAIN_ERROR_CODES: readonly ApiErrorCode[] = [
   'MENU_CHANGED',
   'PAYMENT_PROVIDER_UNAVAILABLE',
   'ORDER_ALREADY_PAID',
   'SQUARE_MANAGED_MENU',
+  'QR_INVALID',
+  'QR_EXPIRED',
+  'QR_DISABLED',
+  'QR_ALREADY_CLAIMED_TODAY',
+  'QR_GUEST_NOT_ALLOWED',
   'ACCOUNT_EXISTS',
 ];
 import type { Response } from 'express';

@@ -57,6 +57,7 @@ export const TENANT: PublicTenant = {
     redemptionValueCents: 1,
     minPointsToRedeem: 100,
     signupBonusPoints: 50,
+    qrScanPoints: 0,
   },
 };
 

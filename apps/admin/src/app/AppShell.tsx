@@ -14,6 +14,7 @@ import {
   IconMenuBook,
   IconOrders,
   IconPalette,
+  IconQr,
   IconSidebar,
   IconStar,
   IconUsers,
@@ -40,6 +41,8 @@ const NAV: readonly NavItem[] = [
   { to: '/orders/history', label: 'nav.history', icon: IconHistory },
   { to: '/menu', label: 'nav.menu', icon: IconMenuBook },
   { to: '/locations', label: 'nav.locations', icon: IconLocation },
+  // TASK-048: cualquier staff deja el QR de puntos abierto en la tablet de la caja.
+  { to: '/rewards/qr', label: 'nav.counterQr', icon: IconQr },
 ];
 
 /** Dueño y gerente ven los reportes (TASK-023). */
@@ -47,7 +50,7 @@ const MANAGER_NAV: readonly NavItem[] = [{ to: '/reports', label: 'nav.reports',
 
 /** Solo el dueño ve Puntos, Mi marca, el equipo y la facturación (la API responde 403 al resto). */
 const OWNER_NAV: readonly NavItem[] = [
-  { to: '/rewards', label: 'nav.rewards', icon: IconStar },
+  { to: '/rewards', label: 'nav.rewards', icon: IconStar, end: true },
   { to: '/brand', label: 'nav.brand', icon: IconPalette },
   { to: '/team', label: 'nav.staff', icon: IconUsers },
   { to: '/facturacion', label: 'nav.billing', icon: IconBilling },
