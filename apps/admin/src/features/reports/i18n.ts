@@ -82,7 +82,7 @@ export const reportsEs: Record<keyof typeof reportsEn, string> = {
   'reports.filters': 'Filtros del reporte',
   'reports.location': 'Branch',
   'reports.allLocations': 'Todos los branches',
-  'reports.inactiveLocation': '{name} (inactiva)',
+  'reports.inactiveLocation': '{name} (inactivo)',
   'reports.from': 'Desde',
   'reports.to': 'Hasta',
   'reports.presets': 'Rangos rápidos',

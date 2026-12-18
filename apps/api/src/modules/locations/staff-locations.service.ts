@@ -31,7 +31,7 @@ const LOCATION_SELECT = {
 type LocationRow = Prisma.LocationGetPayload<{ select: typeof LOCATION_SELECT }>;
 
 const LAST_ACTIVE =
-  'La marca necesita al menos un branch activo: la app muestra el menú de una de ellas';
+  'La marca necesita al menos un branch activo: la app muestra el menú de uno de ellos';
 
 /**
  * Sucursales desde el panel (TASK-022). Cada escritura corre en una transacción con un

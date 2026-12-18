@@ -72,8 +72,8 @@ async function main(): Promise<void> {
     console.log(`  opciones:   ${fmt(result.modifierOptions)}`);
     const loc = result.location;
     console.log(
-      `  branch:     ${loc.created ? 'creada' : loc.linked ? 'vinculada' : loc.updated ? 'actualizada' : 'sin cambios'}` +
-        (loc.othersClosed ? ` · ${loc.othersClosed} otras dejan de recibir pedidos` : ''),
+      `  branch:     ${loc.created ? 'creado' : loc.linked ? 'vinculado' : loc.updated ? 'actualizado' : 'sin cambios'}` +
+        (loc.othersClosed ? ` · ${loc.othersClosed} otros dejan de recibir pedidos` : ''),
     );
     console.log(
       `  imágenes:   ${result.images.imported} importadas · ${result.images.failed} fallidas` +

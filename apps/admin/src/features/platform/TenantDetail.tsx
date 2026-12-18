@@ -441,7 +441,7 @@ function ChangePlanDialog({
       </label>
       <p className="pf-muted">
         No cambia el estado ni las fechas del período. Si la marca tiene más branches activos que
-        las del plan nuevo, la API lo rechaza.
+        los del plan nuevo, la API lo rechaza.
       </p>
     </ConfirmDialog>
   );
