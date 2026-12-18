@@ -1,0 +1,3 @@
+Ledger TASK-051: rama agentic/TASK-051-2026-12-17-textos-sucursal-pasa-a-branch-en-panel-a @ c0c9cea · main antes del merge: d895bb3
+revertir: git revert -m 1 910fc88 · re-aplicar tras revertir: git revert <hash-del-revert>
+artifact: https://claude.ai/artifact/3rsQG2vV2TjvxVKA2vzjZy
