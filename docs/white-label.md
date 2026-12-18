@@ -385,11 +385,45 @@ Los botones aparecen solo si se cumplen las dos cosas:
 
 En iOS, Google solo aparece si Apple también (App Store guideline 4.8): habilitar los dos juntos.
 
-Reglas de cuentas: el `sub` del proveedor queda vinculado al cliente; un email **verificado** por
-el proveedor que ya es de una cuenta de la marca se vincula a esa cuenta (sin bono extra); si no,
-cuenta nueva sin contraseña con el bono de registro. Sin email verificado → 400, no se crea nada.
-Los invitados nunca se convierten. Una cuenta solo-social no entra con contraseña (401 genérico) y
-se borra igual desde Perfil.
+Reglas de cuentas: el `sub` del proveedor queda vinculado al cliente. Un email **verificado** por
+el proveedor que ya es de una cuenta de la marca se vincula a esa cuenta (sin bono extra) solo si:
+
+- la cuenta no tiene contraseña o ya tiene el email verificado (`emailVerifiedAt`). Una cuenta con
+  contraseña y email sin verificar responde 409 `SOCIAL_ACCOUNT_EXISTS` («Ya hay una cuenta con
+  este email. Inicia sesión con tu contraseña.») y no se vincula: quien la registró pudo ser un
+  atacante esperando a que la víctima entre con Google (pre-hijack). Hoy el registro con
+  contraseña no verifica el email, así que en la práctica esas cuentas siguen entrando con su
+  contraseña;
+- y, con Google, el email es `@gmail.com`/`@googlemail.com` o el token trae `hd` igual al dominio
+  (Workspace gestionado). Una cuenta de Google de consumidor con email de otro dominio no prueba
+  que el email siga siendo de esa persona: mismo 409 (no se puede crear otra cuenta con el mismo
+  email en la marca). Apple solo da emails que verificó.
+
+Al vincular, la cuenta queda con el email verificado. Si no hay cuenta con ese email: cuenta nueva
+sin contraseña con el bono de registro. Sin email verificado → 400, no se crea nada. Los invitados
+nunca se convierten. Una cuenta solo-social no entra con contraseña (401 genérico) y se borra igual
+desde Perfil.
+
+Cada ID token entra una sola vez: la app manda un `nonce` nuevo por intento (obligatorio), el token
+tiene que traerlo y la API guarda su SHA-256 (`social_nonces`) hasta que el token vence; repetirlo
+→ 401 `SOCIAL_TOKEN_INVALID`. Los vencidos se borran al registrar uno nuevo de la misma marca. Si
+el JWKS del proveedor no responde, la API sigue con las claves que ya tenía hasta 7 días y no
+reintenta la descarga más de una vez por minuto.
+
+**Límites conocidos**
+
+- **Client IDs por instalación, no por marca.** `GOOGLE_CLIENT_IDS`/`APPLE_CLIENT_IDS` valen para
+  todas las marcas de `SOCIAL_LOGIN_TENANT_SLUGS`. Hoy hay una marca por instalación (Carolina en
+  la suya); una instalación con varias marcas aceptaría en la marca A un token emitido para la app
+  de la marca B. Antes de habilitar Google/Apple a más de una marca en la misma instalación, mover
+  los client IDs a la config de cada marca.
+- **Borrar cuenta no revoca el token de Apple.** La guideline 5.1.1(v) de App Store pide que borrar
+  la cuenta revoque el acceso con `appleid.apple.com/auth/revoke`, que exige Services ID + clave
+  `.p8` y guardar el refresh token de Apple (no se guarda: la app solo manda el ID token). Hoy
+  DELETE /api/me borra la cuenta y su identidad, pero la app sigue figurando en «Apps que usan tu
+  Apple ID» hasta que la persona la quite. Riesgo de rechazo en revisión: follow-up pendiente.
+- **Bono de registro de nuevo tras borrar la cuenta.** Borrar la cuenta y volver a entrar con
+  Google/Apple crea una cuenta nueva con bono, igual que hoy con email y contraseña (preexistente).
 
 #### Pasos manuales (una vez por marca)
 
@@ -416,8 +450,9 @@ consentimiento OAuth publicada, con el nombre y logo de la marca):
    SMTP propio, registrar el dominio remitente en _Services → Sign in with Apple for Email
    Communication_ para que lleguen.
 
-Después: `npm run brand:app -- --tenant <slug> --platform ios|android …` (hace `cap sync`, que deja
-fuera del binario los SDK de Facebook/Twitter del plugin), desplegar la API con el env y probar en
+Después: `npm run brand:app -- --tenant <slug> --platform ios|android …` (hace `cap sync`; el
+`capacitor.config.json` que escribe el generador lleva `plugins.SocialLogin.providers` con
+Facebook/Twitter en `false`, y el hook del plugin los deja fuera del binario), desplegar la API con el env y probar en
 dispositivo: entrar con Google y con Apple, cancelar la hoja (no muestra error), y que una cuenta
 existente con el mismo email quede vinculada.
 
