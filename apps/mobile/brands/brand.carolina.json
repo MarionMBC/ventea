@@ -18,6 +18,20 @@
   },
   "legacyStoragePrefix": "chc.",
   "contactEmail": "Info@carolinahotchicken.com",
+  "categoryImages": {
+    "carolina-meals": "categories/carolina-meals.webp",
+    "carolina-favorites": "categories/carolina-favorites.webp",
+    "wings": "categories/wings.webp",
+    "sides": "categories/sides.webp",
+    "family-packs": "categories/family-packs.webp",
+    "sliders-signature": "categories/sliders-signature.webp",
+    "carolina-fire-mozz": "categories/carolina-fire-mozz.webp",
+    "tenders": "categories/tenders.webp",
+    "carolina-bites": "categories/carolina-bites.webp",
+    "fried-shrimp": "categories/fried-shrimp.webp",
+    "drinks": "categories/drinks.webp",
+    "desserts": "categories/desserts.webp"
+  },
   "version": "1.4.0",
   "buildNumber": 17
 }
