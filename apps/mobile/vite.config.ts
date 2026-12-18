@@ -110,7 +110,8 @@ const categoryImages = (): Plugin => ({
 export default defineConfig({
   plugins: [react(), brandHtml(), categoryImages()],
   define: {
-    __BRAND__: JSON.stringify(brand),
+    /* Tiles go through the virtual module; the runtime brand does not need their paths. */
+    __BRAND__: JSON.stringify({ ...brand, categoryImages: undefined }),
     __APP_VERSION__: JSON.stringify(appVersion),
     /* Dedicated install of one brand (Dockerfile.web BRAND_FILE): its web serves only that brand. */
     __DEDICATED__: JSON.stringify(Boolean(process.env.VENTEA_BRAND_FILE)),

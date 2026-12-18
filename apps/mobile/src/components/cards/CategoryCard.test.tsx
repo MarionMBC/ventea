@@ -22,6 +22,7 @@ describe('CategoryCard', () => {
     expect(image).toHaveAttribute('src', '/assets/sliders-signature.webp');
     expect(image).toHaveAttribute('alt', '');
     expect(image).toHaveAttribute('loading', 'lazy');
+    expect(image).toHaveAttribute('decoding', 'async');
     expect(image).toHaveAttribute('width', '320');
     expect(image).toHaveAttribute('height', '320');
     expect(container.querySelector('ion-icon')).toBeNull();
