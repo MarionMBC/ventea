@@ -14,6 +14,8 @@ export interface Category {
   /** Accent role used by CategoryCard; keeps colour off the component. */
   accent: CategoryAccent;
   itemCount: number;
+  /** The brand's own tile for this category (bundled asset); replaces icon and name on the card. */
+  imageUrl?: string;
 }
 
 export interface Product {

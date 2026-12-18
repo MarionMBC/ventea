@@ -55,6 +55,14 @@ export interface BrandConfig {
    * those pages show the platform's (`hola@ventea.tech`).
    */
   contactEmail?: string;
+  /**
+   * Category tiles designed for the brand, packaged in the app (not served by the API):
+   * category key (`categoryImageKey`: "Sliders & Signature" → `sliders-signature`) →
+   * image file, relative to `apps/mobile/brands/assets/<tenantSlug>/`. Vite bundles only the
+   * build brand's files (`virtual:brand-category-images`); a category without an entry keeps
+   * its icon.
+   */
+  categoryImages?: Record<string, string>;
 }
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -116,6 +124,30 @@ const optionalEmail = (source: Record<string, unknown>, key: string): string | u
   return value.trim();
 };
 
+/** More than this is not a menu's categories any more. */
+export const MAX_CATEGORY_IMAGES = 60;
+
+/** A relative image path inside the brand's assets folder: no `..`, no absolute path. */
+const ASSET_FILE = /^[a-z0-9][a-z0-9_-]*(\/[a-z0-9][a-z0-9_-]*)*\.(webp|png|jpe?g|avif)$/;
+
+const parseCategoryImages = (value: unknown): Record<string, string> | undefined => {
+  if (value === undefined || value === null) return undefined;
+  if (!isRecord(value)) throw new BrandConfigError('"categoryImages" must be an object');
+  const entries = Object.entries(value);
+  if (entries.length > MAX_CATEGORY_IMAGES) {
+    throw new BrandConfigError(`"categoryImages" has at most ${MAX_CATEGORY_IMAGES} entries`);
+  }
+  for (const [key, file] of entries) {
+    if (!SLUG.test(key)) {
+      throw new BrandConfigError(`"categoryImages" key "${key}" must be a normalised name`);
+    }
+    if (typeof file !== 'string' || !ASSET_FILE.test(file)) {
+      throw new BrandConfigError(`"categoryImages.${key}" must be a relative image file`);
+    }
+  }
+  return entries.length > 0 ? (Object.fromEntries(entries) as Record<string, string>) : undefined;
+};
+
 export const parseBrandConfig = (input: unknown): BrandConfig => {
   if (!isRecord(input)) throw new BrandConfigError('must be a JSON object');
   const colors = input.colors;
@@ -135,6 +167,7 @@ export const parseBrandConfig = (input: unknown): BrandConfig => {
 
   const push = isRecord(input.push) ? input.push : {};
   const contactEmail = optionalEmail(input, 'contactEmail');
+  const categoryImages = parseCategoryImages(input.categoryImages);
 
   return {
     tenantSlug: requireString(input, 'tenantSlug', SLUG),
@@ -156,5 +189,6 @@ export const parseBrandConfig = (input: unknown): BrandConfig => {
       ? {}
       : { legacyStoragePrefix: requireString(input, 'legacyStoragePrefix', STORAGE_PREFIX) }),
     ...(contactEmail ? { contactEmail } : {}),
+    ...(categoryImages ? { categoryImages } : {}),
   };
 };
