@@ -461,7 +461,9 @@ proyecto `carolina-hot-chicken-app`, web `935883523103-pbih31pm…`, iOS `935883
 (completos en `brand.carolina.json`); API desplegada con `GOOGLE_CLIENT_IDS=<web>,<ios>` y
 `SOCIAL_LOGIN_TENANT_SLUGS=carolina-hot-chicken` (`deploy-dokploy.py <sha> KEY=valor`). Apple
 sigue apagado hasta habilitar la capability: en iOS no se ve Google (4.8); en Android sí, desde
-la app 1.5.0 (19).
+la app 1.5.0 (19). Verificado en prod (deploy `decc9fd`, 2026-12-18): `GET /api/tenant` →
+`socialLogin: { google: true, apple: false }`; token inválido → 401. APK en App Distribution
+(release `322bf0985lqdg`). Rollback: redeploy `5fccb0e` sin `GOOGLE_CLIENT_IDS`.
 
 **Apple Developer** (Certificates, IDs & Profiles):
 
