@@ -573,16 +573,11 @@
     animation: fade-in 0.8s ease both;
   }
 
-  /* Pulsos que recorren los conectores, en todos los anchos. */
+  /* Pulsos que recorren los conectores, en todos los anchos. Si el dibujo carga fuera de pantalla,
+     HeroArt rebobina y pausa todo hasta que entra (motion/holdUntilVisible.ts). */
   .hero-art__flow {
     stroke-dasharray: 0.05 0.95;
     animation: flow 3.6s linear infinite;
-  }
-
-  /* En una columna el dibujo puede cargar fuera de pantalla: HeroArt lo deja en pausa (estado
-     inicial) hasta que entra, para que el ensamblado se vea. */
-  .hero-art--waiting * {
-    animation-play-state: paused;
   }
 
   /* Al salir del hero el sistema se compacta (scroll-driven, sin JS; si no hay soporte, nada). */
