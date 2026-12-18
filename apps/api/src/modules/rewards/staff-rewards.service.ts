@@ -22,6 +22,7 @@ import {
   type UpdateRewardProgramInput,
 } from '@ventea/shared';
 
+import { SquareSyncStatus } from '@/modules/square/square-status';
 import { SquareSettings } from '@/modules/square/square.settings';
 import type { PrismaClientExtended, PrismaDb } from '@/prisma/prisma.client';
 import { isUniqueViolation } from '@/prisma/prisma-errors';
@@ -129,6 +130,7 @@ export class StaffRewardsService {
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
     private readonly rewards: RewardsService,
     private readonly square: SquareSettings,
+    private readonly squareStatus: SquareSyncStatus,
   ) {}
 
   /** Recompensas activas que la app muestra (`GET /api/tenant`). Vacío con el programa apagado. */
@@ -165,6 +167,9 @@ export class StaffRewardsService {
       program: toProgram(program),
       configSource: fromSquare ? 'square' : 'panel',
       squareItemName: fromSquare ? this.square.rewardsItemName : null,
+      // Mientras el sync no vio el ítem, `configSource` guardado sigue en `panel` (TASK-052).
+      squareItemPending: fromSquare && program?.configSource !== 'square',
+      squareLastSyncAt: fromSquare ? this.squareStatus.lastSuccessAt : null,
       catalog,
     };
   }

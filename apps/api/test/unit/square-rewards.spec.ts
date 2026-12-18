@@ -1,7 +1,13 @@
+import { jest } from '@jest/globals';
 import { REWARDS_MAX_POINTS } from '@ventea/shared';
 
 import type { CatalogObject } from '@/modules/square/square-catalog';
-import { isRewardsItem, readRewardsConfig, rewardsField } from '@/modules/square/square-rewards';
+import {
+  applyRewardsConfig,
+  isRewardsItem,
+  readRewardsConfig,
+  rewardsField,
+} from '@/modules/square/square-rewards';
 
 const LOC = 'L_MAIN';
 
@@ -235,5 +241,114 @@ describe('ítem de configuración de puntos en Square (TASK-048)', () => {
       LOC,
     );
     expect(config).toEqual({ itemId: 'I_App Rewards', qrScanPoints: 30 });
+  });
+});
+
+describe('aplicar el ítem al programa (TASK-052)', () => {
+  const PANEL = {
+    isEnabled: true,
+    signupBonusPoints: 50,
+    pointsPerCurrencyUnit: 1,
+    qrScanPoints: 10,
+    redemptionValueCents: 2,
+    minPointsToRedeem: 100,
+  };
+
+  function fakeDb(row: Record<string, unknown> | null) {
+    const create = jest.fn<() => Promise<unknown>>().mockResolvedValue({});
+    const update = jest.fn<() => Promise<unknown>>().mockResolvedValue({});
+    const db = {
+      rewardProgram: {
+        findFirst: jest.fn<() => Promise<unknown>>().mockResolvedValue(row),
+        create,
+        update,
+      },
+    };
+    return { db: db as never, create, update };
+  }
+
+  it('ítem nunca visto (origen panel): no toca el programa, ni lo apaga', async () => {
+    const { db, create, update } = fakeDb({ ...PANEL, configSource: 'panel' });
+    expect(await applyRewardsConfig(db, 't1', null)).toEqual({
+      enabled: true,
+      updated: false,
+      pending: true,
+      changes: [],
+    });
+    expect(update).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('sin fila ni ítem: no crea nada', async () => {
+    const { db, create } = fakeDb(null);
+    expect(await applyRewardsConfig(db, 't1', null)).toMatchObject({
+      enabled: false,
+      pending: true,
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('la primera vez que aparece: pasa a Square y manda Square', async () => {
+    const { db, update } = fakeDb({ ...PANEL, configSource: 'panel' });
+    const applied = await applyRewardsConfig(db, 't1', { itemId: 'I', qrScanPoints: 30 });
+    expect(applied).toMatchObject({ enabled: true, updated: true, pending: false });
+    expect(update).toHaveBeenCalledWith({
+      where: { tenantId: 't1' },
+      data: {
+        configSource: 'square',
+        isEnabled: true,
+        signupBonusPoints: 0,
+        pointsPerCurrencyUnit: 0,
+        qrScanPoints: 30,
+        redemptionValueCents: 0,
+        minPointsToRedeem: 0,
+      },
+    });
+  });
+
+  it('visto y luego borrado: el programa se apaga y conserva los valores', async () => {
+    const { db, update } = fakeDb({ ...PANEL, configSource: 'square' });
+    expect(await applyRewardsConfig(db, 't1', null)).toEqual({
+      enabled: false,
+      updated: true,
+      pending: false,
+      changes: ['isEnabled true→false'],
+    });
+    expect(update).toHaveBeenCalledWith({
+      where: { tenantId: 't1' },
+      data: { configSource: 'square', isEnabled: false },
+    });
+  });
+
+  it('al crear la fila, una variación ignorada cuenta como 0 (no el default de la base)', async () => {
+    const { db, create } = fakeDb(null);
+    await applyRewardsConfig(db, 't1', {
+      itemId: 'I',
+      signupBonusPoints: 50,
+      ignored: { redemptionValueCents: 'fuera de tope' },
+    });
+    expect(create).toHaveBeenCalledWith({
+      data: {
+        tenantId: 't1',
+        configSource: 'square',
+        isEnabled: true,
+        signupBonusPoints: 50,
+        pointsPerCurrencyUnit: 0,
+        qrScanPoints: 0,
+        redemptionValueCents: 0,
+        minPointsToRedeem: 0,
+      },
+    });
+  });
+
+  it('con fila, una variación ignorada conserva el valor guardado', async () => {
+    const { db, update } = fakeDb({ ...PANEL, configSource: 'square' });
+    await applyRewardsConfig(db, 't1', {
+      itemId: 'I',
+      ...PANEL,
+      redemptionValueCents: undefined,
+      ignored: { redemptionValueCents: 'fuera de tope' },
+    });
+    expect(update).not.toHaveBeenCalled();
   });
 });

@@ -12,9 +12,15 @@ import { SquareSettings } from './square.settings';
 @Injectable()
 export class SquareSyncStatus {
   private error: SquareSyncError | null = null;
+  private success: Date | null = null;
 
   get lastError(): SquareSyncError | null {
     return this.error;
+  }
+
+  /** Cuándo terminó el último sync aplicado en esta réplica (TASK-052: aviso de puntos). */
+  get lastSuccessAt(): Date | null {
+    return this.success;
   }
 
   failed(
@@ -24,8 +30,9 @@ export class SquareSyncStatus {
     this.error = { ...reason, at };
   }
 
-  succeeded(): void {
+  succeeded(at = new Date()): void {
     this.error = null;
+    this.success = at;
   }
 }
 

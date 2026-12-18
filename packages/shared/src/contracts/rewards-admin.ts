@@ -88,6 +88,13 @@ export const staffRewardsSchema = z.object({
    */
   configSource: z.enum(REWARDS_CONFIG_SOURCE).default('panel'),
   squareItemName: z.string().nullable().default(null),
+  /**
+   * TASK-052, transición: con `square`, el sync todavía nunca vio el ítem `squareItemName` y el
+   * programa conserva la configuración que tenía (vigente, pero sin edición en el panel).
+   */
+  squareItemPending: z.boolean().default(false),
+  /** Último sync de Square aplicado en la réplica que responde (en memoria), solo con `square`. */
+  squareLastSyncAt: z.coerce.date().nullable().default(null),
   catalog: z.array(rewardCatalogItemSchema),
 });
 

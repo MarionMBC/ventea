@@ -69,22 +69,29 @@ export class RewardsQrService {
   private async program(tenantId: string) {
     const program = await this.prisma.rewardProgram.findUnique({
       where: { tenantId },
-      select: { isEnabled: true, qrScanPoints: true, configSource: true },
+      select: { isEnabled: true, qrScanPoints: true },
     });
-    return {
-      points: program?.isEnabled ? program.qrScanPoints : 0,
-      fromSquare: program?.configSource === 'square',
-    };
+    return { points: program?.isEnabled ? program.qrScanPoints : 0 };
+  }
+
+  /**
+   * Misma regla que el panel (TASK-052): con Square conectado para la marca los puntos del QR se
+   * fijan en Square, también antes de que el sync vea el ítem por primera vez.
+   */
+  private async squareItemFor(tenantId: string): Promise<string | null> {
+    if (!this.square.enabled) return null;
+    const tenant = await this.prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: { slug: true },
+    });
+    return tenant && this.square.enabledFor(tenant.slug) ? this.square.rewardsItemName : null;
   }
 
   /** QR vigente para la pantalla del mostrador. */
   async current(tenantId: string, now = new Date()): Promise<RewardQr> {
-    const { points, fromSquare } = await this.program(tenantId);
+    const { points } = await this.program(tenantId);
     if (points <= 0) {
-      return {
-        enabled: false,
-        squareItemName: fromSquare && this.square.enabled ? this.square.rewardsItemName : null,
-      };
+      return { enabled: false, squareItemName: await this.squareItemFor(tenantId) };
     }
     const window = qrWindow(now, this.windowSeconds);
     const expiresAt = qrWindowEnd(window, this.windowSeconds);

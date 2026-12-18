@@ -19,10 +19,12 @@
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
+import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 
 import { importMenu } from '../modules/catalog/menu-import';
+import { SquareSettings } from '../modules/square/square.settings';
 
 function fail(message: string): never {
   console.error(`✗ ${message}`);
@@ -56,8 +58,12 @@ async function main(): Promise<void> {
 
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   try {
+    // Misma regla que el panel: con Square conectado para la marca (env de la instalación), el
+    // programa de puntos lo manda Square.
+    const square = new SquareSettings(new ConfigService());
     const result = await importMenu(prisma, values.tenant, data, {
       forceCurrency: values['force-currency'],
+      squareConnected: square.enabledFor(values.tenant),
     });
     /* eslint-disable no-console -- salida del script de operación */
     console.log(`✓ menú de ${values.tenant} reemplazado`);

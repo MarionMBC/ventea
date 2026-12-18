@@ -15,9 +15,10 @@ import { presentAt, priceAt, type CatalogObject, type SquareItem } from './squar
  * - «Point value» → $0.01 = cada punto vale $0.01 al pagar con puntos (tope $1.00).
  * - «Min redeem» → $100.00 = hace falta canjear al menos 100 puntos.
  *
- * Con Square conectado, Square es la ÚNICA fuente (TASK-052): el programa está activo si y solo si
- * el ítem existe, no está archivado y está en la location; una variación que falta vale 0 (sin
- * «Point value» no se puede canjear). El saldo sigue en Ventea y el ítem no entra al menú. Quien
+ * Con Square conectado, Square es la ÚNICA fuente (TASK-052) desde que el sync ve el ítem por
+ * primera vez: el programa está activo si y solo si el ítem existe, no está archivado y está en la
+ * location; una variación que falta vale 0 (sin «Point value» no se puede canjear). Mientras el
+ * ítem nunca se vio (`configSource = panel`), el sync no toca el programa (transición). El saldo sigue en Ventea y el ítem no entra al menú. Quien
  * edita el catálogo de Square fija los puntos: el sync deja en el log cada cambio.
  */
 export interface SquareRewardsConfig {
@@ -55,7 +56,10 @@ const MAX_POINTS: Record<'signupBonusPoints' | 'qrScanPoints', number> = {
   signupBonusPoints: REWARDS_MAX_POINTS,
   qrScanPoints: REWARDS_QR_MAX_POINTS,
 };
-/** Un punto que vale más de $1 es un error de tipeo (p. ej. $1.00 en vez de $0.01). */
+/**
+ * Tope del valor del punto: $1.00 (100 centavos) se acepta; más que eso se toma por error de
+ * tipeo y se ignora. No atrapa el error más probable, $1.00 en vez de $0.01: queda dentro del tope.
+ */
 const MAX_POINT_VALUE_CENTS = 100;
 
 const normalize = (value: unknown): string =>
@@ -156,18 +160,26 @@ export function readRewardsConfig(
 
 /** Resultado de aplicar el ítem: `changes` = «campo antes→después» de lo que cambió (para el log). */
 export interface AppliedRewardsConfig {
-  /** El programa quedó activo (el ítem está). */
+  /** El programa quedó activo. */
   enabled: boolean;
   updated: boolean;
+  /**
+   * El ítem nunca se vio para la marca (`configSource` sigue en `panel`): el programa no se tocó
+   * y conserva la configuración que tenía (salvaguarda de transición, TASK-052).
+   */
+  pending: boolean;
   changes: string[];
 }
 
 /**
  * Lleva el ítem de Square al programa de puntos de la marca, dentro de la transacción del sync
- * (solo corre con Square conectado). Square es la única fuente: sin ítem el programa se apaga
- * (los valores quedan, no vuelve a mandar el panel); con ítem se activa y cada parámetro toma el
- * precio de su variación, 0 si falta, o conserva el valor si la variación no sirve (`ignored`).
- * Idempotente: sin cambios no escribe.
+ * (solo corre con Square conectado). Salvaguarda de transición: mientras el ítem nunca apareció
+ * (`configSource` en `panel` o sin fila), sin ítem no se toca nada (`pending`). La primera vez que
+ * aparece, `configSource` pasa a `square` y desde ahí Square es la única fuente: sin ítem el
+ * programa se apaga (los valores quedan, no vuelve a mandar el panel); con ítem se activa y cada
+ * parámetro toma el precio de su variación, 0 si falta, o conserva el valor si la variación no
+ * sirve (`ignored`; en una fila nueva no hay valor que conservar: 0). Idempotente: sin cambios no
+ * escribe.
  */
 export async function applyRewardsConfig(
   db: PrismaDb,
@@ -187,12 +199,16 @@ export async function applyRewardsConfig(
     },
   });
 
+  if (!config && current?.configSource !== 'square') {
+    return { enabled: current?.isEnabled ?? false, updated: false, pending: true, changes: [] };
+  }
+
   const values: Partial<Record<RewardsField, number>> = {};
   if (config) {
     for (const field of REWARDS_FIELDS) {
       const value = config[field];
       if (value !== undefined) values[field] = value;
-      else if (!config.ignored?.[field]) values[field] = 0;
+      else if (!current || !config.ignored?.[field]) values[field] = 0;
     }
   }
   const data = { configSource: 'square' as const, isEnabled: config !== null, ...values };
@@ -201,8 +217,8 @@ export async function applyRewardsConfig(
     .map((key) => `${key} ${current ? String(current[key]) : '—'}→${String(data[key])}`);
   if (!current) {
     await db.rewardProgram.create({ data: { tenantId, ...data } });
-    return { enabled: data.isEnabled, updated: true, changes };
+    return { enabled: data.isEnabled, updated: true, pending: false, changes };
   }
   if (changes.length > 0) await db.rewardProgram.update({ where: { tenantId }, data });
-  return { enabled: data.isEnabled, updated: changes.length > 0, changes };
+  return { enabled: data.isEnabled, updated: changes.length > 0, pending: false, changes };
 }

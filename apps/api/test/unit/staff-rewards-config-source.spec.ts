@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 
 import { menuFileSchema } from '@/modules/catalog/menu-import';
 import { StaffRewardsService } from '@/modules/rewards/staff-rewards.service';
+import type { SquareSyncStatus } from '@/modules/square/square-status';
 import type { SquareSettings } from '@/modules/square/square.settings';
 
 const PROGRAM = {
@@ -12,6 +13,8 @@ const PROGRAM = {
   signupBonusPoints: 0,
   qrScanPoints: 0,
 };
+
+const LAST_SYNC = new Date('2026-12-18T15:00:00Z');
 
 function build(squareSlug: string | null, stored: 'panel' | 'square') {
   const upsert = jest.fn<() => Promise<unknown>>().mockResolvedValue({});
@@ -35,7 +38,8 @@ function build(squareSlug: string | null, stored: 'panel' | 'square') {
     rewardsItemName: 'App Rewards',
     enabledFor: (slug: string) => squareSlug !== null && slug === squareSlug,
   } as SquareSettings;
-  const service = new StaffRewardsService(prisma as never, {} as never, square);
+  const status = { lastSuccessAt: LAST_SYNC } as SquareSyncStatus;
+  const service = new StaffRewardsService(prisma as never, {} as never, square, status);
   return { service, upsert };
 }
 
@@ -49,15 +53,27 @@ const INPUT = {
 };
 
 describe('origen de la configuración de puntos (TASK-048/052)', () => {
-  it('con Square conectado para la marca: solo lectura y el PUT no escribe nada', async () => {
+  it('con Square conectado y el ítem aún no visto: solo lectura, pendiente y el PUT no escribe', async () => {
     const { service, upsert } = build('carolina', 'panel');
     expect(await service.overview('t1')).toMatchObject({
       configSource: 'square',
       squareItemName: 'App Rewards',
+      squareItemPending: true,
+      squareLastSyncAt: LAST_SYNC,
     });
     const after = await service.updateProgram('t1', INPUT);
     expect(upsert).not.toHaveBeenCalled();
     expect(after.program).toEqual(PROGRAM);
+  });
+
+  it('con Square conectado y el ítem ya visto: manda Square, sin aviso de pendiente', async () => {
+    const { service, upsert } = build('carolina', 'square');
+    expect(await service.overview('t1')).toMatchObject({
+      configSource: 'square',
+      squareItemPending: false,
+    });
+    await service.updateProgram('t1', INPUT);
+    expect(upsert).not.toHaveBeenCalled();
   });
 
   it('guardado «square» con Square apagado: el panel manda, guarda todo y vuelve a «panel»', async () => {
@@ -65,6 +81,8 @@ describe('origen de la configuración de puntos (TASK-048/052)', () => {
     expect(await service.overview('t1')).toMatchObject({
       configSource: 'panel',
       squareItemName: null,
+      squareItemPending: false,
+      squareLastSyncAt: null,
     });
     await service.updateProgram('t1', INPUT);
     expect(upsert).toHaveBeenCalledWith({
