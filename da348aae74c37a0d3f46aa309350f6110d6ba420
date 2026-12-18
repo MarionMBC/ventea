@@ -1,0 +1,2 @@
+Ledger TASK-049: rama agentic/TASK-049-2026-12-17-carolina-app-solo-pickup-con-pago-square @ d777d5d · main antes del merge: 7db0fb7
+revertir: git revert -m 1 da348aa · re-aplicar tras revertir: git revert <hash-del-revert>
