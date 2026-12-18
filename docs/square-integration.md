@@ -144,6 +144,12 @@ para la marca, Square es la **única** fuente (TASK-052): el panel `/rewards` lo
 lectura (también el interruptor, sin botón de guardar), su `PUT /api/staff/rewards/program` no
 escribe nada y el import de menú (`menu-import`) no toca el programa.
 
+**Transición (salvaguarda)**: mientras el sync nunca vio «App Rewards» para la marca, el programa
+**conserva su configuración actual** (no se apaga): el sync no lo toca y avisa en el log, y el
+panel, igual de solo lectura, dice «Para cambiar los puntos, crea el ítem «App Rewards» en Square
+con estas variaciones…» con los valores vigentes. Desde el primer sync que lo encuentra, manda
+Square.
+
 ### Guía para el dueño: las 5 variaciones
 
 En el Dashboard de Square: **Artículos → Crear artículo** «App Rewards», con estas variaciones de
@@ -172,19 +178,29 @@ menú de la app). Los nombres también valen en español («Registro», «Por d�
   en el log (`… variación de «App Rewards» para redemptionValueCents ignorada (…)`). `Sign up`,
   `Per $1`y`QR scan` por encima de su tope se recortan al tope (10.000.000, 1000 y 1.000.000).
 - Los cambios llegan con el próximo sync del menú (automático cada `SQUARE_SYNC_INTERVAL_MIN`, o
-  «Sincronizar» en el panel).
+  «Sincronizar» en el panel). **Con `SQUARE_SYNC_INTERVAL_MIN=0` no hay sync periódico**: hay que
+  sincronizar a mano después de cada cambio en Square, o el programa sigue con los valores
+  anteriores. El aviso del panel de Puntos muestra la fecha y hora del último sync aplicado (de la
+  réplica que respondió, en memoria: tras reiniciar la API no aparece hasta el próximo sync).
 
 ### Detalle técnico
 
 - **Qué ítem cuenta**: el primero con ese nombre (sin mayúsculas/acentos) que no esté archivado y
   esté presente en la location configurada. Precio de cada variación: el override de esa location
   si lo tiene, si no el general. La primera variación válida de cada parámetro gana.
-- El sync (`applyRewardsConfig`, en la transacción del sync) escribe `configSource = square`,
-  `isEnabled` = ítem presente y los 5 valores; sin cambios no escribe. Sin el ítem solo apaga
-  (`isEnabled = false`), los valores quedan.
-- **Quién manda**: `SquareSettings.enabledFor(slug)` (token + location + marca). El panel lo usa
-  para la solo lectura (antes del primer sync también). El import de menú usa la marca guardada
-  (`configSource = square`, la pone el sync; un `PUT` del panel sin Square la vuelve a `panel`).
+- El sync (`applyRewardsConfig`, en la transacción del sync) con el ítem escribe
+  `configSource = square`, `isEnabled = true` y los 5 valores; sin cambios no escribe. Al crear la
+  fila, una variación ignorada cuenta como 0. Sin el ítem: si `configSource` guardado es `square`
+  (ya se vio alguna vez) solo apaga (`isEnabled = false`, los valores quedan); si es `panel` (o no
+  hay fila) no toca nada, `rewards.pending = true` en el resultado y `warn` en el log.
+- Un fallo de Square al listar el catálogo (5xx o red) aborta el sync entero (`502`): el programa
+  y sus valores quedan intactos; no se confunde con «el ítem no está».
+- **Quién manda**: `SquareSettings.enabledFor(slug)` (token + location + marca). El panel (y la
+  pantalla del QR) lo usan para la solo lectura, también antes del primer sync; el import de menú
+  aplica la misma regla (`squareConnected`, que el script calcula con el env de la instalación).
+  `GET /api/staff/rewards` trae además `squareItemPending` (ítem aún no visto) y
+  `squareLastSyncAt`. `configSource` guardado = el ítem ya se vio (lo pone el sync; un `PUT` del
+  panel o un import sin Square lo vuelve a `panel`).
 - **Quien edita el catálogo de Square fija los puntos.** Cada cambio queda en el log del sync
   (`Puntos de la marca <tenantId> cambiados desde Square: isEnabled true→false, qrScanPoints 30→40, …`).
 - Marcas sin Square: todo sigue en el panel, sin cambios.

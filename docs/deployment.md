@@ -205,9 +205,18 @@ corresponda. Cada cambio que trae el sync queda en el log (`Puntos de la marca �
 Square: campo antes→después`). Detalle y guía para el dueño en
 [square-integration.md](square-integration.md#puntos-configurados-en-square-task-048-task-052).
 
-> **Antes de desplegar TASK-052** en una marca con Square: el ítem «App Rewards» tiene que estar
-> creado (con las 5 variaciones, al menos `Point value`). Si no está, el primer sync **apaga el
-> programa de puntos** (los pedidos dejan de sumar). Sin migración: solo cambia el código.
+> **Desplegar TASK-052** en una marca con Square **no** requiere crear antes el ítem «App
+> Rewards»: hay salvaguarda de transición. Mientras el sync nunca vio el ítem para la marca
+> (`configSource` sigue en `panel`), no toca el programa (ni activo ni valores) y deja un aviso en
+> el log («App Rewards» no existe en Square: el programa conserva su configuración actual); el
+> panel queda en solo lectura con los valores vigentes y pide crear el ítem. La primera vez que el
+> sync lo ve, `configSource` pasa a `square` y desde ahí manda Square (si después se archiva o se
+> borra, el programa se apaga). Sin migración: solo cambia el código.
+>
+> **Sin sync periódico** (`SQUARE_SYNC_INTERVAL_MIN=0`) nadie lleva los cambios de «App Rewards»
+> al programa: hay que sincronizar a mano («Sincronizar» en el panel de Menú o el script
+> `square-sync`) después de cada cambio en Square. El aviso del panel de Puntos muestra el último
+> sync aplicado en la réplica que respondió (en memoria: se pierde al reiniciar la API).
 
 ## Cobro de suscripciones
 
