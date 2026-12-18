@@ -165,6 +165,19 @@ menú de la app). Los nombres también valen en español («Registro», «Por d�
 | `Point value` | Valor de 1 punto al pagar con puntos (tope $1)  | $0.01             | 100 puntos = $1 de descuento        |
 | `Min redeem`  | Mínimo de puntos para pagar con puntos          | $100.00           | hace falta usar al menos 100 puntos |
 
+**Los precios no son dólares** (salvo `Point value`): Square solo guarda montos en un artículo, así
+que «$50.00» en `Sign up` se lee como «50 puntos». `Point value` sí es plata: lo que vale un punto
+al canjearlo.
+
+**Sacarlo del POS y de la venta online**: en el artículo, **Canales → Editar** y quitar «Puntos de
+venta» (y cualquier otro canal). Si queda en «Puntos de venta», un cajero lo puede cobrar por error.
+No archivarlo: archivado = programa apagado.
+
+**Estado en Carolina (2026-12-18)**: ítem creado por API (`6GNT3EXMADMXGYR2YRDB6Z36`), solo en la
+location de la app, con los valores que tenía producción: Sign up $50 · Per $1 $1 · QR scan $10 ·
+Point value $0.01 · Min redeem $200. Verificado en prod tras el sync: `GET /api/tenant` →
+`qrScanPoints: 10`. Pendiente del dueño: quitar el canal «Puntos de venta» (Square lo asignó solo).
+
 - **Activar / apagar**: el programa está activo mientras el ítem exista, no esté archivado y esté
   disponible en la location de la app (`SQUARE_LOCATION_ID`). Archivarlo o borrarlo apaga el
   programa en el próximo sync: los pedidos dejan de sumar y la app oculta los puntos. No vuelve

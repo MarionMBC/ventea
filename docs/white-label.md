@@ -237,6 +237,10 @@ plataforma. Sin `--release` sale un APK debug. `--app-api-url` cambia la API que
 
 Requisitos: JDK 21, `ANDROID_HOME` con build-tools, `npm ci`.
 
+**minSdk 26 (Android 8.0)** desde 2026-12-18: el lector de QR del mostrador
+(`@capacitor/barcode-scanner`, TASK-048) lo exige; con 24 el build release falla en el merge del
+manifest. Teléfonos con Android 7 ya no instalan la app.
+
 ### Keystores: respaldarlos
 
 Una marca nueva estrena keystore la primera vez que se compila en release:
@@ -446,6 +450,18 @@ consentimiento OAuth publicada, con el nombre y logo de la marca):
    en ningún archivo; sin la SHA-1 correcta Android responde «Developer console is not set up».
 3. Cliente OAuth **iOS**: bundle id = `bundleId` → su ID es `iosClientId`. El generador agrega a
    `Info.plist` el esquema `com.googleusercontent.apps.<…>` (el client ID al revés).
+
+**Atajo usado en Carolina (2026-12-18)**: en vez de crear los clientes a mano, Firebase Console →
+Authentication → Método de acceso → **Google → Habilitar** (nombre público = marca, correo de
+soporte) crea solo los tres clientes OAuth en el proyecto de Firebase de la marca, tomando las SHA
+registradas en la app Android (`firebase apps:android:sha:create <appId> <sha1>`, y la SHA-256).
+Los IDs se leen con `firebase apps:sdkconfig ANDROID|IOS <appId>`: `client_type 3` = web
+(`webClientId`), `2` = iOS (`iosClientId`), `1` = Android (no va en ningún archivo). Carolina:
+proyecto `carolina-hot-chicken-app`, web `935883523103-pbih31pm…`, iOS `935883523103-f26q1ovh…`
+(completos en `brand.carolina.json`); API desplegada con `GOOGLE_CLIENT_IDS=<web>,<ios>` y
+`SOCIAL_LOGIN_TENANT_SLUGS=carolina-hot-chicken` (`deploy-dokploy.py <sha> KEY=valor`). Apple
+sigue apagado hasta habilitar la capability: en iOS no se ve Google (4.8); en Android sí, desde
+la app 1.5.0 (19).
 
 **Apple Developer** (Certificates, IDs & Profiles):
 
