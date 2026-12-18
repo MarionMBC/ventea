@@ -199,7 +199,7 @@ invitados (TASK-047) no suman puntos: la API responde `403 QR_GUEST_NOT_ALLOWED`
 | `REWARDS_QR_RATE_LIMIT_PER_MINUTE` | `10`    | Intentos de reclamo por cliente y minuto, válidos o no                                         |
 
 Con Square conectado, **todo el programa de puntos sale del ítem «App Rewards» del catálogo de
-Square** (TASK-052: activo, registro, por $1, QR, valor del punto y mínimo de canje) y **quien
+Square** (TASK-052: activo, registro, por $1, QR, valor del punto y mínimo de canje; una variación que falta mantiene el valor actual y un precio de $0 lo desactiva) y **quien
 puede editar el catálogo de Square fija los puntos**: dar ese permiso en Square solo a quien
 corresponda. Cada cambio que trae el sync queda en el log (`Puntos de la marca … cambiados desde
 Square: campo antes→después`). Detalle y guía para el dueño en
@@ -211,7 +211,9 @@ Square: campo antes→después`). Detalle y guía para el dueño en
 > el log («App Rewards» no existe en Square: el programa conserva su configuración actual); el
 > panel queda en solo lectura con los valores vigentes y pide crear el ítem. La primera vez que el
 > sync lo ve, `configSource` pasa a `square` y desde ahí manda Square (si después se archiva o se
-> borra, el programa se apaga). Sin migración: solo cambia el código.
+> borra, el programa se apaga; una variación que falte mantiene su valor, $0 lo desactiva). El
+> script `import-menu` tampoco toca el programa si `configSource` ya es `square`, y falla si la
+> marca es la de Square pero falta `SQUARE_ACCESS_TOKEN`. Sin migración: solo cambia el código.
 >
 > **Sin sync periódico** (`SQUARE_SYNC_INTERVAL_MIN=0`) nadie lleva los cambios de «App Rewards»
 > al programa: hay que sincronizar a mano («Sincronizar» en el panel de Menú o el script

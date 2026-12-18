@@ -17,9 +17,11 @@ import { presentAt, priceAt, type CatalogObject, type SquareItem } from './squar
  *
  * Con Square conectado, Square es la ÚNICA fuente (TASK-052) desde que el sync ve el ítem por
  * primera vez: el programa está activo si y solo si el ítem existe, no está archivado y está en la
- * location; una variación que falta vale 0 (sin «Point value» no se puede canjear). Mientras el
- * ítem nunca se vio (`configSource = panel`), el sync no toca el programa (transición). El saldo sigue en Ventea y el ítem no entra al menú. Quien
- * edita el catálogo de Square fija los puntos: el sync deja en el log cada cambio.
+ * location. Una variación que falta CONSERVA el valor actual del programa (para poner un valor en
+ * 0 el dueño usa precio $0; si no hay fila todavía, una variación ausente vale 0). Mientras el
+ * ítem nunca se vio (`configSource = panel`), el sync no toca el programa (transición). El saldo
+ * sigue en Ventea y el ítem no entra al menú. Quien edita el catálogo de Square fija los puntos:
+ * el sync deja en el log cada cambio.
  */
 export interface SquareRewardsConfig {
   itemId: string;
@@ -115,8 +117,8 @@ function valueOf(field: RewardsField, cents: number): number | string {
  * Lee el ítem de configuración del catálogo: el primero con ese nombre que no esté archivado y
  * esté presente en la location configurada (`SQUARE_LOCATION_ID`). `null` = no hay: con Square
  * conectado, el programa queda apagado. Precio de cada variación: el override de esa location si
- * tiene, si no el general. Variación ausente en la location = ausente (vale 0); de precio
- * variable, sin precio, negativa o fuera de tope = `ignored` (conserva el valor). La primera
+ * tiene, si no el general. Variación ausente en la location = ausente (conserva el valor actual;
+ * $0 es el modo de poner 0); de precio variable, sin precio, negativa o fuera de tope = `ignored` (conserva el valor). La primera
  * variación válida de cada parámetro gana.
  */
 export function readRewardsConfig(
@@ -177,8 +179,8 @@ export interface AppliedRewardsConfig {
  * (`configSource` en `panel` o sin fila), sin ítem no se toca nada (`pending`). La primera vez que
  * aparece, `configSource` pasa a `square` y desde ahí Square es la única fuente: sin ítem el
  * programa se apaga (los valores quedan, no vuelve a mandar el panel); con ítem se activa y cada
- * parámetro toma el precio de su variación, 0 si falta, o conserva el valor si la variación no
- * sirve (`ignored`; en una fila nueva no hay valor que conservar: 0). Idempotente: sin cambios no
+ * parámetro toma el precio de su variación, o conserva el valor actual si la variación falta o no
+ * sirve (`ignored`); en una fila nueva no hay valor que conservar: 0. Idempotente: sin cambios no
  * escribe.
  */
 export async function applyRewardsConfig(
@@ -208,7 +210,7 @@ export async function applyRewardsConfig(
     for (const field of REWARDS_FIELDS) {
       const value = config[field];
       if (value !== undefined) values[field] = value;
-      else if (!current || !config.ignored?.[field]) values[field] = 0;
+      else if (!current) values[field] = 0;
     }
   }
   const data = { configSource: 'square' as const, isEnabled: config !== null, ...values };

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type {
   RewardCatalogItem,
   RewardCustomerDetail,
@@ -321,6 +321,26 @@ describe('Puntos', () => {
     expect(within(card).getByText(/^Last Square sync: .*2026/)).toBeTruthy();
     fireEvent.submit(card);
     expect(api.calls.some((c) => c.method === 'PUT')).toBe(false);
+  });
+
+  it('el aviso del último sync termina con un solo punto en español y en inglés', async () => {
+    for (const lang of ['es', 'en']) {
+      window.localStorage.setItem('ventea.admin.lang', lang);
+      renderRewards({
+        rewards: {
+          configSource: 'square',
+          squareItemName: 'App Rewards',
+          squareItemPending: true,
+          squareLastSyncAt: new Date('2026-12-18T15:04:00Z'),
+        },
+      });
+      const text = (await screen.findByText(/(Último sync con Square|Last Square sync):/))
+        .textContent!;
+      expect(text.endsWith('.')).toBe(true);
+      expect(text.endsWith('..')).toBe(false);
+      cleanup();
+    }
+    window.localStorage.removeItem('ventea.admin.lang');
   });
 
   it('sin Square: todo se edita y no hay aviso de Square', async () => {

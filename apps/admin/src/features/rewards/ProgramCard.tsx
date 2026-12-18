@@ -251,7 +251,7 @@ export function ProgramCard({
           {squareItemPending && <p>{t('rewards.squarePendingThen', { item: squareItemName })}</p>}
           {squareLastSyncAt && (
             <p className="muted">
-              {t('rewards.squareLastSync', { when: dateTime(squareLastSyncAt) })}
+              {t('rewards.squareLastSync', { when: dateTime(squareLastSyncAt).replace(/\.$/, '') })}
             </p>
           )}
         </div>

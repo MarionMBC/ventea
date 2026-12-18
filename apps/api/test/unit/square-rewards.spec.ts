@@ -297,12 +297,27 @@ describe('aplicar el ítem al programa (TASK-052)', () => {
       data: {
         configSource: 'square',
         isEnabled: true,
-        signupBonusPoints: 0,
-        pointsPerCurrencyUnit: 0,
         qrScanPoints: 30,
-        redemptionValueCents: 0,
-        minPointsToRedeem: 0,
       },
+    });
+  });
+
+  it('ítem creado solo con QR scan conserva puntos por $1, bono, valor del punto y mínimo', async () => {
+    const { db, update } = fakeDb({ ...PANEL, configSource: 'panel' });
+    await applyRewardsConfig(db, 't1', { itemId: 'I', qrScanPoints: 30 });
+    const { data } = (update.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0];
+    expect(data).not.toHaveProperty('pointsPerCurrencyUnit');
+    expect(data).not.toHaveProperty('signupBonusPoints');
+    expect(data).not.toHaveProperty('redemptionValueCents');
+    expect(data).not.toHaveProperty('minPointsToRedeem');
+  });
+
+  it('variación con precio $0 pone el valor en 0 (así se desactiva)', async () => {
+    const { db, update } = fakeDb({ ...PANEL, configSource: 'square' });
+    await applyRewardsConfig(db, 't1', { itemId: 'I', ...PANEL, signupBonusPoints: 0 });
+    expect(update).toHaveBeenCalledWith({
+      where: { tenantId: 't1' },
+      data: { configSource: 'square', ...PANEL, signupBonusPoints: 0 },
     });
   });
 

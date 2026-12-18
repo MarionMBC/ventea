@@ -169,10 +169,12 @@ menú de la app). Los nombres también valen en español («Registro», «Por d�
   disponible en la location de la app (`SQUARE_LOCATION_ID`). Archivarlo o borrarlo apaga el
   programa en el próximo sync: los pedidos dejan de sumar y la app oculta los puntos. No vuelve
   a mandar el panel.
-- **Variación que falta = 0** (en la location). Sin `Point value` el punto vale $0: los clientes
-  siguen sumando puntos y ven su saldo en Perfil, pero en el checkout **no aparece la sección de
-  puntos** (no hay con qué pagar) y la API rechaza cualquier canje
-  (`400 El programa de puntos no permite canjes`). Sin `Min redeem` no hay mínimo.
+- **Si falta una variación, se mantiene el valor actual del programa; $0 lo desactiva** (en la
+  location). Así crear el ítem a medias nunca corta puntos: para poner un valor en 0 se usa precio
+  $0 (válido). Solo si el programa no tiene fila todavía, una variación ausente vale 0. Con
+  `Point value` en $0 el punto vale $0: los clientes siguen sumando puntos y ven su saldo en
+  Perfil, pero en el checkout **no aparece la sección de puntos** y la API rechaza cualquier
+  canje (`400 El programa de puntos no permite canjes`). Con `Min redeem` en $0 no hay mínimo.
 - **Variación con un valor que no sirve** (precio variable o vacío, negativo, `Point value` > $1,
   `Min redeem` > 10.000.000 puntos): se ignora, se conserva el último valor y el sync deja un aviso
   en el log (`… variación de «App Rewards» para redemptionValueCents ignorada (…)`). `Sign up`,

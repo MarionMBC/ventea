@@ -36,9 +36,9 @@ export const rewardsEn = {
   'rewards.squareActive':
     'The program is on while “{item}” exists, isn’t archived and is available at your location. Archive or delete it to turn the program off.',
   'rewards.squareVariations':
-    'Its variations, each price is a value (a missing variation counts as 0):',
+    'Its variations, each price is a value (a missing variation keeps its current value; a $0 price turns it off):',
   'rewards.squarePending':
-    'Square is connected, but your Square catalog doesn’t have the item “{item}” yet: the values below are still in effect and can’t be edited here. To change the points, create the item “{item}” in Square with these variations, each price is a value (a missing variation counts as 0):',
+    'Square is connected, but your Square catalog doesn’t have the item “{item}” yet: the values below are still in effect and can’t be edited here. To change the points, create the item “{item}” in Square with these variations, each price is a value (a missing variation keeps its current value; a $0 price turns it off):',
   'rewards.squarePendingThen':
     'From the first menu sync that finds “{item}”, Square sets the whole program: it’s on while the item exists, isn’t archived and is available at your location.',
   'rewards.squareLastSync': 'Last Square sync: {when}.',
@@ -159,7 +159,7 @@ export const rewardsEn = {
     'Set “Points for scanning the counter QR” in Rewards (with the program on).',
   'rewards.qr.offStaff': 'Ask the owner to turn it on in Rewards.',
   'rewards.qr.offSquareOwner':
-    'QR points come from Square: set the price of the “QR scan” variation of the item “{item}” in your Square Dashboard (the program is on while that item exists). It arrives with the next menu sync.',
+    'QR points come from Square: set the price of the “QR scan” variation of the item “{item}” in your Square Dashboard. The Rewards page lists the 5 variations of that item. It arrives with the next menu sync.',
   'rewards.qr.offSquareStaff': 'Ask the owner to set the QR points in Square (item “{item}”).',
   'rewards.qr.goRewards': 'Go to Rewards',
   'rewards.qr.fullscreen': 'Full screen',
@@ -202,9 +202,9 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.squareActive':
     'El programa está activo mientras «{item}» exista, no esté archivado y esté disponible en tu local. Archívalo o bórralo para apagar el programa.',
   'rewards.squareVariations':
-    'Sus variaciones, el precio de cada una es un valor (una variación que falta cuenta como 0):',
+    'Sus variaciones, el precio de cada una es un valor (una variación que falta mantiene su valor actual; un precio de $0 lo desactiva):',
   'rewards.squarePending':
-    'Square está conectado, pero tu catálogo de Square todavía no tiene el ítem «{item}»: los valores de abajo siguen vigentes y no se editan aquí. Para cambiar los puntos, crea el ítem «{item}» en Square con estas variaciones, el precio de cada una es un valor (una variación que falta cuenta como 0):',
+    'Square está conectado, pero tu catálogo de Square todavía no tiene el ítem «{item}»: los valores de abajo siguen vigentes y no se editan aquí. Para cambiar los puntos, crea el ítem «{item}» en Square con estas variaciones, el precio de cada una es un valor (una variación que falta mantiene su valor actual; un precio de $0 lo desactiva):',
   'rewards.squarePendingThen':
     'Desde el primer sync del menú que encuentre «{item}», Square define todo el programa: está activo mientras el ítem exista, no esté archivado y esté disponible en tu local.',
   'rewards.squareLastSync': 'Último sync con Square: {when}.',
@@ -326,7 +326,7 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
     'Define «Puntos por escanear el QR del mostrador» en Puntos (con el programa activo).',
   'rewards.qr.offStaff': 'Pídele al dueño que lo active en Puntos.',
   'rewards.qr.offSquareOwner':
-    'Los puntos del QR vienen de Square: pon el precio de la variación «QR scan» del ítem «{item}» en tu Dashboard de Square (el programa está activo mientras ese ítem exista). Llega con el próximo sync del menú.',
+    'Los puntos del QR vienen de Square: pon el precio de la variación «QR scan» del ítem «{item}» en tu Dashboard de Square La página Puntos lista las 5 variaciones de ese ítem. Llega con el próximo sync del menú.',
   'rewards.qr.offSquareStaff':
     'Pídele al dueño que defina los puntos del QR en Square (ítem «{item}»).',
   'rewards.qr.goRewards': 'Ir a Puntos',

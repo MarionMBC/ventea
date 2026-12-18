@@ -248,9 +248,13 @@ describe('Puntos configurados en Square (TASK-048/052)', () => {
     warn.mockRestore();
   });
 
-  it('sin «Point value» ni «Min redeem»: valen 0, la app no ofrece canjear (programa activo)', async () => {
+  it('sin «Point value» ni «Min redeem»: conservan su valor; con precio $0 el dueño los pone en 0', async () => {
     const { pointValue: _pointValue, minRedeem: _minRedeem, ...rest } = ALL;
     addRewardsItem(rest);
+    expect((await sync()).rewards).toEqual({ enabled: true, updated: false, pending: false });
+    expect((await overview()).program).toEqual(FROM_SQUARE);
+
+    addRewardsItem({ ...ALL, pointValue: 0, minRedeem: 0 });
     expect((await sync()).rewards).toEqual({ enabled: true, updated: true, pending: false });
     expect((await overview()).program).toEqual({
       ...FROM_SQUARE,
@@ -258,6 +262,28 @@ describe('Puntos configurados en Square (TASK-048/052)', () => {
       minPointsToRedeem: 0,
     });
     expect(await appProgram()).toMatchObject({ isEnabled: true, redemptionValueCents: 0 });
+    addRewardsItem(ALL);
+    await sync();
+    expect((await overview()).program).toEqual(FROM_SQUARE);
+  });
+
+  it('ítem creado solo con QR scan conserva puntos por $1, bono, valor del punto y mínimo', async () => {
+    square.objects = square.objects.filter((o) => o.id !== 'APP_REWARDS');
+    await prisma.rewardProgram.update({
+      where: { tenantId: tenant.id },
+      data: { ...PANEL_INPUT, isEnabled: true, configSource: 'panel' },
+    });
+    addRewardsItem({ qr: 3000 });
+    expect((await sync()).rewards).toEqual({ enabled: true, updated: true, pending: false });
+    expect(await programRow()).toEqual({
+      ...PANEL_INPUT,
+      isEnabled: true,
+      qrScanPoints: 30,
+      configSource: 'square',
+    });
+    addRewardsItem(ALL);
+    await sync();
+    expect((await overview()).program).toEqual(FROM_SQUARE);
   });
 
   it('con el QR en 0 en Square, la pantalla del QR apunta al ítem de Square', async () => {
