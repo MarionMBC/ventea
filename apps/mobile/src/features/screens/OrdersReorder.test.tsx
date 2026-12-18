@@ -173,7 +173,11 @@ describe('reorder from the order history (TASK-046)', () => {
     await waitFor(() => expect(onOpenCart).toHaveBeenCalledTimes(1));
     expect(screen.getByTestId('cart')).toHaveTextContent('2:Hot chicken sandwich@27');
     expect(showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Added 2 items to your cart.', tone: 'success' }),
+      expect.objectContaining({
+        message: 'Added 2 items to your cart.',
+        tone: 'success',
+        position: 'top',
+      }),
     );
   });
 
@@ -235,6 +239,7 @@ describe('reorder from the order history (TASK-046)', () => {
       expect.objectContaining({
         message: 'Added 2 items to your cart. 3 items from that order are no longer available.',
         tone: 'warning',
+        position: 'top',
       }),
     );
   });

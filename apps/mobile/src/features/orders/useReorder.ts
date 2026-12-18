@@ -66,7 +66,13 @@ export const useReorder = (onDone?: () => void) => {
           skipped > 0
             ? `${added} ${t(skipped === 1 ? 'reorder.skippedOne' : 'reorder.skippedOther', { count: skipped })}`
             : added;
-        showToast({ message, tone: skipped > 0 ? 'warning' : 'success', duration: 4000 });
+        /* On top: the cart opens next and its footer (CHECKOUT) sits where a bottom toast goes. */
+        showToast({
+          message,
+          tone: skipped > 0 ? 'warning' : 'success',
+          duration: 4000,
+          position: 'top',
+        });
         if (mounted.current) onDone?.();
       } catch {
         showToast({ message: t('reorder.menuError'), tone: 'danger' });
