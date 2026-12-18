@@ -4,12 +4,14 @@ import {
   rewardCatalogItemSchema,
   rewardCustomerDetailSchema,
   rewardCustomersPageSchema,
+  rewardQrSchema,
   staffRewardsSchema,
   type RewardAdjustmentInput,
   type RewardCatalogInput,
   type RewardCatalogItem,
   type RewardCustomerDetail,
   type RewardCustomersPage,
+  type RewardQr,
   type StaffRewards,
   type UpdateRewardProgramInput,
 } from '@ventea/shared';
@@ -29,6 +31,29 @@ export function useRewards(enabled = true) {
     enabled,
     queryFn: ({ signal }) =>
       client.request<StaffRewards>('/staff/rewards', { schema: staffRewardsSchema, signal }),
+  });
+}
+
+export const COUNTER_QR_QUERY_KEY = ['staff-rewards', 'qr'] as const;
+/** Con el QR apagado se vuelve a mirar cada tanto: el dueño puede activarlo desde otra pestaña. */
+const QR_OFF_POLL_MS = 30_000;
+
+/**
+ * QR del mostrador (TASK-048, cualquier staff). Se pide el siguiente justo cuando vence el
+ * actual; la API acepta además el de la ventana anterior, así que el cambio no corta un escaneo.
+ */
+export function useCounterQr(now: () => number = Date.now) {
+  const client = useApi();
+  return useQuery({
+    queryKey: COUNTER_QR_QUERY_KEY,
+    queryFn: ({ signal }) =>
+      client.request<RewardQr>('/staff/rewards/qr', { schema: rewardQrSchema, signal }),
+    refetchInterval: (query) => {
+      const qr = query.state.data;
+      if (!qr?.enabled) return QR_OFF_POLL_MS;
+      return Math.max(1_000, qr.expiresAt.getTime() - now() + 250);
+    },
+    refetchIntervalInBackground: true,
   });
 }
 
@@ -58,7 +83,10 @@ export function useUpdateProgram() {
       }),
     onSuccess: async (data) => {
       queryClient.setQueryData(REWARDS_QUERY_KEY, data);
-      await queryClient.invalidateQueries({ queryKey: TENANT_QUERY_KEY });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: TENANT_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: COUNTER_QR_QUERY_KEY }),
+      ]);
     },
   });
 }

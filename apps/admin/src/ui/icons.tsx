@@ -67,6 +67,15 @@ export const IconUsers = make(
     <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 20a6.5 6.5 0 0 0-3-5.5" />
   </>,
 );
+/** QR del mostrador (TASK-048). */
+export const IconQr = make(
+  <>
+    <rect x="3.5" y="3.5" width="6" height="6" rx="1" />
+    <rect x="14.5" y="3.5" width="6" height="6" rx="1" />
+    <rect x="3.5" y="14.5" width="6" height="6" rx="1" />
+    <path d="M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h.01M17 20.5h3.5V17" />
+  </>,
+);
 export const IconChart = make(<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />);
 export const IconLogout = make(
   <>

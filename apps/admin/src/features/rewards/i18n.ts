@@ -29,6 +29,8 @@ export const rewardsEn = {
   'rewards.minRedeem': 'Minimum points to pay with points',
   'rewards.signupBonus': 'Sign-up bonus',
   'rewards.signupBonusHint': 'Points a new customer gets when creating an account.',
+  'rewards.qrPoints': 'Points for scanning the counter QR',
+  'rewards.qrPointsHint': 'Once a day per customer. 0 turns the QR off. Show it from Counter QR.',
   'rewards.example': 'Example: a {spend} order earns {points} points.',
   'rewards.rateInvalid': 'Enter a number from 0 to 1000 with up to 2 decimals.',
   'rewards.amountInvalid': 'Enter an amount, e.g. 0.05.',
@@ -121,6 +123,25 @@ export const rewardsEn = {
   'rewards.reason.manual_adjustment': 'Manual adjustment',
   'rewards.reason.expiration': 'Expired',
   'rewards.reason.signup_bonus': 'Sign-up bonus',
+  'rewards.reason.qr_scan': 'Counter QR',
+
+  'rewards.qr.pageTitle': 'Counter QR · Ventea',
+  'rewards.qr.title': 'Counter QR',
+  'rewards.qr.subtitle':
+    'Leave this screen open next to the register. Customers scan it with your app to earn points.',
+  'rewards.qr.loading': 'Loading the QR…',
+  'rewards.qr.error': 'We couldn’t load the QR',
+  'rewards.qr.earn_one': 'Scan with our app and earn {count} point',
+  'rewards.qr.earn_other': 'Scan with our app and earn {count} points',
+  'rewards.qr.rule': 'Once a day per customer. The code changes every minute.',
+  'rewards.qr.alt': 'QR code to earn points in the app',
+  'rewards.qr.off': 'The counter QR is off',
+  'rewards.qr.offOwner':
+    'Set “Points for scanning the counter QR” in Rewards (with the program on).',
+  'rewards.qr.offStaff': 'Ask the owner to turn it on in Rewards.',
+  'rewards.qr.goRewards': 'Go to Rewards',
+  'rewards.qr.fullscreen': 'Full screen',
+  'rewards.qr.exitFullscreen': 'Exit full screen',
 };
 
 export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
@@ -151,6 +172,9 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.minRedeem': 'Mínimo de puntos para pagar con puntos',
   'rewards.signupBonus': 'Bono de registro',
   'rewards.signupBonusHint': 'Puntos que recibe un cliente nuevo al crear su cuenta.',
+  'rewards.qrPoints': 'Puntos por escanear el QR del mostrador',
+  'rewards.qrPointsHint':
+    'Una vez al día por cliente. 0 apaga el QR. Muéstralo desde QR del mostrador.',
   'rewards.example': 'Ejemplo: un pedido de {spend} suma {points} puntos.',
   'rewards.rateInvalid': 'Escribe un número de 0 a 1000 con hasta 2 decimales.',
   'rewards.amountInvalid': 'Escribe un monto, p. ej. 0.05.',
@@ -244,4 +268,23 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.reason.manual_adjustment': 'Ajuste manual',
   'rewards.reason.expiration': 'Vencimiento',
   'rewards.reason.signup_bonus': 'Bono de registro',
+  'rewards.reason.qr_scan': 'QR del mostrador',
+
+  'rewards.qr.pageTitle': 'QR del mostrador · Ventea',
+  'rewards.qr.title': 'QR del mostrador',
+  'rewards.qr.subtitle':
+    'Deja esta pantalla abierta junto a la caja. Tus clientes la escanean con tu app y suman puntos.',
+  'rewards.qr.loading': 'Cargando el QR…',
+  'rewards.qr.error': 'No pudimos cargar el QR',
+  'rewards.qr.earn_one': 'Escanea con nuestra app y gana {count} punto',
+  'rewards.qr.earn_other': 'Escanea con nuestra app y gana {count} puntos',
+  'rewards.qr.rule': 'Una vez al día por cliente. El código cambia cada minuto.',
+  'rewards.qr.alt': 'Código QR para sumar puntos en la app',
+  'rewards.qr.off': 'El QR del mostrador está apagado',
+  'rewards.qr.offOwner':
+    'Define «Puntos por escanear el QR del mostrador» en Puntos (con el programa activo).',
+  'rewards.qr.offStaff': 'Pídele al dueño que lo active en Puntos.',
+  'rewards.qr.goRewards': 'Ir a Puntos',
+  'rewards.qr.fullscreen': 'Pantalla completa',
+  'rewards.qr.exitFullscreen': 'Salir de pantalla completa',
 };

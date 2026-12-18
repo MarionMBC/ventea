@@ -12,6 +12,7 @@ const REASON: Record<RewardLedgerReason, TKey> = {
   manual_adjustment: 'rewards.reason.manual_adjustment',
   expiration: 'rewards.reason.expiration',
   signup_bonus: 'rewards.reason.signup_bonus',
+  qr_scan: 'rewards.reason.qr_scan',
 };
 
 export function customerLabel(customer: Pick<RewardCustomer, 'firstName' | 'lastName' | 'email'>) {

@@ -62,6 +62,7 @@ describe('Shell del panel', () => {
       'History',
       'Menu',
       'Locations',
+      'Counter QR',
       'Reports',
       'Rewards',
       'My brand',
@@ -87,6 +88,8 @@ describe('Shell del panel', () => {
     expect(within(nav()).queryByRole('link', { name: 'Team' })).toBeNull();
     // Sucursales las ve todo el equipo (solo lectura para staff, TASK-022).
     expect(within(nav()).getByRole('link', { name: 'Locations' })).toBeTruthy();
+    // El QR de puntos del mostrador lo abre cualquiera del equipo (TASK-048).
+    expect(within(nav()).getByRole('link', { name: 'Counter QR' })).toBeTruthy();
     expect(within(nav()).queryByRole('link', { name: 'Reports' })).toBeNull();
     expect(within(nav()).queryByRole('link', { name: 'Rewards' })).toBeNull();
     // El menú lo ve todo el equipo (solo lectura para staff).

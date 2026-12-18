@@ -28,6 +28,7 @@ function makeRewards(): StaffRewards {
       redemptionValueCents: 1,
       minPointsToRedeem: 100,
       signupBonusPoints: 50,
+      qrScanPoints: 0,
     },
     catalog: [
       {
@@ -172,6 +173,7 @@ describe('parseRate / programInput', () => {
         redemptionValue: '0.05',
         minPointsToRedeem: '100',
         signupBonusPoints: '0',
+        qrScanPoints: '25',
       }),
     ).toEqual({
       input: {
@@ -180,6 +182,7 @@ describe('parseRate / programInput', () => {
         redemptionValueCents: 5,
         minPointsToRedeem: 100,
         signupBonusPoints: 0,
+        qrScanPoints: 25,
       },
     });
     expect(
@@ -189,8 +192,11 @@ describe('parseRate / programInput', () => {
         redemptionValue: '0.05',
         minPointsToRedeem: '1.5',
         signupBonusPoints: '0',
+        qrScanPoints: '-5',
       }),
-    ).toEqual({ errors: { pointsPerCurrencyUnit: true, minPointsToRedeem: true } });
+    ).toEqual({
+      errors: { pointsPerCurrencyUnit: true, minPointsToRedeem: true, qrScanPoints: true },
+    });
   });
 });
 
@@ -223,6 +229,9 @@ describe('Puntos', () => {
     expect(api.count('PUT', '/api/staff/rewards/program')).toBe(0);
 
     fireEvent.change(rate, { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Points for scanning the counter QR'), {
+      target: { value: '50' },
+    });
     fireEvent.click(screen.getByRole('switch', { name: 'Loyalty program' }));
     expect(screen.getByText(/With the program off/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -233,6 +242,7 @@ describe('Puntos', () => {
       redemptionValueCents: 1,
       minPointsToRedeem: 100,
       signupBonusPoints: 50,
+      qrScanPoints: 50,
     });
     // La app (GET /api/tenant) se recarga para reflejarlo.
     await waitFor(() => expect(api.count('GET', '/api/tenant')).toBeGreaterThan(1));

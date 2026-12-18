@@ -13,6 +13,7 @@ interface Draft {
   redemptionValue: string;
   minPointsToRedeem: string;
   signupBonusPoints: string;
+  qrScanPoints: string;
 }
 
 type Field = Exclude<keyof Draft, 'isEnabled'>;
@@ -24,6 +25,7 @@ function draftOf(program: RewardProgram): Draft {
     redemptionValue: centsToInput(program.redemptionValueCents),
     minPointsToRedeem: String(program.minPointsToRedeem),
     signupBonusPoints: String(program.signupBonusPoints),
+    qrScanPoints: String(program.qrScanPoints),
   };
 }
 
@@ -49,12 +51,16 @@ export function programInput(
   const value = parseMoneyInput(draft.redemptionValue);
   const min = parseWhole(draft.minPointsToRedeem);
   const bonus = parseWhole(draft.signupBonusPoints);
+  const qr = parseWhole(draft.qrScanPoints);
   const errors: Partial<Record<Field, true>> = {};
   if (rate === null) errors.pointsPerCurrencyUnit = true;
   if (value === null) errors.redemptionValue = true;
   if (min === null) errors.minPointsToRedeem = true;
   if (bonus === null) errors.signupBonusPoints = true;
-  if (rate === null || value === null || min === null || bonus === null) return { errors };
+  if (qr === null) errors.qrScanPoints = true;
+  if (rate === null || value === null || min === null || bonus === null || qr === null) {
+    return { errors };
+  }
   return {
     input: {
       isEnabled: draft.isEnabled,
@@ -62,11 +68,15 @@ export function programInput(
       redemptionValueCents: value,
       minPointsToRedeem: min,
       signupBonusPoints: bonus,
+      qrScanPoints: qr,
     },
   };
 }
 
-/** Reglas del programa: activo, puntos por unidad, valor del punto, mínimo y bono de registro. */
+/**
+ * Reglas del programa: activo, puntos por unidad, valor del punto, mínimo, bono de registro y
+ * puntos por el QR del mostrador (TASK-048).
+ */
 export function ProgramCard({ program, currency }: { program: RewardProgram; currency: string }) {
   const i18n = useI18n();
   const { t, money } = i18n;
@@ -221,6 +231,15 @@ export function ProgramCard({ program, currency }: { program: RewardProgram; cur
             'signupBonusPoints',
             t('rewards.signupBonus'),
             t('rewards.signupBonusHint'),
+            t('rewards.wholeInvalid'),
+            'numeric',
+          )}
+        </div>
+        <div className="form-row">
+          {field(
+            'qrScanPoints',
+            t('rewards.qrPoints'),
+            t('rewards.qrPointsHint'),
             t('rewards.wholeInvalid'),
             'numeric',
           )}
