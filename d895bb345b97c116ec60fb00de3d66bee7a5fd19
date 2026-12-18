@@ -1,0 +1,3 @@
+Ledger TASK-050: rama agentic/TASK-050-2026-12-17-carolina-app-iniciar-sesi-n-y-registro-c @ 8210207 · main antes del merge: decfc18
+revertir: git revert -m 1 d895bb3 · re-aplicar tras revertir: git revert <hash-del-revert>
+artifact: https://claude.ai/artifact/WwAtUNMaZTaekKw1UFjd4F
