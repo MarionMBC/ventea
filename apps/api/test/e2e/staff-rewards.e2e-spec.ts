@@ -125,8 +125,9 @@ describe('Puntos desde el panel (TASK-023)', () => {
       .expect(400);
     const saved = (await as(owner).put('/api/staff/rewards/program', PROGRAM).expect(200))
       .body as StaffRewards;
-    expect(saved.program).toEqual(PROGRAM);
-    expect((await publicTenant()).rewardProgram).toEqual(PROGRAM);
+    // Sin `qrScanPoints` (TASK-048) queda el que tenía la marca: 0.
+    expect(saved.program).toEqual({ ...PROGRAM, qrScanPoints: 0 });
+    expect((await publicTenant()).rewardProgram).toEqual({ ...PROGRAM, qrScanPoints: 0 });
     // La otra marca no cambia.
     expect((await publicTenant(other.slug)).rewardProgram.pointsPerCurrencyUnit).toBe(1);
   });

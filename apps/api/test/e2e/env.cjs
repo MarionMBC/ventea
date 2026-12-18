@@ -30,6 +30,8 @@ Object.assign(process.env, {
   ORDERS_RATE_LIMIT_PER_MINUTE: '1000',
   ORDERS_REFRESH_RATE_LIMIT_PER_MINUTE: '1000',
   SQUARE_WEBHOOK_RATE_LIMIT_PER_MINUTE: '1000',
+  // QR de puntos (TASK-048): el tope por defecto (10/min por cliente), que el e2e prueba.
+  REWARDS_QR_RATE_LIMIT_PER_MINUTE: '',
   // Medios (TASK-016): directorio temporal propio, nunca el de desarrollo. Cuota y rate limit
   // por defecto (200 MB, 60/h): los tests que los prueban los bajan con su propia app.
   MEDIA_DIR: require('node:path').join(require('node:os').tmpdir(), 'ventea-e2e-media'),

@@ -78,6 +78,7 @@ export function toProgram(
     redemptionValueCents: number;
     minPointsToRedeem: number;
     signupBonusPoints: number;
+    qrScanPoints: number;
   } | null,
 ): RewardProgram {
   return {
@@ -86,6 +87,7 @@ export function toProgram(
     redemptionValueCents: row?.redemptionValueCents ?? 0,
     minPointsToRedeem: row?.minPointsToRedeem ?? 0,
     signupBonusPoints: row?.signupBonusPoints ?? 0,
+    qrScanPoints: row?.qrScanPoints ?? 0,
   };
 }
 

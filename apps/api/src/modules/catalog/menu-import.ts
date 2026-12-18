@@ -43,8 +43,13 @@ export const menuFileSchema = z
       .string()
       .regex(/^[A-Z]{3}$/, 'currency: código ISO 4217 de 3 letras')
       .optional(),
-    /** Programa de puntos del tenant, en unidades menores de `currency`. Se aplica con el menú. */
-    rewardProgram: rewardProgramSchema.optional(),
+    /**
+     * Programa de puntos del tenant, en unidades menores de `currency`. Se aplica con el menú.
+     * Sin `qrScanPoints` (archivos anteriores a TASK-048) se conserva el valor guardado.
+     */
+    rewardProgram: rewardProgramSchema
+      .extend({ qrScanPoints: z.number().int().nonnegative().optional() })
+      .optional(),
     modifierGroups: z.array(groupFileSchema).default([]),
     categories: z
       .array(
