@@ -36,6 +36,11 @@ export const publicTenantSchema = z.object({
    * pedir; null = se paga en el local. Opcional: una API anterior no lo manda.
    */
   onlinePayment: z.enum(ONLINE_PAYMENT_PROVIDER).nullable().optional(),
+  /**
+   * Inicio de sesión con Google / Apple habilitado para la marca (TASK-050). La app además necesita
+   * los client IDs en su archivo de marca. Opcional: una API anterior no lo manda (sin botones).
+   */
+  socialLogin: z.object({ google: z.boolean(), apple: z.boolean() }).optional(),
 });
 
 export const openingHoursSchema = z.array(

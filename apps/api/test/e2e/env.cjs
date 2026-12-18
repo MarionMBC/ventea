@@ -42,6 +42,12 @@ Object.assign(process.env, {
   AUTH_LOGIN_RATE_LIMIT_PER_HOUR: '100000',
   // Retención de invitados sin pedidos (TASK-047): la corre el test con su reloj, nunca el scheduler.
   GUEST_RETENTION_DAYS: '',
+  // Google / Apple (TASK-050): apagado. La suite que lo usa inyecta config y un JWKS local; el de
+  // límite baja el tope en runtime.
+  GOOGLE_CLIENT_IDS: '',
+  APPLE_CLIENT_IDS: '',
+  SOCIAL_LOGIN_TENANT_SLUGS: '',
+  AUTH_SOCIAL_RATE_LIMIT_PER_HOUR: '1000',
   // Medios (TASK-016): directorio temporal propio, nunca el de desarrollo. Cuota y rate limit
   // por defecto (200 MB, 60/h): los tests que los prueban los bajan con su propia app.
   MEDIA_DIR: require('node:path').join(require('node:os').tmpdir(), 'ventea-e2e-media'),

@@ -16,6 +16,8 @@ import argon2 from 'argon2';
 import request from 'supertest';
 
 import { AppModule } from '@/app.module';
+import { JWKS_FETCHER, type JwksFetcher } from '@/modules/auth/id-token.verifier';
+import { SocialAuthSettings } from '@/modules/auth/social-auth.settings';
 import { PAYMENT_GATEWAY, type PaymentGateway } from '@/modules/billing/gateway/payment-gateway';
 import { importMenu, type MenuImportOptions } from '@/modules/catalog/menu-import';
 import { MAIL_TRANSPORT, type MailTransport } from '@/modules/mail/mail-transport';
@@ -32,6 +34,8 @@ export const CUSTOMER_PASSWORD = 'customer-password-123';
  * reemplaza el transporte de notificaciones (FakePushTransport, TASK-016). `mail` reemplaza el
  * transporte de correo (FakeMailTransport, TASK-021); sin él rige `SMTP_URL` (vacía: no-op).
  * `square` reemplaza el cliente y la config de Square (TASK-037/038); sin él Square está apagado.
+ * `social` reemplaza la config de Google/Apple y el JWKS (TASK-050, `test/fake-idp.ts`); sin él
+ * está apagado y nunca se habla con Google ni Apple.
  */
 export async function createApp(
   options: {
@@ -39,6 +43,7 @@ export async function createApp(
     push?: PushTransport;
     mail?: MailTransport;
     square?: { client: SquareClient; settings: SquareSettingsClass };
+    social?: { jwks: JwksFetcher; settings: SocialAuthSettings };
   } = {},
 ): Promise<INestApplication> {
   const builder = Test.createTestingModule({ imports: [AppModule] });
@@ -48,6 +53,10 @@ export async function createApp(
   if (options.square) {
     builder.overrideProvider(SQUARE_CLIENT).useValue(options.square.client);
     builder.overrideProvider(SquareSettingsClass).useValue(options.square.settings);
+  }
+  if (options.social) {
+    builder.overrideProvider(JWKS_FETCHER).useValue(options.social.jwks);
+    builder.overrideProvider(SocialAuthSettings).useValue(options.social.settings);
   }
   const moduleRef = await builder.compile();
   // rawBody como en main.ts: la firma del webhook de Square va sobre el cuerpo crudo.

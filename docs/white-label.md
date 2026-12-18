@@ -348,6 +348,125 @@ Si ya se subió un 17 a App Store Connect, usar `--build-number 18`. Android: JD
 workflow (corrida 44554027505, 2026-11-19): compila y sale con la misma config que la Android.
 Push en iOS sigue apagado (ver [Push en el build](#push-en-el-build)).
 
+### Iniciar sesión con Google / Apple (TASK-050)
+
+La app ofrece «Continue with Google» (Android e iOS) y «Sign in with Apple» (solo iOS) en Login y
+Registro; el mismo botón entra o crea la cuenta. La app obtiene el ID token del proveedor con
+`@capgo/capacitor-social-login` y la API lo verifica (firma con el JWKS del proveedor, emisor,
+audiencia = client IDs propios, vencimiento y nonce) antes de emitir su sesión de siempre.
+
+Los botones aparecen solo si se cumplen las dos cosas:
+
+1. **Archivo de marca** (`apps/mobile/brands/brand.<marca>.json`) con los client IDs. Vacíos =
+   apagado (Carolina ya trae las claves vacías):
+
+   ```json
+   "socialLogin": {
+     "google": {
+       "webClientId": "123-web.apps.googleusercontent.com",
+       "iosClientId": "123-ios.apps.googleusercontent.com"
+     },
+     "apple": { "enabled": true }
+   }
+   ```
+
+2. **API** con los mismos IDs en el env (ver `.env.example`), que `GET /api/tenant` publica como
+   `socialLogin: { google, apple }`:
+
+   ```bash
+   GOOGLE_CLIENT_IDS=123-web.apps.googleusercontent.com,123-ios.apps.googleusercontent.com
+   APPLE_CLIENT_IDS=com.carolinahotchicken.app   # bundle id de la app iOS
+   SOCIAL_LOGIN_TENANT_SLUGS=carolina-hot-chicken # por defecto TENANT_SLUG
+   ```
+
+   Sin IDs, `POST /api/auth/google|apple` responde 404 `SOCIAL_LOGIN_UNAVAILABLE` y la app no
+   muestra botones. No son secretos (van dentro de la app).
+
+En iOS, Google solo aparece si Apple también (App Store guideline 4.8): habilitar los dos juntos.
+
+Reglas de cuentas: el `sub` del proveedor queda vinculado al cliente. Un email **verificado** por
+el proveedor que ya es de una cuenta de la marca se vincula a esa cuenta (sin bono extra) solo si:
+
+- la cuenta no tiene contraseña o ya tiene el email verificado (`emailVerifiedAt`). Una cuenta con
+  contraseña y email sin verificar responde 409 `SOCIAL_ACCOUNT_EXISTS` («Ya hay una cuenta con
+  este email. Inicia sesión con tu contraseña.», la cuenta tiene contraseña) y no se vincula: quien la registró pudo ser un
+  atacante esperando a que la víctima entre con Google (pre-hijack). Hoy el registro con
+  contraseña no verifica el email, así que en la práctica esas cuentas siguen entrando con su
+  contraseña;
+- y, con Google, el email es `@gmail.com`/`@googlemail.com` o el token trae `hd` igual al dominio
+  (Workspace gestionado). Una cuenta de Google de consumidor con email de otro dominio no prueba
+  que el email siga siendo de esa persona: mismo 409 (no se puede crear otra cuenta con el mismo
+  email en la marca);
+- y, con Apple, el token trae `is_private_email` (relay «Hide My Email», que es de Apple) o el
+  email es de iCloud (`icloud.com`, `me.com`, `mac.com`). Un Apple ID con email de otro dominio
+  y sin relay es un email ajeno que se verificó una vez: mismo 409 si la cuenta existe; si no
+  existe, se crea una cuenta nueva (igual que Google sin `hd`).
+
+Si la cuenta existente es solo-social (sin contraseña) y el proveedor no puede abrirla, el 409 es
+`SOCIAL_ACCOUNT_OTHER_PROVIDER` («Esta cuenta se creó con otro proveedor. Entra con él.»): no tiene
+contraseña con la que entrar.
+
+Al vincular, la cuenta queda con el email verificado. Si no hay cuenta con ese email: cuenta nueva
+sin contraseña con el bono de registro. Sin email verificado → 400, no se crea nada. Los invitados
+nunca se convierten. Una cuenta solo-social no entra con contraseña (401 genérico) y se borra igual
+desde Perfil.
+
+Cada ID token entra una sola vez: la app manda un `nonce` nuevo por intento (obligatorio), el token
+tiene que traerlo y la API guarda su SHA-256 (`social_nonces`) hasta que el token vence; repetirlo
+→ 401 `SOCIAL_TOKEN_INVALID`. Los vencidos los borra cada hora el scheduler de ciclo de vida
+(`SocialNonceGc`, junto a la retención de invitados; `MAIL_SCHEDULER_ENABLED`). Si
+el JWKS del proveedor no responde, la API sigue con las claves que ya tenía hasta 7 días y no
+reintenta la descarga más de una vez por minuto.
+
+**Límites conocidos**
+
+- **Client IDs por instalación, no por marca.** `GOOGLE_CLIENT_IDS`/`APPLE_CLIENT_IDS` valen para
+  todas las marcas de `SOCIAL_LOGIN_TENANT_SLUGS`. Hoy hay una marca por instalación (Carolina en
+  la suya); una instalación con varias marcas aceptaría en la marca A un token emitido para la app
+  de la marca B. Antes de habilitar Google/Apple a más de una marca en la misma instalación, mover
+  los client IDs a la config de cada marca.
+- **Borrar cuenta no revoca el token de Apple.** La guideline 5.1.1(v) de App Store pide que borrar
+  la cuenta revoque el acceso con `appleid.apple.com/auth/revoke`, que exige Services ID + clave
+  `.p8` y guardar el refresh token de Apple (no se guarda: la app solo manda el ID token). Hoy
+  DELETE /api/me borra la cuenta y su identidad, pero la app sigue figurando en «Apps que usan tu
+  Apple ID» hasta que la persona la quite. Riesgo de rechazo en revisión: follow-up pendiente.
+- **Bono de registro de nuevo tras borrar la cuenta.** Borrar la cuenta y volver a entrar con
+  Google/Apple crea una cuenta nueva con bono, igual que hoy con email y contraseña (preexistente).
+
+#### Pasos manuales (una vez por marca)
+
+**Google Cloud Console** (proyecto de la marca → APIs y servicios → Credenciales → pantalla de
+consentimiento OAuth publicada, con el nombre y logo de la marca):
+
+1. Cliente OAuth **Aplicación web** → su ID es `webClientId` (Android lo usa como audiencia: el
+   Credential Manager lo exige, no el de Android).
+2. Cliente OAuth **Android**: paquete = `bundleId` + SHA-1 de **cada** firma: el keystore de
+   release del generador (`keytool -list -v -keystore ~/.ventea/keystores/<slug>.jks`), el de
+   debug y, si se publica en Play, el certificado de firma de apps de Play Console. Este ID no va
+   en ningún archivo; sin la SHA-1 correcta Android responde «Developer console is not set up».
+3. Cliente OAuth **iOS**: bundle id = `bundleId` → su ID es `iosClientId`. El generador agrega a
+   `Info.plist` el esquema `com.googleusercontent.apps.<…>` (el client ID al revés).
+
+**Apple Developer** (Certificates, IDs & Profiles):
+
+1. Identifiers → App ID de la marca → capability **Sign in with Apple** (Enable as primary App ID).
+2. Regenerar el perfil de aprovisionamiento (y actualizar `IOS_PROFILE_BASE64` del workflow).
+3. Con `apple.enabled: true` el generador agrega `com.apple.developer.applesignin` a
+   `App.entitlements`; la plantilla no lo trae porque un App ID sin la capability no firma.
+4. Services ID y clave `.p8` solo harían falta para Apple en Android o la web, que no se ofrecen.
+   Para el «Hide My Email»: Apple reenvía al relay privado; los correos de la marca salen por
+   SMTP propio, registrar el dominio remitente en _Services → Sign in with Apple for Email
+   Communication_ para que lleguen.
+
+Después: `npm run brand:app -- --tenant <slug> --platform ios|android …` (hace `cap sync`; el
+`capacitor.config.json` que escribe el generador lleva `plugins.SocialLogin.providers` con
+Facebook/Twitter en `false`, y el hook del plugin los deja fuera del binario), desplegar la API con el env y probar en
+dispositivo: entrar con Google y con Apple, cancelar la hoja (no muestra error), y que una cuenta
+existente con el mismo email quede vinculada.
+
+Fuera de alcance por ahora: Google en el menú web (CSP), Apple en Android/web, desvincular desde
+Perfil y poner contraseña a una cuenta solo-social.
+
 ### Fotos de una app anterior
 
 ```bash

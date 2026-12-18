@@ -36,6 +36,13 @@ export const planLimitSchema = z.object({
  *   `QR_GUEST_NOT_ALLOWED` (403, un invitado de TASK-047 no acumula puntos: crear cuenta).
  * - `ACCOUNT_EXISTS` (409): checkout como invitado con el email de una cuenta (TASK-047); la app
  *   ofrece iniciar sesión.
+ * - `SOCIAL_LOGIN_UNAVAILABLE` (404): Google/Apple no está configurado para la marca (TASK-050).
+ * - `SOCIAL_TOKEN_INVALID` (401): el ID token del proveedor no pasó la verificación.
+ * - `SOCIAL_EMAIL_UNVERIFIED` (400): el proveedor no dio un email verificado y no hay cuenta vinculada.
+ * - `SOCIAL_ACCOUNT_EXISTS` (409): el email es de una cuenta que no se puede vincular sola (tiene
+ *   contraseña y email sin verificar, o el proveedor no garantiza ese dominio); entrar con la contraseña.
+ * - `SOCIAL_ACCOUNT_OTHER_PROVIDER` (409): lo mismo, pero la cuenta no tiene contraseña (se creó con
+ *   otro proveedor); entrar con ese proveedor.
  */
 export const API_ERROR_CODE = [
   'plan_limit',
@@ -49,6 +56,11 @@ export const API_ERROR_CODE = [
   'QR_ALREADY_CLAIMED_TODAY',
   'QR_GUEST_NOT_ALLOWED',
   'ACCOUNT_EXISTS',
+  'SOCIAL_LOGIN_UNAVAILABLE',
+  'SOCIAL_TOKEN_INVALID',
+  'SOCIAL_EMAIL_UNVERIFIED',
+  'SOCIAL_ACCOUNT_EXISTS',
+  'SOCIAL_ACCOUNT_OTHER_PROVIDER',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODE)[number];
 

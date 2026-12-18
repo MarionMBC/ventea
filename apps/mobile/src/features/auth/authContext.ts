@@ -1,5 +1,11 @@
 import { createContext, useContext } from 'react';
-import type { Customer, GuestCheckoutInput, LoginInput, RegisterInput } from '../../api/types';
+import type {
+  Customer,
+  GuestCheckoutInput,
+  LoginInput,
+  RegisterInput,
+  SocialProvider,
+} from '../../api/types';
 
 export interface AuthValue {
   /** Signed-in customer, or null for a guest browsing the public menu. */
@@ -9,6 +15,11 @@ export interface AuthValue {
   signUp: (input: RegisterInput) => Promise<void>;
   /** Guest checkout (TASK-047): a session without an account. Rejects with the API error (409 if the email has one). */
   continueAsGuest: (input: GuestCheckoutInput) => Promise<void>;
+  /**
+   * Google / Apple (TASK-050): the provider's sheet, then the API. Signs in, or creates the account
+   * the first time. Rejects with `SocialSignInCancelled` if the person backs out, else the error.
+   */
+  signInWithProvider: (provider: SocialProvider) => Promise<void>;
   /** Resolves once the device is forgotten (≤ ~3 s) and the session cleared. */
   signOut: () => Promise<void>;
   /** Deletes the account on the API, then clears the session. Rejects with the API error. */

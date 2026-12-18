@@ -36,6 +36,20 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
+/**
+ * Inicio de sesión / registro con Google o Apple (TASK-050). `idToken` es el ID token OIDC que el
+ * proveedor dio a la app; la API lo verifica (firma, emisor, audiencia, vencimiento). `nonce` es el
+ * que la app pasó al proveedor: obligatorio, el token tiene que traer el mismo y la API lo acepta una
+ * sola vez (un token robado no se puede reusar). Apple da el nombre solo la primera vez y fuera del
+ * token: la app lo manda en `firstName`/`lastName`.
+ */
+export const socialSignInSchema = z.object({
+  idToken: z.string().min(1).max(8192),
+  nonce: z.string().min(16).max(128),
+  firstName: z.string().trim().min(1).max(80).optional(),
+  lastName: z.string().trim().min(1).max(80).optional(),
+});
+
 export const refreshTokenSchema = z.object({
   refreshToken: z.string().min(1),
 });
@@ -81,6 +95,7 @@ export type AuthKind = (typeof AUTH_KIND)[number];
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type GuestCheckoutInput = z.infer<typeof guestCheckoutSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type SocialSignInInput = z.infer<typeof socialSignInSchema>;
 export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type Customer = z.infer<typeof customerSchema>;

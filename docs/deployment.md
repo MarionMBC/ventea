@@ -157,7 +157,8 @@ directorio con dueño `node`, así que un volumen nuevo ya nace escribible. Los 
 
 ## Clientes de la app e invitados
 
-Registro, login y checkout como invitado (`POST /api/auth/{register,login,guest}`) son públicos.
+Registro, login, checkout como invitado e inicio de sesión con Google / Apple
+(`POST /api/auth/{register,login,guest,google,apple}`) son públicos.
 Los topes cuentan por IP (una IPv6 por su prefijo /64, una IPv4 mapeada `::ffff:` como la IPv4) y
 viven en memoria, por proceso. Son holgados a propósito: muchos clientes del local salen por la
 misma IP (Wi-Fi del local, CGNAT del operador). Vacías = default.
@@ -168,6 +169,7 @@ misma IP (Wi-Fi del local, CGNAT del operador). Vacías = default.
 | `AUTH_LOGIN_RATE_LIMIT_PER_HOUR`        | `120`   | Logins de cliente por IP y hora, válidos o no                                                                                                 |
 | `AUTH_GUEST_RATE_LIMIT_PER_HOUR`        | `60`    | Altas de invitado por IP y hora (cada alta es una fila de `customers`)                                                                        |
 | `AUTH_GUEST_TENANT_RATE_LIMIT_PER_HOUR` | `500`   | Altas de invitado por marca y hora: acota a quien rota IPs                                                                                    |
+| `AUTH_SOCIAL_RATE_LIMIT_PER_HOUR`       | `30`    | Intentos de Google / Apple por IP y hora, `/auth/google` y `/auth/apple` juntos (TASK-050)                                                    |
 | `GUEST_RETENTION_DAYS`                  | `30`    | Invitados SIN pedidos más viejos que esto se borran cada hora (con el job de correos de ciclo de vida, `MAIL_SCHEDULER_ENABLED`). `0` = nunca |
 
 Los invitados con pedidos no se borran: el pedido es del local. Si el local ve 429 en horas

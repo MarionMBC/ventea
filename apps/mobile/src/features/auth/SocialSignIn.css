@@ -1,0 +1,85 @@
+/*
+ * Provider buttons follow each provider's own branding rules, not the app's
+ * button style (TASK-050): Apple HIG «Sign in with Apple» (white style, for the
+ * dark surface) and Google Sign-In «light» style. System fonts, sentence case,
+ * no letter-spacing, 48px tall, same width, official logos.
+ */
+.vt-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 17px;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vt-social--apple {
+  background: #fff;
+  border-color: #fff;
+  color: #000;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif;
+  font-weight: 500;
+}
+
+.vt-social--google {
+  background: #fff;
+  border-color: #747775;
+  color: #1f1f1f;
+  font-family:
+    Roboto,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Helvetica Neue',
+    sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.vt-social__logo {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.vt-social--apple .vt-social__logo {
+  width: 22px;
+  height: 22px;
+  color: #000;
+}
+
+.vt-social:active:not(:disabled) {
+  opacity: 0.85;
+}
+
+/* Visible on the dark surface; the gap keeps it apart from the white button. */
+.vt-social:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.vt-social:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.vt-social[aria-busy='true'] {
+  cursor: progress;
+  opacity: 1;
+}
+
+.vt-social .vt-spinner {
+  color: currentColor;
+}

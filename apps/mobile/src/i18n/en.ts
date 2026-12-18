@@ -36,6 +36,15 @@ export const en = {
   // Errors the API explains (its sentences are Spanish; see api/errorText.ts)
   'error.api.invalidCredentials': 'Wrong email or password.',
   'error.api.emailTaken': 'There is already an account with this email. Sign in instead.',
+  'error.api.socialUnavailable':
+    'This sign-in option is not available right now. Use your email instead.',
+  'error.api.socialTokenInvalid': 'We could not confirm your account. Please try again.',
+  'error.api.socialEmailUnverified':
+    'Your account did not share a confirmed email. Sign up with your email instead.',
+  'error.api.socialAccountExists':
+    'There is already an account with this email. Sign in with your password.',
+  'error.api.socialAccountOtherProvider':
+    'This account was created with another provider. Sign in with it.',
   'error.api.sessionInvalid': 'Your session has expired. Please sign in again.',
   'error.api.forbidden': 'You are not allowed to do this.',
   'error.api.invalidData': 'Check the details and try again.',
@@ -288,6 +297,10 @@ export const en = {
   'auth.passwordTooShort': 'Use at least {count} characters.',
   'auth.passwordHint': 'At least {count} characters.',
   'auth.continueAsGuest': 'Continue as guest',
+  'auth.social.google': 'Continue with Google',
+  'auth.social.apple': 'Sign in with Apple',
+  'auth.social.connecting': 'Connecting…',
+  'auth.social.or': 'or use your email',
   'auth.continuingAsGuest': 'Continuing',
   'auth.guestTitle': 'Order as a guest',
   'auth.guestIntro':

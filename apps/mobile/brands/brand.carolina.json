@@ -32,6 +32,10 @@
     "drinks": "categories/drinks.webp",
     "desserts": "categories/desserts.webp"
   },
+  "socialLogin": {
+    "google": { "webClientId": "", "iosClientId": "" },
+    "apple": { "enabled": false }
+  },
   "version": "1.4.0",
   "buildNumber": 17
 }

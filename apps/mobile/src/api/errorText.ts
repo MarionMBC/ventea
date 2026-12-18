@@ -20,6 +20,13 @@ export const SERVER_MESSAGES: Readonly<Record<string, MessageKey>> = {
   'Email o contraseña incorrectos': 'error.api.invalidCredentials',
   'Ya existe una cuenta con ese email': 'error.api.emailTaken',
   'Sesión inválida o expirada': 'error.api.sessionInvalid',
+  // Google / Apple (TASK-050)
+  'Inicio de sesión con este proveedor no disponible': 'error.api.socialUnavailable',
+  'No se pudo verificar la cuenta del proveedor': 'error.api.socialTokenInvalid',
+  'El proveedor no confirmó tu email': 'error.api.socialEmailUnverified',
+  'Ya hay una cuenta con este email. Inicia sesión con tu contraseña.':
+    'error.api.socialAccountExists',
+  'Esta cuenta se creó con otro proveedor. Entra con él.': 'error.api.socialAccountOtherProvider',
   'Tu rol no permite esta acción': 'error.api.forbidden',
   // validation (ZodValidationPipe)
   'Datos inválidos': 'error.api.invalidData',

@@ -32,7 +32,12 @@ export function isExcluded(relative: string): boolean {
 /** Fondo del WebView: el mismo que `capacitor.config.ts` de la plantilla. */
 const BACKGROUND = '#121010';
 
-/** Lo que la plantilla calcula en `capacitor.config.ts`, ya resuelto para esta marca. */
+/**
+ * Lo que la plantilla calcula en `capacitor.config.ts`, ya resuelto para esta marca. Los
+ * `plugins` tienen que repetir los de la plantilla: el hook de `@capgo/capacitor-social-login`
+ * (`capacitor:sync:before`) lee `plugins.SocialLogin.providers` de este archivo y, sin la clave,
+ * empaqueta los cuatro proveedores (SDK de Facebook incluido) en cada app de marca (TASK-050).
+ */
 export function capacitorConfig(brand: BrandConfig): Record<string, unknown> {
   return {
     appId: brand.bundleId,
@@ -41,7 +46,13 @@ export function capacitorConfig(brand: BrandConfig): Record<string, unknown> {
     backgroundColor: BACKGROUND,
     android: { backgroundColor: BACKGROUND },
     ios: { backgroundColor: BACKGROUND },
-    plugins: { PushNotifications: { presentationOptions: ['badge', 'sound', 'alert'] } },
+    plugins: {
+      PushNotifications: { presentationOptions: ['badge', 'sound', 'alert'] },
+      SocialLogin: {
+        providers: { google: true, apple: true, facebook: false, twitter: false },
+        logLevel: 1,
+      },
+    },
   };
 }
 

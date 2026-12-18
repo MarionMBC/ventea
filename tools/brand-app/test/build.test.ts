@@ -125,6 +125,17 @@ describe('copia de trabajo', () => {
     });
   });
 
+  test('capacitor.config.json deja fuera los SDK de Facebook y Twitter (TASK-050)', () => {
+    // La clave exacta que lee scripts/configure-dependencies.js del plugin en `cap sync`.
+    expect(capacitorConfig(brand)).toMatchObject({
+      plugins: {
+        SocialLogin: {
+          providers: { google: true, apple: true, facebook: false, twitter: false },
+        },
+      },
+    });
+  });
+
   test('prepara un app root con package.json, configs y el nativo filtrado', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'workdir-'));
     const mobile = path.join(root, 'mobile');

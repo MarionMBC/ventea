@@ -31,6 +31,12 @@ export const es: Record<MessageKey, string> = {
   'error.sessionExpired': 'Tu sesión expiró. Vuelve a iniciar sesión.',
   'error.api.invalidCredentials': 'Email o contraseña incorrectos',
   'error.api.emailTaken': 'Ya existe una cuenta con ese email',
+  'error.api.socialUnavailable': 'Inicio de sesión con este proveedor no disponible',
+  'error.api.socialTokenInvalid': 'No se pudo verificar la cuenta del proveedor',
+  'error.api.socialEmailUnverified': 'El proveedor no confirmó tu email',
+  'error.api.socialAccountExists':
+    'Ya hay una cuenta con este email. Inicia sesión con tu contraseña.',
+  'error.api.socialAccountOtherProvider': 'Esta cuenta se creó con otro proveedor. Entra con él.',
   'error.api.sessionInvalid': 'Sesión inválida o expirada',
   'error.api.forbidden': 'Tu rol no permite esta acción',
   'error.api.invalidData': 'Datos inválidos',
@@ -274,6 +280,10 @@ export const es: Record<MessageKey, string> = {
   'auth.passwordTooShort': 'Usa al menos {count} caracteres.',
   'auth.passwordHint': 'Al menos {count} caracteres.',
   'auth.continueAsGuest': 'Continuar como invitado',
+  'auth.social.google': 'Continuar con Google',
+  'auth.social.apple': 'Iniciar sesión con Apple',
+  'auth.social.connecting': 'Conectando…',
+  'auth.social.or': 'o usa tu email',
   'auth.continuingAsGuest': 'Continuando',
   'auth.guestTitle': 'Pedir como invitado',
   'auth.guestIntro':

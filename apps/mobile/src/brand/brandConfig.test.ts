@@ -116,6 +116,38 @@ describe('brand config', () => {
     );
   });
 
+  test('socialLogin (TASK-050): client IDs kept, empty placeholders mean off', () => {
+    const web = '123-web.apps.googleusercontent.com';
+    const ios = '123-ios.apps.googleusercontent.com';
+    expect(
+      parseBrandConfig({
+        ...valid,
+        socialLogin: { google: { webClientId: web, iosClientId: ios }, apple: { enabled: true } },
+      }).socialLogin,
+    ).toEqual({ google: { webClientId: web, iosClientId: ios }, apple: { enabled: true } });
+    expect(
+      parseBrandConfig({
+        ...valid,
+        socialLogin: { google: { webClientId: '', iosClientId: '' }, apple: { enabled: false } },
+      }),
+    ).not.toHaveProperty('socialLogin');
+    expect(
+      parseBrandConfig({ ...valid, socialLogin: { google: { webClientId: web } } }).socialLogin,
+    ).toEqual({ google: { webClientId: web } });
+  });
+
+  test.each([
+    ['a client ID that is not Google', { google: { webClientId: 'abc' } }],
+    [
+      'an iOS client ID without the web one',
+      { google: { iosClientId: '1-a.apps.googleusercontent.com' } },
+    ],
+    ['apple without enabled', { apple: {} }],
+    ['socialLogin that is not an object', 'yes'],
+  ])('socialLogin rejects %s', (_name, socialLogin) => {
+    expect(() => parseBrandConfig({ ...valid, socialLogin })).toThrow(BrandConfigError);
+  });
+
   test('a brand file that still lists delivery marketplaces builds without them (TASK-049)', () => {
     const brand = parseBrandConfig({
       ...valid,

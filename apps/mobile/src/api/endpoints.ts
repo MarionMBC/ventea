@@ -14,6 +14,8 @@ import type {
   RewardBalance,
   RewardLedgerEntry,
   RewardQrClaimResult,
+  SocialProvider,
+  SocialSignInInput,
   Tenant,
   UpdateMeInput,
 } from './types';
@@ -34,6 +36,9 @@ export const login = (input: LoginInput) =>
 /** Guest checkout (TASK-047): a session of its own, answered like the login; 409 if the email has an account. */
 export const guestCheckout = (input: GuestCheckoutInput) =>
   api.post<AuthResponse>('/api/auth/guest', input, PUBLIC);
+/** Google / Apple (TASK-050): signs in, or creates the account the first time. 404 if the brand has it off. */
+export const socialSignIn = (provider: SocialProvider, input: SocialSignInInput) =>
+  api.post<AuthResponse>(`/api/auth/${provider}`, input, PUBLIC);
 
 /* Customer */
 export const getMe = (signal?: AbortSignal) => api.get<Customer>('/api/me', { signal });

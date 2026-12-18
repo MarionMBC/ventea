@@ -11,6 +11,7 @@ import { errorText } from '../../api/errorText';
 import { t } from '../../i18n';
 import { EMAIL_PATTERN } from './validation';
 import { useAuth } from './authContext';
+import { SocialSignIn } from './SocialSignIn';
 import '../screens/screens.css';
 
 export interface LoginScreenProps {
@@ -76,6 +77,8 @@ export const LoginScreen = ({
             {failure}
           </InlineAlert>
         )}
+
+        <SocialSignIn onSignedIn={onSignedIn} failureTitle={t('auth.signInFailed')} />
 
         <div className="vt-stack-3">
           <TextField
