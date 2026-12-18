@@ -237,16 +237,13 @@ export const ProfileScreen = ({
         </div>
 
         {isGuest && (
-          <InlineAlert
-            tone="info"
-            title={t('profile.guest.title')}
-            action={
+          <InlineAlert tone="info" title={t('profile.guest.title')}>
+            {t('profile.guest.description')}
+            <span className="vt-row" style={{ marginTop: 'var(--vt-space-2)' }}>
               <Button variant="primary" size="sm" onClick={() => requestLeave('createAccount')}>
                 {t('auth.createAccount')}
               </Button>
-            }
-          >
-            {t('profile.guest.description')}
+            </span>
           </InlineAlert>
         )}
 

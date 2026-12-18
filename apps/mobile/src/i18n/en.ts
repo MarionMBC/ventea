@@ -122,6 +122,7 @@ export const en = {
   'cart.itemsOther': '{count} items',
   'cart.qty': 'Qty {count}',
   'cart.pickupNote': 'Orders are for pickup. Points can be used at checkout.',
+  'cart.pickupNoteGuest': 'Orders are for pickup.',
 
   // Checkout
   'checkout.title': 'Checkout',

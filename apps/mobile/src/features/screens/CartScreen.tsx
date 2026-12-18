@@ -5,6 +5,7 @@ import { formatPrice } from '../../components/ui/formatPrice';
 import { BackHeader } from '../../components/navigation/AppHeader';
 import { StickyActionArea } from '../../components/navigation/StickyActionArea';
 import { t } from '../../i18n';
+import { useAuth } from '../auth/authContext';
 import { useAppState } from '../appStateContext';
 import { ScreenShell } from './ScreenShell';
 import './screens.css';
@@ -32,6 +33,9 @@ export const CartScreen = ({
   onContinueAsGuest,
 }: CartScreenProps) => {
   const { lines, cartSubtotal, setQuantity, removeLine } = useAppState();
+  const { customer } = useAuth();
+  // Points belong to accounts: a guest (or nobody yet) is not told they can use them.
+  const hasAccount = customer !== null && customer.isGuest !== true;
 
   if (lines.length === 0) {
     return (
@@ -90,7 +94,9 @@ export const CartScreen = ({
             <span>{t('totals.subtotal')}</span>
             <span className="vt-price vt-price--md">{formatPrice(cartSubtotal)}</span>
           </div>
-          <span className="vt-caption">{t('cart.pickupNote')}</span>
+          <span className="vt-caption">
+            {t(hasAccount ? 'cart.pickupNote' : 'cart.pickupNoteGuest')}
+          </span>
         </div>
 
         {onContinueAsGuest && (
