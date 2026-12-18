@@ -1,0 +1,2 @@
+Ledger TASK-046: rama agentic/TASK-046-2026-12-17-carolina-app-reordenar-desde-el-historia @ 9c61a88 · main antes del merge: 9066e70
+revertir: git revert -m 1 76acd35 · re-aplicar tras revertir: git revert <hash-del-revert>
