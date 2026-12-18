@@ -101,6 +101,18 @@ export interface SquarePaymentLink {
   long_url?: string;
 }
 
+/**
+ * `checkout_options.accepted_payment_methods` del Payment Link (referencia `AcceptedPaymentMethods`
+ * de Square). Igual mandan los ajustes del vendedor y la elegibilidad de cada método.
+ */
+export interface SquareAcceptedPaymentMethods {
+  apple_pay?: boolean;
+  google_pay?: boolean;
+  cash_app_pay?: boolean;
+  afterpay_clearpay?: boolean;
+  bank_account?: boolean;
+}
+
 export interface CreatePaymentLinkResult {
   paymentLink: SquarePaymentLink;
   order: SquareOrder | undefined;

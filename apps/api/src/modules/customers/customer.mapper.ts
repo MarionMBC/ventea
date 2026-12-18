@@ -7,6 +7,8 @@ export const CUSTOMER_SELECT = {
   firstName: true,
   lastName: true,
   phone: true,
+  isGuest: true,
+  contactEmail: true,
 } as const;
 
 export function toCustomer(row: {
@@ -15,12 +17,16 @@ export function toCustomer(row: {
   firstName: string | null;
   lastName: string | null;
   phone: string | null;
+  isGuest: boolean;
+  contactEmail: string | null;
 }): Customer {
   return {
     id: row.id,
-    email: row.email,
+    // Invitado (TASK-047): su `email` es interno; la app muestra el de contacto.
+    email: row.isGuest && row.contactEmail ? row.contactEmail : row.email,
     firstName: row.firstName,
     lastName: row.lastName,
     phone: row.phone,
+    isGuest: row.isGuest,
   };
 }

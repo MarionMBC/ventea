@@ -1,7 +1,10 @@
+import { randomUUID } from 'node:crypto';
+
 import { ConflictException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import type {
   AuthTokens,
   CustomerAuthResponse,
+  GuestCheckoutInput,
   LoginInput,
   RegisterInput,
   StaffAuthResponse,
@@ -37,6 +40,15 @@ export interface StaffSessionRow {
 
 /** Mismo mensaje para email inexistente y clave incorrecta: no se puede enumerar cuentas. */
 const INVALID_CREDENTIALS = 'Email o contraseña incorrectos';
+const EMAIL_TAKEN = 'Ya existe una cuenta con ese email';
+
+/**
+ * Email interno de un invitado (TASK-047): único por alta y de un dominio reservado (RFC 2606),
+ * así no choca con `@@unique([tenantId, email])`, no recibe correo y nadie inicia sesión con él.
+ */
+function guestInternalEmail(): string {
+  return `guest-${randomUUID()}@guest.invalid`;
+}
 
 @Injectable()
 export class AuthService {
@@ -74,10 +86,47 @@ export class AuthService {
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new ConflictException('Ya existe una cuenta con ese email');
+        throw new ConflictException(EMAIL_TAKEN);
       }
       throw error;
     }
+
+    const tokens = await this.tokens.issuePair({
+      subject: customer.id,
+      tenantId: tenant.tenantId,
+      kind: 'customer',
+    });
+    return { ...tokens, customer: toCustomer(customer) };
+  }
+
+  /**
+   * Checkout como invitado (TASK-047). Cada llamada crea un cliente nuevo, sin contraseña ni
+   * bono: conocer un email no abre los pedidos de nadie (ni de otro invitado con el mismo email).
+   * Si el email ya es de una cuenta de la marca, 409 `ACCOUNT_EXISTS`: que inicie sesión, así
+   * sus pedidos y puntos quedan en su cuenta.
+   */
+  async guest(tenant: TenantContext, input: GuestCheckoutInput): Promise<CustomerAuthResponse> {
+    const account = await this.prisma.customer.findFirst({
+      where: { tenantId: tenant.tenantId, email: input.email, isGuest: false },
+      select: { id: true },
+    });
+    if (account) {
+      throw new ConflictException({ message: EMAIL_TAKEN, code: 'ACCOUNT_EXISTS' });
+    }
+
+    const customer = await this.prisma.customer.create({
+      data: {
+        tenantId: tenant.tenantId,
+        email: guestInternalEmail(),
+        contactEmail: input.email,
+        isGuest: true,
+        passwordHash: null,
+        firstName: input.firstName,
+        lastName: input.lastName ?? null,
+        phone: input.phone ?? null,
+      },
+      select: CUSTOMER_SELECT,
+    });
 
     const tokens = await this.tokens.issuePair({
       subject: customer.id,

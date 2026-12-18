@@ -19,6 +19,17 @@ export const registerSchema = z.object({
   phone: z.string().trim().min(5).max(30).optional(),
 });
 
+/**
+ * Checkout como invitado (TASK-047): sin contraseña. Cada alta es un cliente propio; el email es
+ * solo de contacto (recibo de Square), nunca abre los pedidos de otro invitado ni de una cuenta.
+ */
+export const guestCheckoutSchema = z.object({
+  email: emailSchema,
+  firstName: z.string().trim().min(1).max(80),
+  lastName: z.string().trim().min(1).max(80).optional(),
+  phone: z.string().trim().min(5).max(30).optional(),
+});
+
 export const loginSchema = z.object({
   email: emailSchema,
   // Sin min(8) acá: una clave vieja más corta debe dar 401, no 400 que delate la regla.
@@ -44,6 +55,8 @@ export const customerSchema = z.object({
   firstName: z.string().nullable(),
   lastName: z.string().nullable(),
   phone: z.string().nullable(),
+  /** Sesión de invitado (TASK-047): sin contraseña ni puntos; `email` es el de contacto. */
+  isGuest: z.boolean(),
 });
 
 export const staffSchema = z.object({
@@ -66,6 +79,7 @@ export const AUTH_KIND = ['customer', 'staff'] as const;
 export type AuthKind = (typeof AUTH_KIND)[number];
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type GuestCheckoutInput = z.infer<typeof guestCheckoutSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

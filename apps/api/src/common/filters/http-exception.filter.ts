@@ -16,6 +16,7 @@ const PLAIN_ERROR_CODES: readonly ApiErrorCode[] = [
   'PAYMENT_PROVIDER_UNAVAILABLE',
   'ORDER_ALREADY_PAID',
   'SQUARE_MANAGED_MENU',
+  'ACCOUNT_EXISTS',
 ];
 import type { Response } from 'express';
 

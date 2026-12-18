@@ -114,6 +114,12 @@ export class RewardsService {
     order: { id: string; customerId: string | null; totalCents: number },
   ): Promise<number> {
     if (!order.customerId) return 0;
+    // Invitado (TASK-047): sin cuenta donde guardar puntos, no acumula.
+    const owner = await db.customer.findFirst({
+      where: { tenantId, id: order.customerId },
+      select: { isGuest: true },
+    });
+    if (!owner || owner.isGuest) return 0;
 
     const existing = await db.rewardLedgerEntry.findFirst({
       where: { tenantId, orderId: order.id, reason: 'order_earned' },
