@@ -83,9 +83,6 @@ export const en = {
   'home.deals': 'Deals',
   'home.fromMenu': 'From the menu',
   'home.seeMenu': 'See menu',
-  'delivery.title': 'Delivery',
-  'delivery.caption': 'Want it delivered? Order through our delivery partners.',
-  'delivery.open': '{name} (opens in your browser)',
   'menu.searchLabel': 'Search the menu',
   'menu.searchPlaceholder': 'Search the menu',
   'menu.all': 'All',
@@ -124,7 +121,7 @@ export const en = {
   'cart.itemsOne': '{count} item',
   'cart.itemsOther': '{count} items',
   'cart.qty': 'Qty {count}',
-  'cart.pickupNote': 'Pickup only for now. Points can be used at checkout.',
+  'cart.pickupNote': 'Orders are for pickup. Points can be used at checkout.',
 
   // Checkout
   'checkout.title': 'Checkout',

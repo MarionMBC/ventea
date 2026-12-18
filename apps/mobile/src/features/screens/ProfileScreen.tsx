@@ -88,8 +88,8 @@ const initials = (name: string) =>
 /**
  * Account hub: who you are (`/api/me`), your points (`/api/rewards/*`) when
  * the brand runs a programme, then the settings list. There are no address
- * or payment entries: the platform has no delivery or online payment yet,
- * and the template never shows placeholders for features that do not exist.
+ * or payment entries: orders are pickup only and online payment happens at
+ * checkout, and the template never shows placeholders for features that do not exist.
  */
 export const ProfileScreen = ({
   onBack,

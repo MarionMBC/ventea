@@ -56,11 +56,6 @@ export interface BrandConfig {
    */
   contactEmail?: string;
   /**
-   * Marketplaces that deliver for the brand (DoorDash, Uber Eats…). The app only links to
-   * their store page: the order is placed and paid there, never through our API.
-   */
-  delivery?: DeliveryLink[];
-  /**
    * Category tiles designed for the brand, packaged in the app (not served by the API):
    * category key (`categoryImageKey`: "Sliders & Signature" → `sliders-signature`) →
    * image file, relative to `apps/mobile/brands/assets/<tenantSlug>/`. Vite bundles only the
@@ -69,16 +64,6 @@ export interface BrandConfig {
    */
   categoryImages?: Record<string, string>;
 }
-
-export interface DeliveryLink {
-  /** Shown on the button, e.g. "DoorDash". */
-  name: string;
-  /** The brand's store page on that marketplace (https only). */
-  url: string;
-}
-
-/** More than this would not fit as buttons on the home screen. */
-export const MAX_DELIVERY_LINKS = 4;
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const BUNDLE_ID = /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/;
@@ -129,8 +114,6 @@ const optionalUrl = (source: Record<string, unknown>, key: string): string | nul
  * into a `mailto:` link and must not carry query parameters. TLD may be punycode (`xn--…`).
  */
 const EMAIL = /^[^\s@<>"?&#%/]+@[^\s@<>"?&#%/]+\.(?:[a-z]{2,}|xn--[a-z0-9-]+)$/i;
-// eslint-disable-next-line no-control-regex -- the point is to reject control characters
-const CONTROL = /[\u0000-\u001f\u007f]/;
 
 const optionalEmail = (source: Record<string, unknown>, key: string): string | undefined => {
   const value = source[key];
@@ -139,40 +122,6 @@ const optionalEmail = (source: Record<string, unknown>, key: string): string | u
     throw new BrandConfigError(`"${key}" must be an email address`);
   }
   return value.trim();
-};
-
-const isHttpsUrl = (value: string): boolean => {
-  if (/\s/.test(value)) return false;
-  try {
-    return new URL(value).protocol === 'https:';
-  } catch {
-    return false;
-  }
-};
-
-/** https only: the link leaves the app for a third-party store page. */
-const parseDelivery = (value: unknown): DeliveryLink[] | undefined => {
-  if (value === undefined || value === null) return undefined;
-  if (!Array.isArray(value)) throw new BrandConfigError('"delivery" must be a list');
-  if (value.length > MAX_DELIVERY_LINKS) {
-    throw new BrandConfigError(`"delivery" has at most ${MAX_DELIVERY_LINKS} links`);
-  }
-  const links = value.map((item, index) => {
-    if (!isRecord(item)) throw new BrandConfigError(`"delivery[${index}]" must be an object`);
-    const name = typeof item.name === 'string' ? item.name.trim() : '';
-    if (!name || name.length > 40 || CONTROL.test(name)) {
-      throw new BrandConfigError(`"delivery[${index}].name" is required (40 characters max)`);
-    }
-    const url = typeof item.url === 'string' ? item.url.trim() : '';
-    if (!isHttpsUrl(url)) {
-      throw new BrandConfigError(`"delivery[${index}].url" must be an https URL`);
-    }
-    return { name, url };
-  });
-  if (new Set(links.map((link) => link.url)).size !== links.length) {
-    throw new BrandConfigError('"delivery" has the same URL twice');
-  }
-  return links.length > 0 ? links : undefined;
 };
 
 /** More than this is not a menu's categories any more. */
@@ -218,7 +167,6 @@ export const parseBrandConfig = (input: unknown): BrandConfig => {
 
   const push = isRecord(input.push) ? input.push : {};
   const contactEmail = optionalEmail(input, 'contactEmail');
-  const delivery = parseDelivery(input.delivery);
   const categoryImages = parseCategoryImages(input.categoryImages);
 
   return {
@@ -241,7 +189,6 @@ export const parseBrandConfig = (input: unknown): BrandConfig => {
       ? {}
       : { legacyStoragePrefix: requireString(input, 'legacyStoragePrefix', STORAGE_PREFIX) }),
     ...(contactEmail ? { contactEmail } : {}),
-    ...(delivery ? { delivery } : {}),
     ...(categoryImages ? { categoryImages } : {}),
   };
 };
