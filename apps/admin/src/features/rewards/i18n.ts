@@ -37,6 +37,11 @@ export const rewardsEn = {
     'The program is on while “{item}” exists, isn’t archived and is available at your location. Archive or delete it to turn the program off.',
   'rewards.squareVariations':
     'Its variations, each price is a value (a missing variation counts as 0):',
+  'rewards.squarePending':
+    'Square is connected, but your Square catalog doesn’t have the item “{item}” yet: the values below are still in effect and can’t be edited here. To change the points, create the item “{item}” in Square with these variations, each price is a value (a missing variation counts as 0):',
+  'rewards.squarePendingThen':
+    'From the first menu sync that finds “{item}”, Square sets the whole program: it’s on while the item exists, isn’t archived and is available at your location.',
+  'rewards.squareLastSync': 'Last Square sync: {when}.',
   'rewards.squareVar.signup': '“Sign up”: sign-up bonus. {price} = 50 points.',
   'rewards.squareVar.perDollar': '“Per $1”: points per $1 spent. {price} = 1.5 points.',
   'rewards.squareVar.qr': '“QR scan”: points for the counter QR. {price} = 25 points.',
@@ -198,6 +203,11 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
     'El programa está activo mientras «{item}» exista, no esté archivado y esté disponible en tu local. Archívalo o bórralo para apagar el programa.',
   'rewards.squareVariations':
     'Sus variaciones, el precio de cada una es un valor (una variación que falta cuenta como 0):',
+  'rewards.squarePending':
+    'Square está conectado, pero tu catálogo de Square todavía no tiene el ítem «{item}»: los valores de abajo siguen vigentes y no se editan aquí. Para cambiar los puntos, crea el ítem «{item}» en Square con estas variaciones, el precio de cada una es un valor (una variación que falta cuenta como 0):',
+  'rewards.squarePendingThen':
+    'Desde el primer sync del menú que encuentre «{item}», Square define todo el programa: está activo mientras el ítem exista, no esté archivado y esté disponible en tu local.',
+  'rewards.squareLastSync': 'Último sync con Square: {when}.',
   'rewards.squareVar.signup': '«Sign up»: bono de registro. {price} = 50 puntos.',
   'rewards.squareVar.perDollar': '«Per $1»: puntos por cada $1 gastado. {price} = 1.5 puntos.',
   'rewards.squareVar.qr': '«QR scan»: puntos por el QR del mostrador. {price} = 25 puntos.',

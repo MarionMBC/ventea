@@ -88,22 +88,28 @@ export function programInput(
 /**
  * Reglas del programa: activo, puntos por unidad, valor del punto, mínimo, bono de registro y
  * puntos por el QR del mostrador (TASK-048). Con Square conectado (TASK-052) la tarjeta es 100 %
- * de solo lectura: todo se edita en el ítem de Square y no hay botón de guardar.
+ * de solo lectura: todo se edita en el ítem de Square y no hay botón de guardar. Si el sync
+ * todavía no vio el ítem (`squareItemPending`), los valores mostrados siguen vigentes y el aviso
+ * pide crearlo.
  */
 export function ProgramCard({
   program,
   currency,
   configSource = 'panel',
   squareItemName = null,
+  squareItemPending = false,
+  squareLastSyncAt = null,
 }: {
   program: RewardProgram;
   currency: string;
   configSource?: RewardsConfigSource;
   squareItemName?: string | null;
+  squareItemPending?: boolean;
+  squareLastSyncAt?: Date | null;
 }) {
   const fromSquare = configSource === 'square';
   const i18n = useI18n();
-  const { t, money } = i18n;
+  const { t, money, dateTime } = i18n;
   const id = useId();
   const update = useUpdateProgram();
   const saved = draftOf(program);
@@ -228,14 +234,26 @@ export function ProgramCard({
       {!current.isEnabled && <p className="banner banner--warn">{t('rewards.offHint')}</p>}
       {fromSquare && squareItemName && (
         <div className="banner rw-program__square">
-          <p>{t('rewards.fromSquare', { item: squareItemName })}</p>
-          <p>{t('rewards.squareActive', { item: squareItemName })}</p>
-          <p>{t('rewards.squareVariations')}</p>
+          {squareItemPending ? (
+            <p>{t('rewards.squarePending', { item: squareItemName })}</p>
+          ) : (
+            <>
+              <p>{t('rewards.fromSquare', { item: squareItemName })}</p>
+              <p>{t('rewards.squareActive', { item: squareItemName })}</p>
+              <p>{t('rewards.squareVariations')}</p>
+            </>
+          )}
           <ul>
             {SQUARE_VARIATIONS.map(([key, cents]) => (
               <li key={key}>{t(key, { price: money(cents, currency) })}</li>
             ))}
           </ul>
+          {squareItemPending && <p>{t('rewards.squarePendingThen', { item: squareItemName })}</p>}
+          {squareLastSyncAt && (
+            <p className="muted">
+              {t('rewards.squareLastSync', { when: dateTime(squareLastSyncAt) })}
+            </p>
+          )}
         </div>
       )}
 

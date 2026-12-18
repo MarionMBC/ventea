@@ -32,6 +32,8 @@ function makeRewards(): StaffRewards {
     },
     configSource: 'panel',
     squareItemName: null,
+    squareItemPending: false,
+    squareLastSyncAt: null,
     catalog: [
       {
         id: REWARD_ID,
@@ -286,6 +288,37 @@ describe('Puntos', () => {
       '“Min redeem”: minimum points to pay with points. $100.00 = 100 points.',
     ]);
 
+    fireEvent.submit(card);
+    expect(api.calls.some((c) => c.method === 'PUT')).toBe(false);
+    expect(within(card).queryByText(/doesn’t have the item/)).toBeNull();
+    expect(within(card).queryByText(/Last Square sync/)).toBeNull();
+  });
+
+  it('con Square conectado y sin «App Rewards» todavía: valores vigentes, pide crear el ítem y dice el último sync (TASK-052)', async () => {
+    const { api } = renderRewards({
+      rewards: {
+        configSource: 'square',
+        squareItemName: 'App Rewards',
+        squareItemPending: true,
+        squareLastSyncAt: new Date('2026-12-18T15:04:00Z'),
+      },
+    });
+    const card = (await screen.findByRole('heading', { name: 'Program' })).closest('form')!;
+    expect(
+      (within(card).getByLabelText('Minimum points to pay with points') as HTMLInputElement).value,
+    ).toBe('100');
+    for (const input of within(card).getAllByRole('textbox')) {
+      expect((input as HTMLInputElement).readOnly).toBe(true);
+    }
+    expect(within(card).queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(
+      within(card).getByText(
+        /doesn’t have the item “App Rewards” yet: the values below are still in effect.*To change the points, create the item “App Rewards” in Square with these variations/,
+      ),
+    ).toBeTruthy();
+    expect(within(card).queryByText(/this card is read-only/)).toBeNull();
+    expect(within(card).getAllByRole('listitem')).toHaveLength(5);
+    expect(within(card).getByText(/^Last Square sync: .*2026/)).toBeTruthy();
     fireEvent.submit(card);
     expect(api.calls.some((c) => c.method === 'PUT')).toBe(false);
   });
