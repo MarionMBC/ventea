@@ -92,6 +92,12 @@ export interface MenuImportOptions {
    * mostrarse en la nueva.
    */
   forceCurrency?: boolean;
+  /**
+   * Square está conectado para esta marca (`SquareSettings.enabledFor(slug)`, la misma regla que
+   * el panel, TASK-052): el programa de puntos lo manda Square y el import no lo toca, aunque el
+   * sync todavía no haya visto el ítem «App Rewards».
+   */
+  squareConnected?: boolean;
 }
 
 /** Error de regla de operación (no de formato): el script lo reporta y sale con 1. */
@@ -100,6 +106,8 @@ export class MenuImportError extends Error {}
 export interface MenuImportResult {
   currencyChanged: boolean;
   rewardProgramUpdated: boolean;
+  /** El archivo traía `rewardProgram` pero lo manda Square (TASK-052): no se tocó. */
+  rewardProgramSkipped: boolean;
   categories: number;
   items: number;
   modifierGroups: number;
@@ -115,7 +123,8 @@ export interface MenuImportResult {
  *
  * Si el archivo trae `currency` distinta a la del tenant y el tenant ya tiene pedidos,
  * se rechaza salvo `forceCurrency`. Si trae `rewardProgram`, se aplica en la misma
- * transacción: el programa está en unidades menores y tiene que ir con la moneda.
+ * transacción: el programa está en unidades menores y tiene que ir con la moneda. Con Square
+ * conectado para la marca (`squareConnected`, TASK-052) el programa no se toca: lo manda Square.
  *
  * Usa el cliente crudo (sin guard de tenant) como los demás scripts de operación,
  * pero filtra igual por `tenantId` en cada borrado.
@@ -158,21 +167,16 @@ export async function importMenu(
         await tx.tenant.update({ where: { id: tenantId }, data: { currency: menu.currency } });
       }
 
-      if (menu.rewardProgram) {
-        // TASK-048: con la configuración en Square (`configSource = square`), registro, puntos
-        // por $1 y QR los manda el sync; el import no los pisa. El UPDATE condicionado se
-        // reevalúa tras el lock de la fila: un sync que pasa a Square en paralelo también gana.
-        const { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints, ...rest } =
-          menu.rewardProgram;
+      let rewardProgramUpdated = false;
+      if (menu.rewardProgram && !options.squareConnected) {
+        // TASK-052: sin Square el archivo manda, como un guardado del panel: todo + `panel`.
+        const data = { ...menu.rewardProgram, configSource: 'panel' as const };
         await tx.rewardProgram.upsert({
           where: { tenantId },
-          update: rest,
-          create: { tenantId, ...menu.rewardProgram },
+          update: data,
+          create: { tenantId, ...data },
         });
-        await tx.rewardProgram.updateMany({
-          where: { tenantId, configSource: 'panel' },
-          data: { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints },
-        });
+        rewardProgramUpdated = true;
       }
 
       const groupIds = new Map<string, string>();
@@ -238,7 +242,8 @@ export async function importMenu(
 
       return {
         currencyChanged,
-        rewardProgramUpdated: !!menu.rewardProgram,
+        rewardProgramUpdated,
+        rewardProgramSkipped: !!menu.rewardProgram && !rewardProgramUpdated,
         categories: menu.categories.length,
         items: itemCount,
         modifierGroups: menu.modifierGroups.length,

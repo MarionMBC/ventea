@@ -22,6 +22,7 @@ import {
   type UpdateRewardProgramInput,
 } from '@ventea/shared';
 
+import { SquareSyncStatus } from '@/modules/square/square-status';
 import { SquareSettings } from '@/modules/square/square.settings';
 import type { PrismaClientExtended, PrismaDb } from '@/prisma/prisma.client';
 import { isUniqueViolation } from '@/prisma/prisma-errors';
@@ -129,6 +130,7 @@ export class StaffRewardsService {
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
     private readonly rewards: RewardsService,
     private readonly square: SquareSettings,
+    private readonly squareStatus: SquareSyncStatus,
   ) {}
 
   /** Recompensas activas que la app muestra (`GET /api/tenant`). Vacío con el programa apagado. */
@@ -151,44 +153,48 @@ export class StaffRewardsService {
 
   async overview(tenantId: string): Promise<StaffRewards> {
     const [tenant, program, catalog] = await Promise.all([
-      this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { currency: true } }),
+      this.prisma.tenant.findUnique({
+        where: { id: tenantId },
+        select: { currency: true, slug: true },
+      }),
       this.prisma.rewardProgram.findFirst({ where: { tenantId } }),
       this.catalog(tenantId),
     ]);
     if (!tenant) throw new NotFoundException('Tenant no encontrado');
+    const fromSquare = this.square.enabledFor(tenant.slug);
     return {
       currency: tenant.currency,
       program: toProgram(program),
-      configSource: this.configSource(program?.configSource),
-      squareItemName: this.square.enabled ? this.square.rewardsItemName : null,
+      configSource: fromSquare ? 'square' : 'panel',
+      squareItemName: fromSquare ? this.square.rewardsItemName : null,
+      // Mientras el sync no vio el ítem, `configSource` guardado sigue en `panel` (TASK-052).
+      squareItemPending: fromSquare && program?.configSource !== 'square',
+      squareLastSyncAt: fromSquare ? this.squareStatus.lastSuccessAt : null,
       catalog,
     };
   }
 
+  /**
+   * TASK-052: con Square conectado para la marca, Square es la única fuente del programa (también
+   * activar/apagar): el PUT no escribe nada y devuelve el programa como está. Sin Square, guarda
+   * todo y deja `configSource = panel` (un `square` guardado de cuando estaba conectado ya no
+   * bloquea al import de menú).
+   */
   async updateProgram(tenantId: string, input: UpdateRewardProgramInput): Promise<StaffRewards> {
-    // TASK-048: con la configuración en Square (`configSource = square`), registro, puntos por $1
-    // y QR los manda el sync. Se escriben con un UPDATE condicionado a `configSource = 'panel'`,
-    // que Postgres reevalúa tras el lock de la fila: si un sync pasa a Square a la vez, gana Square
-    // (leer el origen antes y escribir después dejaba una carrera).
-    const { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints, ...rest } = input;
-    await this.prisma.$transaction(async (tx) => {
-      await tx.rewardProgram.upsert({
-        where: { tenantId },
-        create: { tenantId, ...input },
-        update: rest,
-      });
-      await tx.rewardProgram.updateMany({
-        // Sin Square habilitado nadie sincroniza: un `square` guardado de antes no bloquea el panel.
-        where: this.square.enabled ? { tenantId, configSource: 'panel' } : { tenantId },
-        data: { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints },
-      });
+    const tenant = await this.prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: { slug: true },
     });
+    if (!tenant) throw new NotFoundException('Tenant no encontrado');
+    if (!this.square.enabledFor(tenant.slug)) {
+      const data = { ...input, configSource: 'panel' as const };
+      await this.prisma.rewardProgram.upsert({
+        where: { tenantId },
+        create: { tenantId, ...data },
+        update: data,
+      });
+    }
     return this.overview(tenantId);
-  }
-
-  /** `square` solo vale con Square habilitado: si no, el panel es la única fuente posible. */
-  private configSource(stored: 'panel' | 'square' | undefined): 'panel' | 'square' {
-    return stored === 'square' && this.square.enabled ? 'square' : 'panel';
   }
 
   private async catalog(tenantId: string): Promise<RewardCatalogItem[]> {

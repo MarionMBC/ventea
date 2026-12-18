@@ -27,7 +27,12 @@ import { push } from '../../native/push';
 import { useAuth } from '../auth/authContext';
 import { displayAddress } from '../locationAddress';
 import { buildCartLine, cartSubtotalCents, toOrderLines } from '../cartLine';
-import { fromCents, pointsToRedeem, redemptionDiscountCents } from '../menu/pricing';
+import {
+  canRedeemPoints,
+  fromCents,
+  pointsToRedeem,
+  redemptionDiscountCents,
+} from '../menu/pricing';
 import { invalidateMenu, useMenu } from '../menu/useMenu';
 import type { CheckoutAttempt } from '../orders/idempotency';
 import { checkoutAttempts } from '../orders/idempotency';
@@ -219,10 +224,11 @@ export const CheckoutScreen = ({
     JSON.stringify(toOrderLines(lines)) !== JSON.stringify(pending.input.lines);
 
   const pointsFailed = Boolean(tenant.error || balance.error);
-  /* A brand without a points programme gets no points section at all. */
+  /* A brand without a points programme, or whose points can't pay (a point
+     worth 0), gets no points section at all. */
   const showPoints = pending
     ? pending.input.redeemRewardPoints > 0
-    : !isGuest && program?.isEnabled !== false;
+    : !isGuest && (!program || canRedeemPoints(program));
   const pointsDescription = pending
     ? pending.input.redeemRewardPoints > 0
       ? t('checkout.points.redeeming', { points: pending.input.redeemRewardPoints })

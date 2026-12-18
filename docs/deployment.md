@@ -198,10 +198,27 @@ invitados (TASK-047) no suman puntos: la API responde `403 QR_GUEST_NOT_ALLOWED`
 | `REWARDS_QR_WINDOW_SECONDS`        | `30`    | Segundos de cada QR (10 a 300; fuera de rango = default). Una foto vale 30-60 s con el default |
 | `REWARDS_QR_RATE_LIMIT_PER_MINUTE` | `10`    | Intentos de reclamo por cliente y minuto, válidos o no                                         |
 
-Con Square conectado y el ítem «App Rewards» en el catálogo, **quien puede editar el catálogo de
-Square fija los puntos** (registro, por $1 y por QR): dar ese permiso en Square solo a quien
+Con Square conectado, **todo el programa de puntos sale del ítem «App Rewards» del catálogo de
+Square** (TASK-052: activo, registro, por $1, QR, valor del punto y mínimo de canje; una variación que falta mantiene el valor actual y un precio de $0 lo desactiva) y **quien
+puede editar el catálogo de Square fija los puntos**: dar ese permiso en Square solo a quien
 corresponda. Cada cambio que trae el sync queda en el log (`Puntos de la marca … cambiados desde
-Square: campo antes→después`). Detalle en [square-integration.md](square-integration.md#puntos-configurados-en-square-task-048).
+Square: campo antes→después`). Detalle y guía para el dueño en
+[square-integration.md](square-integration.md#puntos-configurados-en-square-task-048-task-052).
+
+> **Desplegar TASK-052** en una marca con Square **no** requiere crear antes el ítem «App
+> Rewards»: hay salvaguarda de transición. Mientras el sync nunca vio el ítem para la marca
+> (`configSource` sigue en `panel`), no toca el programa (ni activo ni valores) y deja un aviso en
+> el log («App Rewards» no existe en Square: el programa conserva su configuración actual); el
+> panel queda en solo lectura con los valores vigentes y pide crear el ítem. La primera vez que el
+> sync lo ve, `configSource` pasa a `square` y desde ahí manda Square (si después se archiva o se
+> borra, el programa se apaga; una variación que falte mantiene su valor, $0 lo desactiva). El
+> script `import-menu` tampoco toca el programa si `configSource` ya es `square`, y falla si la
+> marca es la de Square pero falta `SQUARE_ACCESS_TOKEN`. Sin migración: solo cambia el código.
+>
+> **Sin sync periódico** (`SQUARE_SYNC_INTERVAL_MIN=0`) nadie lleva los cambios de «App Rewards»
+> al programa: hay que sincronizar a mano («Sincronizar» en el panel de Menú o el script
+> `square-sync`) después de cada cambio en Square. El aviso del panel de Puntos muestra el último
+> sync aplicado en la réplica que respondió (en memoria: se pierde al reiniciar la API).
 
 ## Cobro de suscripciones
 

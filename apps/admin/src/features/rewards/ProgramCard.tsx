@@ -18,12 +18,17 @@ interface Draft {
 
 type Field = Exclude<keyof Draft, 'isEnabled'>;
 
-/** TASK-048: con la configuración en Square, estos tres los manda el ítem del catálogo. */
-const SQUARE_FIELDS: ReadonlySet<Field> = new Set([
-  'pointsPerCurrencyUnit',
-  'signupBonusPoints',
-  'qrScanPoints',
-]);
+/**
+ * TASK-052: variaciones del ítem de Square y el precio de ejemplo (centavos) de cada una. Con
+ * Square conectado todo el programa sale de ahí.
+ */
+const SQUARE_VARIATIONS = [
+  ['rewards.squareVar.signup', 5000],
+  ['rewards.squareVar.perDollar', 150],
+  ['rewards.squareVar.qr', 2500],
+  ['rewards.squareVar.pointValue', 1],
+  ['rewards.squareVar.minRedeem', 10000],
+] as const;
 
 function draftOf(program: RewardProgram): Draft {
   return {
@@ -82,22 +87,29 @@ export function programInput(
 
 /**
  * Reglas del programa: activo, puntos por unidad, valor del punto, mínimo, bono de registro y
- * puntos por el QR del mostrador (TASK-048).
+ * puntos por el QR del mostrador (TASK-048). Con Square conectado (TASK-052) la tarjeta es 100 %
+ * de solo lectura: todo se edita en el ítem de Square y no hay botón de guardar. Si el sync
+ * todavía no vio el ítem (`squareItemPending`), los valores mostrados siguen vigentes y el aviso
+ * pide crearlo.
  */
 export function ProgramCard({
   program,
   currency,
   configSource = 'panel',
   squareItemName = null,
+  squareItemPending = false,
+  squareLastSyncAt = null,
 }: {
   program: RewardProgram;
   currency: string;
   configSource?: RewardsConfigSource;
   squareItemName?: string | null;
+  squareItemPending?: boolean;
+  squareLastSyncAt?: Date | null;
 }) {
   const fromSquare = configSource === 'square';
   const i18n = useI18n();
-  const { t, money } = i18n;
+  const { t, money, dateTime } = i18n;
   const id = useId();
   const update = useUpdateProgram();
   const saved = draftOf(program);
@@ -121,7 +133,7 @@ export function ProgramCard({
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!dirty || update.isPending) return;
+    if (fromSquare || !dirty || update.isPending) return;
     const parsed = programInput(current);
     if ('errors' in parsed) {
       setErrors(parsed.errors);
@@ -168,7 +180,7 @@ export function ProgramCard({
             .filter(Boolean)
             .join(' ') || undefined
         }
-        readOnly={fromSquare && SQUARE_FIELDS.has(key)}
+        readOnly={fromSquare}
         onChange={(event) => set(key, event.target.value)}
       />
       {hint && (
@@ -202,7 +214,7 @@ export function ProgramCard({
           aria-checked={current.isEnabled}
           aria-label={t('rewards.programAria')}
           className="switch rw-program__switch"
-          disabled={update.isPending}
+          disabled={update.isPending || fromSquare}
           onClick={() => set('isEnabled', !current.isEnabled)}
         >
           <span className="switch__track" aria-hidden="true">
@@ -220,13 +232,29 @@ export function ProgramCard({
         </p>
       )}
       {!current.isEnabled && <p className="banner banner--warn">{t('rewards.offHint')}</p>}
-      {squareItemName && (
-        <p className={fromSquare ? 'banner' : 'muted'}>
-          {t(fromSquare ? 'rewards.fromSquare' : 'rewards.squareHow', {
-            item: squareItemName,
-            unit,
-          })}
-        </p>
+      {fromSquare && squareItemName && (
+        <div className="banner rw-program__square">
+          {squareItemPending ? (
+            <p>{t('rewards.squarePending', { item: squareItemName })}</p>
+          ) : (
+            <>
+              <p>{t('rewards.fromSquare', { item: squareItemName })}</p>
+              <p>{t('rewards.squareActive', { item: squareItemName })}</p>
+              <p>{t('rewards.squareVariations')}</p>
+            </>
+          )}
+          <ul>
+            {SQUARE_VARIATIONS.map(([key, cents]) => (
+              <li key={key}>{t(key, { price: money(cents, currency) })}</li>
+            ))}
+          </ul>
+          {squareItemPending && <p>{t('rewards.squarePendingThen', { item: squareItemName })}</p>}
+          {squareLastSyncAt && (
+            <p className="muted">
+              {t('rewards.squareLastSync', { when: dateTime(squareLastSyncAt).replace(/\.$/, '') })}
+            </p>
+          )}
+        </div>
       )}
 
       <fieldset className="rw-program__fields" disabled={update.isPending}>
@@ -287,22 +315,24 @@ export function ProgramCard({
         </p>
       )}
 
-      <div className={`savebar rw-program__savebar${dirty ? ' is-dirty' : ''}`}>
-        <span className="savebar__text" role="status">
-          {dirty ? t('rewards.unsaved') : t('rewards.allSaved')}
-        </span>
-        <button
-          type="button"
-          className="btn btn--ghost"
-          onClick={discard}
-          disabled={!dirty || update.isPending}
-        >
-          {t('rewards.discard')}
-        </button>
-        <button type="submit" className="btn btn--primary" disabled={!dirty || update.isPending}>
-          {update.isPending ? t('common.saving') : t('common.save')}
-        </button>
-      </div>
+      {!fromSquare && (
+        <div className={`savebar rw-program__savebar${dirty ? ' is-dirty' : ''}`}>
+          <span className="savebar__text" role="status">
+            {dirty ? t('rewards.unsaved') : t('rewards.allSaved')}
+          </span>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={discard}
+            disabled={!dirty || update.isPending}
+          >
+            {t('rewards.discard')}
+          </button>
+          <button type="submit" className="btn btn--primary" disabled={!dirty || update.isPending}>
+            {update.isPending ? t('common.saving') : t('common.save')}
+          </button>
+        </div>
+      )}
     </form>
   );
 }

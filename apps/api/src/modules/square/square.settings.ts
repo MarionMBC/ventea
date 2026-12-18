@@ -29,6 +29,8 @@ export class SquareSettings {
   readonly env: SquareEnv;
   readonly locationId: string;
   readonly tenantSlug: string;
+  /** `SQUARE_TENANT_SLUG` tal cual (sin caer a `TENANT_SLUG`). */
+  readonly explicitTenantSlug: string;
   /** Menú raíz (MENU_CATEGORY) de Square que se importa. */
   readonly menuName: string;
   /** `SQUARE_MENU_ONLY=true`: solo los ítems del menú `menuName` (sin el resto del catálogo). */
@@ -60,7 +62,8 @@ export class SquareSettings {
     this.env = get('SQUARE_ENV') === 'production' ? 'production' : 'sandbox';
     this.locationId = get('SQUARE_LOCATION_ID');
     // En single el slug por defecto es el de la instalación.
-    this.tenantSlug = get('SQUARE_TENANT_SLUG') || get('TENANT_SLUG');
+    this.explicitTenantSlug = get('SQUARE_TENANT_SLUG');
+    this.tenantSlug = this.explicitTenantSlug || get('TENANT_SLUG');
     this.menuName = get('SQUARE_MENU_NAME') || DEFAULT_MENU_NAME;
     this.menuOnly = get('SQUARE_MENU_ONLY').toLowerCase() === 'true';
     this.rewardsItemName = get('SQUARE_REWARDS_ITEM_NAME') || DEFAULT_REWARDS_ITEM_NAME;
@@ -85,6 +88,15 @@ export class SquareSettings {
   /** La instalación tiene Square configurado (token, location y marca). */
   get enabled(): boolean {
     return !!this.accessToken && !!this.locationId && !!this.tenantSlug;
+  }
+
+  /**
+   * Square a medias para esta marca: hay configuración explícita de Square (slug propio o
+   * location) pero falta el token. Solo `TENANT_SLUG` no cuenta: es una instalación sin Square.
+   */
+  incompleteFor(tenantSlug: string): boolean {
+    const explicit = !!this.explicitTenantSlug || !!this.locationId;
+    return explicit && !this.accessToken && tenantSlug === this.tenantSlug;
   }
 
   /** Square cobra los pedidos de esta marca. */

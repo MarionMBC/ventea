@@ -46,10 +46,12 @@ export interface SquareSyncResult {
   location: { created: boolean; updated: boolean; linked: boolean; othersClosed: number };
   images: { imported: number; failed: number; pending: number };
   /**
-   * Puntos de la app (TASK-048): `square` = el ítem de configuración existe y manda; `updated` =
-   * esta corrida cambió el programa de puntos.
+   * Puntos de la app (TASK-048, TASK-052): con Square conectado los manda solo el ítem de
+   * configuración. `enabled` = el programa quedó activo; `updated` = esta corrida cambió el
+   * programa de puntos; `pending` = el ítem nunca se vio para la marca y el programa conserva su
+   * configuración (salvaguarda de transición, TASK-052).
    */
-  rewards: { source: 'panel' | 'square'; updated: boolean };
+  rewards: { enabled: boolean; updated: boolean; pending: boolean };
   /** Total de cambios: 0 = Ventea ya reflejaba Square. */
   changes: number;
 }
@@ -113,6 +115,8 @@ export function syncLockKey(tenantId: string): string {
 @Injectable()
 export class SquareSyncService implements BeforeApplicationShutdown {
   private readonly logger = new Logger(SquareSyncService.name);
+  /** El aviso de «ítem de puntos no existe» sale una vez por proceso; después, nivel debug. */
+  private rewardsPendingWarned = false;
 
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
@@ -246,7 +250,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         `${result.changes} cambios · categorías ${fmt(result.categories)} · ítems ${fmt(result.items)} · ` +
         `grupos ${fmt(result.modifierGroups)} · opciones ${fmt(result.modifierOptions)} · ` +
         `imágenes ${result.images.imported} (${result.images.failed} fallidas) · ` +
-        `puntos desde ${result.rewards.source}${result.rewards.updated ? ' (actualizados)' : ''}`,
+        `puntos ${rewardsSummary(result.rewards, this.settings.rewardsItemName)}`,
     );
     return result;
   }
@@ -301,7 +305,11 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         async (tx) => {
           const replaced = await this.apply(tx, tenant.id, menu, location, images, result);
           const applied = await applyRewardsConfig(tx, tenant.id, rewardsConfig);
-          result.rewards = { source: applied.source, updated: applied.updated };
+          result.rewards = {
+            enabled: applied.enabled,
+            updated: applied.updated,
+            pending: applied.pending,
+          };
           rewardChanges = applied.changes;
           result.changes =
             (result.rewards.updated ? 1 : 0) +
@@ -325,7 +333,19 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       );
       throw error;
     }
+    // TASK-052: sin el ítem todavía, el programa sigue como estaba (no se apaga a nadie).
+    if (result.rewards.pending) {
+      const message = `Puntos de la marca ${tenant.id}: «${this.settings.rewardsItemName}» no existe en Square: el programa conserva su configuración actual`;
+      if (this.rewardsPendingWarned) this.logger.debug(message);
+      else this.logger.warn(message);
+      this.rewardsPendingWarned = true;
+    }
     // TASK-048: quien edita el catálogo de Square fija los puntos; cada cambio queda en el log.
+    for (const [field, reason] of Object.entries(rewardsConfig?.ignored ?? {})) {
+      this.logger.warn(
+        `Puntos de la marca ${tenant.id}: variación de «${this.settings.rewardsItemName}» para ${field} ignorada (${reason}); se conserva el valor`,
+      );
+    }
     if (rewardChanges.length > 0) {
       this.logger.log(
         `Puntos de la marca ${tenant.id} cambiados desde Square: ${rewardChanges.join(', ')}`,
@@ -838,7 +858,7 @@ function emptyResult(dryRun: boolean): SquareSyncResult {
     modifierOptions: counts(),
     location: { created: false, updated: false, linked: false, othersClosed: 0 },
     images: { imported: 0, failed: 0, pending: 0 },
-    rewards: { source: 'panel', updated: false },
+    rewards: { enabled: false, updated: false, pending: false },
     changes: 0,
   };
 }
@@ -864,4 +884,12 @@ function mimeOf(image: { buffer: Buffer; contentType: string }): string {
   const declared = image.contentType.split(';')[0]?.trim().toLowerCase() ?? '';
   if (declared === 'image/jpg') return 'image/jpeg';
   return declared;
+}
+
+/** Estado de los puntos para la línea del log del sync. */
+function rewardsSummary(rewards: SquareSyncResult['rewards'], itemName: string): string {
+  if (rewards.pending) {
+    return `sin cambios (falta «${itemName}» en Square; ${rewards.enabled ? 'activos' : 'apagados'} como estaban)`;
+  }
+  return `${rewards.enabled ? 'activos' : 'apagados (sin ítem en Square)'}${rewards.updated ? ' (actualizados)' : ''}`;
 }

@@ -1,5 +1,13 @@
+import { jest } from '@jest/globals';
+import { REWARDS_MAX_POINTS } from '@ventea/shared';
+
 import type { CatalogObject } from '@/modules/square/square-catalog';
-import { isRewardsItem, readRewardsConfig, rewardsField } from '@/modules/square/square-rewards';
+import {
+  applyRewardsConfig,
+  isRewardsItem,
+  readRewardsConfig,
+  rewardsField,
+} from '@/modules/square/square-rewards';
 
 const LOC = 'L_MAIN';
 
@@ -41,6 +49,10 @@ describe('ítem de configuración de puntos en Square (TASK-048)', () => {
     expect(rewardsField('Points per purchase')).toBe('pointsPerCurrencyUnit');
     expect(rewardsField('QR scan')).toBe('qrScanPoints');
     expect(rewardsField('Escaneo QR')).toBe('qrScanPoints');
+    expect(rewardsField('Point value')).toBe('redemptionValueCents');
+    expect(rewardsField('Valor del punto')).toBe('redemptionValueCents');
+    expect(rewardsField('Min redeem')).toBe('minPointsToRedeem');
+    expect(rewardsField('Mínimo para canjear')).toBe('minPointsToRedeem');
     expect(rewardsField('Regular')).toBeNull();
     expect(rewardsField(undefined)).toBeNull();
   });
@@ -67,7 +79,7 @@ describe('ítem de configuración de puntos en Square (TASK-048)', () => {
     });
   });
 
-  it('variación faltante, de precio variable, negativa o borrada no cambia ese valor; la primera gana', () => {
+  it('variación de precio variable o negativa queda en `ignored`; borrada = ausente; la primera gana', () => {
     const config = readRewardsConfig(
       [
         item('App Rewards', [
@@ -81,7 +93,74 @@ describe('ítem de configuración de puntos en Square (TASK-048)', () => {
       'App Rewards',
       LOC,
     );
-    expect(config).toEqual({ itemId: 'I_App Rewards', qrScanPoints: 20 });
+    expect(config).toEqual({
+      itemId: 'I_App Rewards',
+      qrScanPoints: 20,
+      ignored: {
+        signupBonusPoints: 'sin precio fijo válido',
+        pointsPerCurrencyUnit: 'sin precio fijo válido',
+      },
+    });
+  });
+
+  it('una variación inválida y después una válida del mismo parámetro: vale la válida (TASK-052)', () => {
+    const config = readRewardsConfig(
+      [item('App Rewards', [variation('Sign up'), variation('Registro', 1000)])],
+      'App Rewards',
+      LOC,
+    );
+    expect(config).toEqual({ itemId: 'I_App Rewards', signupBonusPoints: 10 });
+  });
+
+  it('«Point value» = centavos de 1 punto y «Min redeem» = puntos (TASK-052)', () => {
+    const config = readRewardsConfig(
+      [item('App Rewards', [variation('Point value', 5), variation('Min redeem', 12_550)])],
+      'App Rewards',
+      LOC,
+    );
+    expect(config).toEqual({
+      itemId: 'I_App Rewards',
+      redemptionValueCents: 5,
+      minPointsToRedeem: 125,
+    });
+    expect(
+      readRewardsConfig([item('App Rewards', [variation('Point value', 0)])], 'App Rewards', LOC)
+        ?.redemptionValueCents,
+    ).toBe(0);
+  });
+
+  it('topes de «Point value» ($1) y «Min redeem»: fuera de rango se ignora (TASK-052)', () => {
+    const ok = readRewardsConfig(
+      [
+        item('App Rewards', [
+          variation('Point value', 100),
+          variation('Min redeem', REWARDS_MAX_POINTS * 100),
+        ]),
+      ],
+      'App Rewards',
+      LOC,
+    );
+    expect(ok).toEqual({
+      itemId: 'I_App Rewards',
+      redemptionValueCents: 100,
+      minPointsToRedeem: REWARDS_MAX_POINTS,
+    });
+    const over = readRewardsConfig(
+      [
+        item('App Rewards', [
+          variation('Point value', 101),
+          variation('Min redeem', (REWARDS_MAX_POINTS + 1) * 100),
+        ]),
+      ],
+      'App Rewards',
+      LOC,
+    );
+    expect(over?.redemptionValueCents).toBeUndefined();
+    expect(over?.minPointsToRedeem).toBeUndefined();
+    expect(Object.keys(over?.ignored ?? {}).sort()).toEqual([
+      'minPointsToRedeem',
+      'redemptionValueCents',
+    ]);
   });
 
   it('topes: 1000 puntos por $1', () => {
@@ -93,7 +172,7 @@ describe('ítem de configuración de puntos en Square (TASK-048)', () => {
     expect(config?.pointsPerCurrencyUnit).toBe(1000);
   });
 
-  it('sin ítem o archivado → null (manda el panel)', () => {
+  it('sin ítem o archivado → null (programa apagado)', () => {
     expect(readRewardsConfig([item('Wings', [])], 'App Rewards', LOC)).toBeNull();
     expect(
       readRewardsConfig(
@@ -162,5 +241,129 @@ describe('ítem de configuración de puntos en Square (TASK-048)', () => {
       LOC,
     );
     expect(config).toEqual({ itemId: 'I_App Rewards', qrScanPoints: 30 });
+  });
+});
+
+describe('aplicar el ítem al programa (TASK-052)', () => {
+  const PANEL = {
+    isEnabled: true,
+    signupBonusPoints: 50,
+    pointsPerCurrencyUnit: 1,
+    qrScanPoints: 10,
+    redemptionValueCents: 2,
+    minPointsToRedeem: 100,
+  };
+
+  function fakeDb(row: Record<string, unknown> | null) {
+    const create = jest.fn<() => Promise<unknown>>().mockResolvedValue({});
+    const update = jest.fn<() => Promise<unknown>>().mockResolvedValue({});
+    const db = {
+      rewardProgram: {
+        findFirst: jest.fn<() => Promise<unknown>>().mockResolvedValue(row),
+        create,
+        update,
+      },
+    };
+    return { db: db as never, create, update };
+  }
+
+  it('ítem nunca visto (origen panel): no toca el programa, ni lo apaga', async () => {
+    const { db, create, update } = fakeDb({ ...PANEL, configSource: 'panel' });
+    expect(await applyRewardsConfig(db, 't1', null)).toEqual({
+      enabled: true,
+      updated: false,
+      pending: true,
+      changes: [],
+    });
+    expect(update).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('sin fila ni ítem: no crea nada', async () => {
+    const { db, create } = fakeDb(null);
+    expect(await applyRewardsConfig(db, 't1', null)).toMatchObject({
+      enabled: false,
+      pending: true,
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('la primera vez que aparece: pasa a Square y manda Square', async () => {
+    const { db, update } = fakeDb({ ...PANEL, configSource: 'panel' });
+    const applied = await applyRewardsConfig(db, 't1', { itemId: 'I', qrScanPoints: 30 });
+    expect(applied).toMatchObject({ enabled: true, updated: true, pending: false });
+    expect(update).toHaveBeenCalledWith({
+      where: { tenantId: 't1' },
+      data: {
+        configSource: 'square',
+        isEnabled: true,
+        qrScanPoints: 30,
+      },
+    });
+  });
+
+  it('ítem creado solo con QR scan conserva puntos por $1, bono, valor del punto y mínimo', async () => {
+    const { db, update } = fakeDb({ ...PANEL, configSource: 'panel' });
+    await applyRewardsConfig(db, 't1', { itemId: 'I', qrScanPoints: 30 });
+    const { data } = (update.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0];
+    expect(data).not.toHaveProperty('pointsPerCurrencyUnit');
+    expect(data).not.toHaveProperty('signupBonusPoints');
+    expect(data).not.toHaveProperty('redemptionValueCents');
+    expect(data).not.toHaveProperty('minPointsToRedeem');
+  });
+
+  it('variación con precio $0 pone el valor en 0 (así se desactiva)', async () => {
+    const { db, update } = fakeDb({ ...PANEL, configSource: 'square' });
+    await applyRewardsConfig(db, 't1', { itemId: 'I', ...PANEL, signupBonusPoints: 0 });
+    expect(update).toHaveBeenCalledWith({
+      where: { tenantId: 't1' },
+      data: { configSource: 'square', ...PANEL, signupBonusPoints: 0 },
+    });
+  });
+
+  it('visto y luego borrado: el programa se apaga y conserva los valores', async () => {
+    const { db, update } = fakeDb({ ...PANEL, configSource: 'square' });
+    expect(await applyRewardsConfig(db, 't1', null)).toEqual({
+      enabled: false,
+      updated: true,
+      pending: false,
+      changes: ['isEnabled true→false'],
+    });
+    expect(update).toHaveBeenCalledWith({
+      where: { tenantId: 't1' },
+      data: { configSource: 'square', isEnabled: false },
+    });
+  });
+
+  it('al crear la fila, una variación ignorada cuenta como 0 (no el default de la base)', async () => {
+    const { db, create } = fakeDb(null);
+    await applyRewardsConfig(db, 't1', {
+      itemId: 'I',
+      signupBonusPoints: 50,
+      ignored: { redemptionValueCents: 'fuera de tope' },
+    });
+    expect(create).toHaveBeenCalledWith({
+      data: {
+        tenantId: 't1',
+        configSource: 'square',
+        isEnabled: true,
+        signupBonusPoints: 50,
+        pointsPerCurrencyUnit: 0,
+        qrScanPoints: 0,
+        redemptionValueCents: 0,
+        minPointsToRedeem: 0,
+      },
+    });
+  });
+
+  it('con fila, una variación ignorada conserva el valor guardado', async () => {
+    const { db, update } = fakeDb({ ...PANEL, configSource: 'square' });
+    await applyRewardsConfig(db, 't1', {
+      itemId: 'I',
+      ...PANEL,
+      redemptionValueCents: undefined,
+      ignored: { redemptionValueCents: 'fuera de tope' },
+    });
+    expect(update).not.toHaveBeenCalled();
   });
 });

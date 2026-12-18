@@ -92,6 +92,8 @@ export function RewardsPage() {
           currency={rewards.data.currency}
           configSource={rewards.data.configSource}
           squareItemName={rewards.data.squareItemName}
+          squareItemPending={rewards.data.squareItemPending}
+          squareLastSyncAt={rewards.data.squareLastSyncAt}
         />
         <CatalogCard data={rewards.data} />
       </div>

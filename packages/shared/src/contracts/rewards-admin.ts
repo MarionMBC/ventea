@@ -26,8 +26,8 @@ const pointsPerUnitSchema = z
 
 /**
  * `PUT /api/staff/rewards/program`: reemplaza las reglas completas. `qrScanPoints` (TASK-048) es
- * opcional: un panel anterior no lo manda y se conserva el valor guardado. Con la configuración en
- * Square (`configSource: 'square'`), registro, puntos por $1 y QR se ignoran: los manda Square.
+ * opcional: un panel anterior no lo manda y se conserva el valor guardado. Con Square conectado
+ * (`configSource: 'square'`, TASK-052) se ignora entero: todo el programa lo manda Square.
  */
 export const updateRewardProgramSchema = z.strictObject({
   isEnabled: z.boolean(),
@@ -81,13 +81,20 @@ export const staffRewardsSchema = z.object({
   currency: z.string().length(3),
   program: rewardProgramSchema,
   /**
-   * TASK-048: `square` = registro, puntos por $1 y QR los manda el ítem `squareItemName` del
-   * catálogo de Square (solo lectura en el panel). `squareItemName` viene con Square conectado
-   * (también en `panel`, para explicar cómo pasarlos a Square). Con default: una API anterior no
-   * lo manda.
+   * TASK-048/052: `square` = Square está conectado para la marca y TODO el programa (activo,
+   * registro, puntos por $1, QR, valor del punto y mínimo de canje) lo manda el ítem
+   * `squareItemName` del catálogo de Square: el panel lo muestra en solo lectura. `squareItemName`
+   * viene solo con `square`. Con default: una API anterior no lo manda.
    */
   configSource: z.enum(REWARDS_CONFIG_SOURCE).default('panel'),
   squareItemName: z.string().nullable().default(null),
+  /**
+   * TASK-052, transición: con `square`, el sync todavía nunca vio el ítem `squareItemName` y el
+   * programa conserva la configuración que tenía (vigente, pero sin edición en el panel).
+   */
+  squareItemPending: z.boolean().default(false),
+  /** Último sync de Square aplicado en la réplica que responde (en memoria), solo con `square`. */
+  squareLastSyncAt: z.coerce.date().nullable().default(null),
   catalog: z.array(rewardCatalogItemSchema),
 });
 

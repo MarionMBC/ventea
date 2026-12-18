@@ -12,16 +12,25 @@ import request from 'supertest';
 import { importMenu } from '@/modules/catalog/menu-import';
 import type { SquareItem } from '@/modules/square/square-catalog';
 import type { SquareSyncResult } from '@/modules/square/square-sync.service';
+import { SquareApiError } from '@/modules/square/square.client';
 
-import { FAKE_LOCATION_ID, FakeSquareClient, squareSettings } from './fake-square';
+import {
+  FAKE_LOCATION_ID,
+  FakeSquareClient,
+  rewardsItem,
+  squareSettings,
+  type RewardsPrices,
+} from './fake-square';
 import { createApp, createRawPrisma, loginStaff, seedTenant, type TestTenant } from './helpers';
 
 /**
- * TASK-048: los puntos de la app se editan en Square con el ítem de configuración «App Rewards»
- * (precio de cada variación = puntos). El sync los lleva al programa de Ventea; el ítem no entra
- * al menú; el panel los muestra en solo lectura.
+ * TASK-048/052: con Square conectado, todo el programa de puntos se edita en Square con el ítem de
+ * configuración «App Rewards» (precio de cada variación = valor), incluido activarlo: activo ⇔
+ * el ítem existe, no está archivado y está en la location. El sync lo lleva al programa de
+ * Ventea; el ítem no entra al menú; el panel y el import de menú no tocan nada. Transición: hasta
+ * que el sync ve el ítem por primera vez, el programa conserva su configuración (no se apaga).
  */
-describe('Puntos configurados en Square (TASK-048)', () => {
+describe('Puntos configurados en Square (TASK-048/052)', () => {
   let app: INestApplication;
   let prisma: PrismaClient;
   let tenant: TestTenant;
@@ -54,24 +63,60 @@ describe('Puntos configurados en Square (TASK-048)', () => {
   });
 
   /** «App Rewards» clonado de un ítem del menú: aunque esté en una categoría del menú, no entra. */
-  const addRewardsItem = (prices: { signup: number; perDollar: number; qr: number }) => {
+  const addRewardsItem = (prices: RewardsPrices) => {
     const base = square.objects.find(
       (o) => o.type === 'ITEM' && (o as SquareItem).item_data?.categories?.length,
     ) as SquareItem;
     const item = structuredClone(base);
+    const config = rewardsItem(prices);
     item.id = 'APP_REWARDS';
     item.item_data!.name = '  app rewards ';
     item.item_data!.image_ids = [];
     item.item_data!.modifier_list_info = [];
     item.item_data!.variations = [
-      variation('V_SIGNUP', 'Sign up', prices.signup),
-      variation('V_DOLLAR', 'Per $1', prices.perDollar),
-      variation('V_QR', 'QR scan', prices.qr),
+      ...(config.item_data!.variations ?? []),
       variation('V_NOTE', 'Notes', 999),
       variation('V_OPEN', 'Points per purchase', null),
     ] as never;
     square.objects = [...square.objects.filter((o) => o.id !== 'APP_REWARDS'), item];
   };
+  const rewardsObject = () => square.objects.find((o) => o.id === 'APP_REWARDS') as SquareItem;
+
+  const ALL = { signup: 7500, perDollar: 250, qr: 3000, pointValue: 5, minRedeem: 2000 };
+  const FROM_SQUARE = {
+    isEnabled: true,
+    signupBonusPoints: 75,
+    pointsPerCurrencyUnit: 2.5,
+    qrScanPoints: 30,
+    redemptionValueCents: 5,
+    minPointsToRedeem: 20,
+  };
+  const PANEL_INPUT = {
+    isEnabled: false,
+    pointsPerCurrencyUnit: 9,
+    redemptionValueCents: 3,
+    minPointsToRedeem: 7,
+    signupBonusPoints: 1,
+    qrScanPoints: 1,
+  };
+  const PROGRAM_FIELDS = {
+    isEnabled: true,
+    pointsPerCurrencyUnit: true,
+    redemptionValueCents: true,
+    minPointsToRedeem: true,
+    signupBonusPoints: true,
+    qrScanPoints: true,
+    configSource: true,
+  } as const;
+  const programRow = () =>
+    prisma.rewardProgram.findUniqueOrThrow({
+      where: { tenantId: tenant.id },
+      select: PROGRAM_FIELDS,
+    });
+  const appProgram = async () =>
+    publicTenantSchema.parse(
+      (await http().get('/api/tenant').set('X-Tenant-Slug', tenant.slug).expect(200)).body,
+    ).rewardProgram;
 
   beforeAll(async () => {
     prisma = createRawPrisma();
@@ -97,88 +142,152 @@ describe('Puntos configurados en Square (TASK-048)', () => {
     await prisma.$disconnect();
   });
 
-  it('sin el ítem: los puntos se editan en el panel, que sabe cómo pasarlos a Square', async () => {
-    const result = await sync();
-    expect(result.rewards).toEqual({ source: 'panel', updated: false });
+  it('ítem nunca visto: el sync no toca el programa y avisa; el panel pide crear el ítem (transición)', async () => {
+    const before = await programRow();
+    expect(before).toMatchObject({ isEnabled: true, configSource: 'panel' });
+    // Antes del primer sync ya es solo lectura: Square está conectado para la marca.
     expect(await overview()).toMatchObject({
-      configSource: 'panel',
+      configSource: 'square',
       squareItemName: 'App Rewards',
+      squareItemPending: true,
+      squareLastSyncAt: null,
     });
+
+    const warn = jest.spyOn(Logger.prototype, 'warn');
+    const result = await sync();
+    expect(result.rewards).toEqual({ enabled: true, updated: false, pending: true });
+    expect(warn).toHaveBeenCalledWith(
+      `Puntos de la marca ${tenant.id}: «App Rewards» no existe en Square: el programa conserva su configuración actual`,
+    );
+    warn.mockRestore();
+    expect(await programRow()).toEqual(before);
+    expect((await appProgram()).isEnabled).toBe(true);
+
+    const data = await overview();
+    expect(data).toMatchObject({ configSource: 'square', squareItemPending: true });
+    expect(data.squareLastSyncAt).not.toBeNull();
+
+    // El panel tampoco escribe mientras tanto.
+    await as('put', '/api/staff/rewards/program').send(PANEL_INPUT).expect(200);
+    expect((await sync()).rewards).toEqual({ enabled: true, updated: false, pending: true });
+    expect(await programRow()).toEqual(before);
   });
 
-  it('con «App Rewards» el sync fija registro, puntos por $1 y QR; el ítem no entra al menú', async () => {
-    addRewardsItem({ signup: 7500, perDollar: 250, qr: 3000 });
+  it('con «App Rewards» el sync fija las 5 variaciones y activa el programa; el ítem no entra al menú (AC1)', async () => {
+    addRewardsItem(ALL);
     const result = await sync();
-    expect(result.rewards).toEqual({ source: 'square', updated: true });
+    expect(result.rewards).toEqual({ enabled: true, updated: true, pending: false });
     expect(result.items.created).toBe(0);
-    expect(await menuNames()).not.toContain('  app rewards ');
     expect((await menuNames()).some((name) => /app rewards/i.test(name))).toBe(false);
 
     const data = await overview();
-    expect(data.configSource).toBe('square');
-    expect(data.program).toMatchObject({
+    expect(data).toMatchObject({ configSource: 'square', squareItemPending: false });
+    expect(data.program).toEqual(FROM_SQUARE);
+    // Lo que lee la app para sumar y canjear (checkout: punto a $0.05, mínimo 20).
+    expect(await appProgram()).toMatchObject({
+      isEnabled: true,
       signupBonusPoints: 75,
-      pointsPerCurrencyUnit: 2.5,
       qrScanPoints: 30,
+      redemptionValueCents: 5,
+      minPointsToRedeem: 20,
     });
-    const tenantBody = publicTenantSchema.parse(
-      (await http().get('/api/tenant').set('X-Tenant-Slug', tenant.slug).expect(200)).body,
-    );
-    expect(tenantBody.rewardProgram).toMatchObject({ signupBonusPoints: 75, qrScanPoints: 30 });
     const qr = (await as('get', '/api/staff/rewards/qr').expect(200)).body as RewardQr;
     expect(qr).toMatchObject({ enabled: true, points: 30 });
 
     // Segunda corrida sin cambios en Square: no escribe.
     const again = await sync();
-    expect(again.rewards).toEqual({ source: 'square', updated: false });
+    expect(again.rewards).toEqual({ enabled: true, updated: false, pending: false });
     expect(again.changes).toBe(0);
   });
 
-  it('desde el panel solo cambia lo que no manda Square', async () => {
-    const saved = (
-      await as('put', '/api/staff/rewards/program')
-        .send({
-          isEnabled: true,
-          pointsPerCurrencyUnit: 9,
-          redemptionValueCents: 3,
-          minPointsToRedeem: 7,
-          signupBonusPoints: 1,
-          qrScanPoints: 1,
-        })
-        .expect(200)
-    ).body as StaffRewards;
-    expect(saved.program).toMatchObject({
-      pointsPerCurrencyUnit: 2.5,
-      signupBonusPoints: 75,
-      qrScanPoints: 30,
-      redemptionValueCents: 3,
-      minPointsToRedeem: 7,
-    });
+  it('si Square falla al listar el catálogo (5xx o red), el programa y sus valores quedan intactos', async () => {
+    const before = await programRow();
+    const once = jest
+      .spyOn(square, 'listCatalog')
+      .mockRejectedValueOnce(new SquareApiError(503, [{ code: 'SERVICE_UNAVAILABLE' }]));
+    await as('post', '/api/staff/square/sync').expect(502);
+    once.mockRestore();
+    square.failing.add('listCatalog');
+    await as('post', '/api/staff/square/sync').expect(502);
+    square.failing.delete('listCatalog');
+    expect(await programRow()).toEqual(before);
+    expect((await overview()).program).toEqual(FROM_SQUARE);
   });
 
-  it('el import de menú no pisa lo que manda Square', async () => {
-    await importMenu(prisma, tenant.slug, {
-      rewardProgram: {
-        isEnabled: true,
-        pointsPerCurrencyUnit: 7,
-        redemptionValueCents: 4,
-        minPointsToRedeem: 8,
-        signupBonusPoints: 2,
-        qrScanPoints: 2,
+  it('desde el panel no cambia nada, ni el interruptor (AC3)', async () => {
+    const saved = (await as('put', '/api/staff/rewards/program').send(PANEL_INPUT).expect(200))
+      .body as StaffRewards;
+    expect(saved.program).toEqual(FROM_SQUARE);
+    expect(saved.configSource).toBe('square');
+    const row = await prisma.rewardProgram.findUniqueOrThrow({ where: { tenantId: tenant.id } });
+    expect(row).toMatchObject(FROM_SQUARE);
+  });
+
+  it('el import de menú no pisa ningún campo (AC4)', async () => {
+    const result = await importMenu(
+      prisma,
+      tenant.slug,
+      {
+        rewardProgram: PANEL_INPUT,
+        categories: [{ name: 'Wings', items: [{ name: 'Wing', basePriceCents: 100 }] }],
       },
-      categories: [{ name: 'Wings', items: [{ name: 'Wing', basePriceCents: 100 }] }],
+      { squareConnected: true },
+    );
+    expect(result).toMatchObject({ rewardProgramUpdated: false, rewardProgramSkipped: true });
+    expect((await overview()).program).toEqual(FROM_SQUARE);
+  });
+
+  it('«Point value» fuera de tope se ignora con aviso en el log y conserva el valor', async () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn');
+    addRewardsItem({ ...ALL, pointValue: 500 });
+    expect((await sync()).rewards).toEqual({ enabled: true, updated: false, pending: false });
+    expect((await overview()).program.redemptionValueCents).toBe(5);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringMatching(/variación de «App Rewards» para redemptionValueCents ignorada/),
+    );
+    warn.mockRestore();
+  });
+
+  it('sin «Point value» ni «Min redeem»: conservan su valor; con precio $0 el dueño los pone en 0', async () => {
+    const { pointValue: _pointValue, minRedeem: _minRedeem, ...rest } = ALL;
+    addRewardsItem(rest);
+    expect((await sync()).rewards).toEqual({ enabled: true, updated: false, pending: false });
+    expect((await overview()).program).toEqual(FROM_SQUARE);
+
+    addRewardsItem({ ...ALL, pointValue: 0, minRedeem: 0 });
+    expect((await sync()).rewards).toEqual({ enabled: true, updated: true, pending: false });
+    expect((await overview()).program).toEqual({
+      ...FROM_SQUARE,
+      redemptionValueCents: 0,
+      minPointsToRedeem: 0,
     });
-    expect((await overview()).program).toMatchObject({
-      pointsPerCurrencyUnit: 2.5,
-      signupBonusPoints: 75,
+    expect(await appProgram()).toMatchObject({ isEnabled: true, redemptionValueCents: 0 });
+    addRewardsItem(ALL);
+    await sync();
+    expect((await overview()).program).toEqual(FROM_SQUARE);
+  });
+
+  it('ítem creado solo con QR scan conserva puntos por $1, bono, valor del punto y mínimo', async () => {
+    square.objects = square.objects.filter((o) => o.id !== 'APP_REWARDS');
+    await prisma.rewardProgram.update({
+      where: { tenantId: tenant.id },
+      data: { ...PANEL_INPUT, isEnabled: true, configSource: 'panel' },
+    });
+    addRewardsItem({ qr: 3000 });
+    expect((await sync()).rewards).toEqual({ enabled: true, updated: true, pending: false });
+    expect(await programRow()).toEqual({
+      ...PANEL_INPUT,
+      isEnabled: true,
       qrScanPoints: 30,
-      redemptionValueCents: 4,
-      minPointsToRedeem: 8,
+      configSource: 'square',
     });
+    addRewardsItem(ALL);
+    await sync();
+    expect((await overview()).program).toEqual(FROM_SQUARE);
   });
 
   it('con el QR en 0 en Square, la pantalla del QR apunta al ítem de Square', async () => {
-    addRewardsItem({ signup: 7500, perDollar: 250, qr: 0 });
+    addRewardsItem({ ...ALL, qr: 0 });
     await sync();
     const qr = (await as('get', '/api/staff/rewards/qr').expect(200)).body as RewardQr;
     expect(qr).toEqual({ enabled: false, squareItemName: 'App Rewards' });
@@ -186,8 +295,8 @@ describe('Puntos configurados en Square (TASK-048)', () => {
 
   it('un cambio de precio en Square llega en el próximo sync y queda en el log (antes→después)', async () => {
     const log = jest.spyOn(Logger.prototype, 'log');
-    addRewardsItem({ signup: 7500, perDollar: 250, qr: 4000 });
-    expect((await sync()).rewards).toEqual({ source: 'square', updated: true });
+    addRewardsItem({ ...ALL, qr: 4000 });
+    expect((await sync()).rewards).toEqual({ enabled: true, updated: true, pending: false });
     expect((await overview()).program.qrScanPoints).toBe(40);
     expect(log).toHaveBeenCalledWith(
       `Puntos de la marca ${tenant.id} cambiados desde Square: qrScanPoints 0→40`,
@@ -195,35 +304,45 @@ describe('Puntos configurados en Square (TASK-048)', () => {
     log.mockRestore();
   });
 
-  it('un ítem que no está en la location configurada no cuenta', async () => {
-    const item = square.objects.find((o) => o.id === 'APP_REWARDS') as SquareItem;
+  it('un ítem que no está en la location configurada apaga el programa (AC2)', async () => {
+    const item = rewardsObject();
     item.present_at_all_locations = false;
     item.present_at_location_ids = ['OTRA_LOCATION'];
-    expect((await sync()).rewards).toEqual({ source: 'panel', updated: true });
+    expect((await sync()).rewards).toEqual({ enabled: false, updated: true, pending: false });
     item.present_at_all_locations = true;
     item.present_at_location_ids = [];
-    expect((await sync()).rewards).toEqual({ source: 'square', updated: true });
+    expect((await sync()).rewards).toEqual({ enabled: true, updated: true, pending: false });
   });
 
-  it('sin el ítem vuelve a mandar el panel, con los últimos valores', async () => {
-    square.objects = square.objects.filter((o) => o.id !== 'APP_REWARDS');
-    expect((await sync()).rewards).toEqual({ source: 'panel', updated: true });
-    const data = await overview();
-    expect(data.configSource).toBe('panel');
-    expect(data.program.qrScanPoints).toBe(40);
+  it('archivado o borrado: programa apagado, sigue mandando Square (AC2)', async () => {
+    rewardsObject().item_data!.is_archived = true;
+    expect((await sync()).rewards).toEqual({ enabled: false, updated: true, pending: false });
+    expect((await overview()).program.isEnabled).toBe(false);
 
+    square.objects = square.objects.filter((o) => o.id !== 'APP_REWARDS');
+    expect((await sync()).rewards).toEqual({ enabled: false, updated: false, pending: false });
+    const data = await overview();
+    expect(data.configSource).toBe('square');
+    expect(data.program).toMatchObject({ isEnabled: false, qrScanPoints: 40 });
     const saved = (
       await as('put', '/api/staff/rewards/program')
-        .send({
-          isEnabled: true,
-          pointsPerCurrencyUnit: 1,
-          redemptionValueCents: 3,
-          minPointsToRedeem: 7,
-          signupBonusPoints: 10,
-          qrScanPoints: 5,
-        })
+        .send({ ...PANEL_INPUT, isEnabled: true })
         .expect(200)
     ).body as StaffRewards;
-    expect(saved.program).toMatchObject({ signupBonusPoints: 10, qrScanPoints: 5 });
+    expect(saved.program.isEnabled).toBe(false);
+  });
+
+  it('sin Square conectado para la marca, el import de menú manda y deja el origen en panel', async () => {
+    const result = await importMenu(
+      prisma,
+      tenant.slug,
+      {
+        rewardProgram: PANEL_INPUT,
+        categories: [{ name: 'Wings', items: [{ name: 'Wing', basePriceCents: 100 }] }],
+      },
+      { squareConnected: false },
+    );
+    expect(result).toMatchObject({ rewardProgramUpdated: true, rewardProgramSkipped: false });
+    expect(await programRow()).toEqual({ ...PANEL_INPUT, configSource: 'panel' });
   });
 });

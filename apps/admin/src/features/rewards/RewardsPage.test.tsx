@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type {
   RewardCatalogItem,
   RewardCustomerDetail,
@@ -32,6 +32,8 @@ function makeRewards(): StaffRewards {
     },
     configSource: 'panel',
     squareItemName: null,
+    squareItemPending: false,
+    squareLastSyncAt: null,
     catalog: [
       {
         id: REWARD_ID,
@@ -253,31 +255,105 @@ describe('Puntos', () => {
     await waitFor(() => expect(api.count('GET', '/api/tenant')).toBeGreaterThan(1));
   });
 
-  it('con los puntos en Square: registro, por $1 y QR en solo lectura; lo demás se edita (TASK-048)', async () => {
+  it('con Square conectado: la tarjeta del programa es 100 % solo lectura y sin guardar (TASK-052)', async () => {
     const { api } = renderRewards({
       rewards: { configSource: 'square', squareItemName: 'App Rewards' },
     });
-    const rate = (await screen.findByLabelText(/Points per/)) as HTMLInputElement;
-    expect(rate.readOnly).toBe(true);
-    expect((screen.getByLabelText('Sign-up bonus') as HTMLInputElement).readOnly).toBe(true);
+    const card = (await screen.findByRole('heading', { name: 'Program' })).closest('form')!;
+    for (const input of within(card).getAllByRole('textbox')) {
+      expect((input as HTMLInputElement).readOnly).toBe(true);
+    }
+    expect(within(card).getAllByRole('textbox')).toHaveLength(5);
+    const toggle = within(card).getByRole('switch', { name: 'Loyalty program' });
+    expect((toggle as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    expect(within(card).queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(within(card).queryByRole('button', { name: 'Discard' })).toBeNull();
+
     expect(
-      (screen.getByLabelText('Points for scanning the counter QR') as HTMLInputElement).readOnly,
-    ).toBe(true);
-    expect(screen.getByText(/come from Square: edit the item “App Rewards”/)).toBeTruthy();
-    const min = screen.getByLabelText('Minimum points to pay with points') as HTMLInputElement;
-    expect(min.readOnly).toBe(false);
-    fireEvent.change(min, { target: { value: '150' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText(/Program saved/)).toBeTruthy();
-    expect(api.calls.find((c) => c.method === 'PUT')!.body).toMatchObject({
-      minPointsToRedeem: 150,
-    });
+      within(card).getByText(
+        /Points are set up in Square, item “App Rewards”: this card is read-only/,
+      ),
+    ).toBeTruthy();
+    expect(within(card).getByText(/on while “App Rewards” exists, isn’t archived/)).toBeTruthy();
+    const variations = within(card)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+    expect(variations).toEqual([
+      '“Sign up”: sign-up bonus. $50.00 = 50 points.',
+      '“Per $1”: points per $1 spent. $1.50 = 1.5 points.',
+      '“QR scan”: points for the counter QR. $25.00 = 25 points.',
+      '“Point value”: value of 1 point at checkout. $0.01 = each point is worth $0.01 (up to $1.00). Without it, customers can’t pay with points.',
+      '“Min redeem”: minimum points to pay with points. $100.00 = 100 points.',
+    ]);
+
+    fireEvent.submit(card);
+    expect(api.calls.some((c) => c.method === 'PUT')).toBe(false);
+    expect(within(card).queryByText(/doesn’t have the item/)).toBeNull();
+    expect(within(card).queryByText(/Last Square sync/)).toBeNull();
   });
 
-  it('con Square conectado y los puntos en el panel, explica cómo pasarlos a Square', async () => {
-    renderRewards({ rewards: { squareItemName: 'App Rewards' } });
-    expect(await screen.findByText(/Prefer Square\? Create the item “App Rewards”/)).toBeTruthy();
-    expect(((await screen.findByLabelText(/Points per/)) as HTMLInputElement).readOnly).toBe(false);
+  it('con Square conectado y sin «App Rewards» todavía: valores vigentes, pide crear el ítem y dice el último sync (TASK-052)', async () => {
+    const { api } = renderRewards({
+      rewards: {
+        configSource: 'square',
+        squareItemName: 'App Rewards',
+        squareItemPending: true,
+        squareLastSyncAt: new Date('2026-12-18T15:04:00Z'),
+      },
+    });
+    const card = (await screen.findByRole('heading', { name: 'Program' })).closest('form')!;
+    expect(
+      (within(card).getByLabelText('Minimum points to pay with points') as HTMLInputElement).value,
+    ).toBe('100');
+    for (const input of within(card).getAllByRole('textbox')) {
+      expect((input as HTMLInputElement).readOnly).toBe(true);
+    }
+    expect(within(card).queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(
+      within(card).getByText(
+        /doesn’t have the item “App Rewards” yet: the values below are still in effect.*To change the points, create the item “App Rewards” in Square with these variations/,
+      ),
+    ).toBeTruthy();
+    expect(within(card).queryByText(/this card is read-only/)).toBeNull();
+    expect(within(card).getAllByRole('listitem')).toHaveLength(5);
+    expect(within(card).getByText(/^Last Square sync: .*2026/)).toBeTruthy();
+    fireEvent.submit(card);
+    expect(api.calls.some((c) => c.method === 'PUT')).toBe(false);
+  });
+
+  it('el aviso del último sync termina con un solo punto en español y en inglés', async () => {
+    for (const lang of ['es', 'en']) {
+      window.localStorage.setItem('ventea.admin.lang', lang);
+      renderRewards({
+        rewards: {
+          configSource: 'square',
+          squareItemName: 'App Rewards',
+          squareItemPending: true,
+          squareLastSyncAt: new Date('2026-12-18T15:04:00Z'),
+        },
+      });
+      const text = (await screen.findByText(/(Último sync con Square|Last Square sync):/))
+        .textContent!;
+      expect(text.endsWith('.')).toBe(true);
+      expect(text.endsWith('..')).toBe(false);
+      cleanup();
+    }
+    window.localStorage.removeItem('ventea.admin.lang');
+  });
+
+  it('sin Square: todo se edita y no hay aviso de Square', async () => {
+    renderRewards();
+    const card = (await screen.findByRole('heading', { name: 'Program' })).closest('form')!;
+    for (const input of within(card).getAllByRole('textbox')) {
+      expect((input as HTMLInputElement).readOnly).toBe(false);
+    }
+    expect(
+      (within(card).getByRole('switch', { name: 'Loyalty program' }) as HTMLButtonElement).disabled,
+    ).toBe(false);
+    expect(within(card).getByRole('button', { name: 'Save' })).toBeTruthy();
+    expect(within(card).queryByText(/set up in Square/)).toBeNull();
   });
 
   it('crea una recompensa de descuento desde el panel lateral', async () => {
