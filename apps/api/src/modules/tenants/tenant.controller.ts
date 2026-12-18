@@ -4,6 +4,7 @@ import type { PublicTenant, TenantContext } from '@ventea/shared';
 
 import { PublicBaseUrl } from '@/common/decorators/public-base-url.decorator';
 import { CurrentTenant } from '@/common/tenant.context';
+import { SocialAuthService } from '@/modules/auth/social-auth.service';
 import { absoluteMediaUrl } from '@/modules/media/media-url';
 import { StaffRewardsService, toProgram } from '@/modules/rewards/staff-rewards.service';
 import { SquareSettings } from '@/modules/square/square.settings';
@@ -18,6 +19,7 @@ export class TenantController {
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
     private readonly rewards: StaffRewardsService,
     private readonly square: SquareSettings,
+    private readonly social: SocialAuthService,
   ) {}
 
   @Get()
@@ -56,6 +58,8 @@ export class TenantController {
       rewards: await this.rewards.publicCatalog(tenant.id, program.isEnabled),
       // TASK-038: la app cobra al pedir con Square, o se paga en el local.
       onlinePayment: this.square.enabledFor(tenant.slug) ? 'square' : null,
+      // TASK-050: botones de Google / Apple en la app (además necesita los client IDs nativos).
+      socialLogin: this.social.availability(tenant.slug),
     };
   }
 }

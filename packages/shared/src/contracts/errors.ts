@@ -32,6 +32,9 @@ export const planLimitSchema = z.object({
  * - `SQUARE_MANAGED_MENU`: alta de ítem o categoría con el menú administrado en Square (TASK-037).
  * - `ACCOUNT_EXISTS` (409): checkout como invitado con el email de una cuenta (TASK-047); la app
  *   ofrece iniciar sesión.
+ * - `SOCIAL_LOGIN_UNAVAILABLE` (404): Google/Apple no está configurado para la marca (TASK-050).
+ * - `SOCIAL_TOKEN_INVALID` (401): el ID token del proveedor no pasó la verificación.
+ * - `SOCIAL_EMAIL_UNVERIFIED` (400): el proveedor no dio un email verificado y no hay cuenta vinculada.
  */
 export const API_ERROR_CODE = [
   'plan_limit',
@@ -40,6 +43,9 @@ export const API_ERROR_CODE = [
   'ORDER_ALREADY_PAID',
   'SQUARE_MANAGED_MENU',
   'ACCOUNT_EXISTS',
+  'SOCIAL_LOGIN_UNAVAILABLE',
+  'SOCIAL_TOKEN_INVALID',
+  'SOCIAL_EMAIL_UNVERIFIED',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODE)[number];
 

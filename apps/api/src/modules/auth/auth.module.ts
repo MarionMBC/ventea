@@ -7,6 +7,9 @@ import { RewardsModule } from '@/modules/rewards/rewards.module';
 
 import { AuthController, StaffAuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { httpJwksFetcher, IdTokenVerifier, JWKS_FETCHER } from './id-token.verifier';
+import { SocialAuthService } from './social-auth.service';
+import { SocialAuthSettings } from './social-auth.settings';
 import { assertJwtSecret, TokenService } from './token.service';
 
 /**
@@ -34,7 +37,17 @@ import { assertJwtSecret, TokenService } from './token.service';
     }),
   ],
   controllers: [AuthController, StaffAuthController],
-  providers: [AuthService, TokenService, RateLimitStore, RateLimitGuard],
-  exports: [TokenService, AuthService],
+  providers: [
+    AuthService,
+    TokenService,
+    RateLimitStore,
+    RateLimitGuard,
+    // Inicio de sesión con Google / Apple (TASK-050). Los e2e reemplazan el fetcher del JWKS.
+    SocialAuthSettings,
+    SocialAuthService,
+    IdTokenVerifier,
+    { provide: JWKS_FETCHER, useValue: httpJwksFetcher },
+  ],
+  exports: [TokenService, AuthService, SocialAuthService],
 })
 export class AuthModule {}

@@ -70,6 +70,7 @@ model Tenant {
   modifierGroups      ModifierGroup[]
   modifierOptions     ModifierOption[]
   customers           Customer[]
+  customerIdentities  CustomerIdentity[]
   staff               StaffMember[]
   orders              Order[]
   rewardEntries       RewardLedgerEntry[]
@@ -633,10 +634,37 @@ model Customer {
   orders        Order[]
   rewardEntries RewardLedgerEntry[]
   devices       Device[]
+  identities    CustomerIdentity[]
 
   @@unique([tenantId, email])
   @@index([tenantId])
   @@map("customers")
+}
+
+/// Proveedor de inicio de sesión social (TASK-050).
+enum SocialProvider {
+  google
+  apple
+}
+
+/// Cuenta de Google o Apple vinculada a un cliente (TASK-050). `subject` es el `sub` del ID token:
+/// estable por proveedor (y en Apple, por equipo de desarrollador). Se borra con el cliente.
+model CustomerIdentity {
+  id         String         @id @default(uuid())
+  tenantId   String
+  customerId String
+  provider   SocialProvider
+  subject    String
+  /// Email que dio el proveedor al vincular (puede ser un relay privado de Apple). Solo referencia.
+  email      String?
+  createdAt  DateTime       @default(now())
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, provider, subject])
+  @@index([customerId])
+  @@map("customer_identities")
 }
 
 /// Empleado de la marca: usa el panel administrativo, no la app de cliente.

@@ -17,6 +17,9 @@ const PLAIN_ERROR_CODES: readonly ApiErrorCode[] = [
   'ORDER_ALREADY_PAID',
   'SQUARE_MANAGED_MENU',
   'ACCOUNT_EXISTS',
+  'SOCIAL_LOGIN_UNAVAILABLE',
+  'SOCIAL_TOKEN_INVALID',
+  'SOCIAL_EMAIL_UNVERIFIED',
 ];
 import type { Response } from 'express';
 

@@ -28,6 +28,10 @@ export type PaymentStatus = (typeof PAYMENT_STATUS)[number];
 export const ONLINE_PAYMENT_PROVIDER = ['square'] as const;
 export type OnlinePaymentProvider = (typeof ONLINE_PAYMENT_PROVIDER)[number];
 
+/** Proveedores de inicio de sesión social de la app (TASK-050). */
+export const SOCIAL_PROVIDER = ['google', 'apple'] as const;
+export type SocialProvider = (typeof SOCIAL_PROVIDER)[number];
+
 /**
  * Roles dentro de un tenant. `platform_admin` es el único rol que cruza tenants
  * (nosotros, los que vendemos el SaaS) y vive fuera de la membresía a un tenant.
