@@ -103,7 +103,7 @@ export type SocialProvider = 'google' | 'apple';
 export interface SocialSignInInput {
   idToken: string;
   /** The nonce given to the provider; the token must carry the same one. */
-  nonce?: string;
+  nonce: string;
   /** Apple sends the name only the first time, outside the token. */
   firstName?: string;
   lastName?: string;

@@ -114,4 +114,14 @@ describe('SocialSignIn (TASK-050)', () => {
       'Your account did not share a confirmed email',
     );
   });
+
+  test('an account that cannot be linked asks for the password', async () => {
+    const message = 'Ya hay una cuenta con este email. Inicia sesión con tu contraseña.';
+    const signInWithProvider = vi.fn(() => Promise.reject(new ApiError(409, message, [message])));
+    renderWith({ signInWithProvider }, <LoginScreen onSignedIn={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue with Google' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'There is already an account with this email. Sign in with your password.',
+    );
+  });
 });

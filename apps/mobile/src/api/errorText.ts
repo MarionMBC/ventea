@@ -24,6 +24,8 @@ export const SERVER_MESSAGES: Readonly<Record<string, MessageKey>> = {
   'Inicio de sesión con este proveedor no disponible': 'error.api.socialUnavailable',
   'No se pudo verificar la cuenta del proveedor': 'error.api.socialTokenInvalid',
   'El proveedor no confirmó tu email': 'error.api.socialEmailUnverified',
+  'Ya hay una cuenta con este email. Inicia sesión con tu contraseña.':
+    'error.api.socialAccountExists',
   'Tu rol no permite esta acción': 'error.api.forbidden',
   // validation (ZodValidationPipe)
   'Datos inválidos': 'error.api.invalidData',
