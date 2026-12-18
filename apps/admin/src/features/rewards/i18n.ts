@@ -31,6 +31,10 @@ export const rewardsEn = {
   'rewards.signupBonusHint': 'Points a new customer gets when creating an account.',
   'rewards.qrPoints': 'Points for scanning the counter QR',
   'rewards.qrPointsHint': 'Once a day per customer. 0 turns the QR off. Show it from Counter QR.',
+  'rewards.fromSquare':
+    'Sign-up bonus, points per {unit} and QR points come from Square: edit the item “{item}” in your Square Dashboard (each variation’s price = points). Changes arrive with the next menu sync.',
+  'rewards.squareHow':
+    'Prefer Square? Create the item “{item}” with the variations “Sign up”, “Per $1” and “QR scan”: each price becomes the points and Square takes over these values.',
   'rewards.example': 'Example: a {spend} order earns {points} points.',
   'rewards.rateInvalid': 'Enter a number from 0 to 1000 with up to 2 decimals.',
   'rewards.amountInvalid': 'Enter an amount, e.g. 0.05.',
@@ -175,6 +179,10 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.qrPoints': 'Puntos por escanear el QR del mostrador',
   'rewards.qrPointsHint':
     'Una vez al día por cliente. 0 apaga el QR. Muéstralo desde QR del mostrador.',
+  'rewards.fromSquare':
+    'El bono de registro, los puntos por {unit} y los del QR vienen de Square: edita el ítem «{item}» en tu Dashboard de Square (el precio de cada variación = puntos). Los cambios llegan con el próximo sync del menú.',
+  'rewards.squareHow':
+    '¿Prefieres Square? Crea el ítem «{item}» con las variaciones «Sign up», «Per $1» y «QR scan»: cada precio pasa a ser los puntos y Square manda sobre estos valores.',
   'rewards.example': 'Ejemplo: un pedido de {spend} suma {points} puntos.',
   'rewards.rateInvalid': 'Escribe un número de 0 a 1000 con hasta 2 decimales.',
   'rewards.amountInvalid': 'Escribe un monto, p. ej. 0.05.',

@@ -1,4 +1,4 @@
-import type { RewardProgram, UpdateRewardProgramInput } from '@ventea/shared';
+import type { RewardProgram, RewardsConfigSource, UpdateRewardProgramInput } from '@ventea/shared';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 
 import { centsToInput, parseMoneyInput } from '@/features/menu/money';
@@ -17,6 +17,13 @@ interface Draft {
 }
 
 type Field = Exclude<keyof Draft, 'isEnabled'>;
+
+/** TASK-048: con la configuración en Square, estos tres los manda el ítem del catálogo. */
+const SQUARE_FIELDS: ReadonlySet<Field> = new Set([
+  'pointsPerCurrencyUnit',
+  'signupBonusPoints',
+  'qrScanPoints',
+]);
 
 function draftOf(program: RewardProgram): Draft {
   return {
@@ -77,7 +84,18 @@ export function programInput(
  * Reglas del programa: activo, puntos por unidad, valor del punto, mínimo, bono de registro y
  * puntos por el QR del mostrador (TASK-048).
  */
-export function ProgramCard({ program, currency }: { program: RewardProgram; currency: string }) {
+export function ProgramCard({
+  program,
+  currency,
+  configSource = 'panel',
+  squareItemName = null,
+}: {
+  program: RewardProgram;
+  currency: string;
+  configSource?: RewardsConfigSource;
+  squareItemName?: string | null;
+}) {
+  const fromSquare = configSource === 'square';
   const i18n = useI18n();
   const { t, money } = i18n;
   const id = useId();
@@ -150,6 +168,7 @@ export function ProgramCard({ program, currency }: { program: RewardProgram; cur
             .filter(Boolean)
             .join(' ') || undefined
         }
+        readOnly={fromSquare && SQUARE_FIELDS.has(key)}
         onChange={(event) => set(key, event.target.value)}
       />
       {hint && (
@@ -201,6 +220,14 @@ export function ProgramCard({ program, currency }: { program: RewardProgram; cur
         </p>
       )}
       {!current.isEnabled && <p className="banner banner--warn">{t('rewards.offHint')}</p>}
+      {squareItemName && (
+        <p className={fromSquare ? 'banner' : 'muted'}>
+          {t(fromSquare ? 'rewards.fromSquare' : 'rewards.squareHow', {
+            item: squareItemName,
+            unit,
+          })}
+        </p>
+      )}
 
       <fieldset className="rw-program__fields" disabled={update.isPending}>
         <div className="form-row">
