@@ -1,0 +1,2 @@
+Ledger TASK-047: rama agentic/TASK-047-2026-12-17-carolina-app-checkout-como-invitado-appl @ b16a93b · main antes del merge: 76acd35
+revertir: git revert -m 1 b91a35e · re-aplicar tras revertir: git revert <hash-del-revert>
