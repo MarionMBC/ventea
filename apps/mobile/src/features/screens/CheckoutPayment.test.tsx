@@ -239,6 +239,8 @@ describe('checkout with online payment (TASK-039)', () => {
     const { onPlaceOrder } = renderCheckout();
 
     expect(await screen.findByText('Pay online with Square')).toBeInTheDocument();
+    /* TASK-049: with Square the guest is never offered paying at the counter. */
+    expect(screen.queryByText('Pay at pickup')).toBeNull();
     const pay = await screen.findByRole('button', { name: PAY });
     fireEvent.click(pay);
 

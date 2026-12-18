@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { IonActionSheet, IonAlert } from '@ionic/react';
-import { BUILD_BRAND, IS_BUILD_BRAND } from '../../brand/runtime';
 import { useBrand } from '../../brand/useBrand';
 import { CategoryCard } from '../../components/cards/CategoryCard';
 import { ProductCard, ProductCardSkeleton } from '../../components/cards/ProductCard';
@@ -11,7 +10,6 @@ import { SectionHeader } from '../../components/ui/SectionHeader';
 import { t } from '../../i18n';
 import { useAppState } from '../appStateContext';
 import { useAddToCart } from '../useAddToCart';
-import { DeliveryLinks } from '../delivery/DeliveryLinks';
 import { refreshMenu, useMenu } from '../menu/useMenu';
 import { displayAddress } from '../locationAddress';
 import { useLocationChoice } from '../locationChoice';
@@ -114,10 +112,6 @@ export const HomeScreen = ({ onOpenCart, onOpenMenu, onSelectProduct }: HomeScre
           onClear={() => setQuery('')}
           placeholder={t('menu.searchPlaceholder')}
         />
-
-        {/* Marketplaces of this build's brand (never another brand previewed on the same build),
-            shown even when the menu fails to load. */}
-        {!query && <DeliveryLinks links={IS_BUILD_BRAND ? BUILD_BRAND.delivery : undefined} />}
 
         {error ? (
           <RetryState title={t('menu.loadError')} message={error} onRetry={retry} />
