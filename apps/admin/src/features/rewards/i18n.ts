@@ -134,6 +134,7 @@ export const rewardsEn = {
   'rewards.qr.subtitle':
     'Leave this screen open next to the register. Customers scan it with your app to earn points.',
   'rewards.qr.loading': 'Loading the QR…',
+  'rewards.qr.stale': 'No connection: the code is no longer valid. Retrying…',
   'rewards.qr.error': 'We couldn’t load the QR',
   'rewards.qr.earn_one': 'Scan with our app and earn {count} point',
   'rewards.qr.earn_other': 'Scan with our app and earn {count} points',
@@ -286,6 +287,7 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.qr.subtitle':
     'Deja esta pantalla abierta junto a la caja. Tus clientes la escanean con tu app y suman puntos.',
   'rewards.qr.loading': 'Cargando el QR…',
+  'rewards.qr.stale': 'Sin conexión: el código no está vigente. Reintentando…',
   'rewards.qr.error': 'No pudimos cargar el QR',
   'rewards.qr.earn_one': 'Escanea con nuestra app y gana {count} punto',
   'rewards.qr.earn_other': 'Escanea con nuestra app y gana {count} puntos',

@@ -6,7 +6,7 @@ import { useSession } from '@/app/services';
 import { describeError, useI18n } from '@/i18n';
 import { IconAlert, IconRefresh } from '@/ui/icons';
 
-import { useCounterQr } from './api';
+import { isCounterQrStale, useCounterQr } from './api';
 
 /** Módulos oscuros del QR como un solo `path` (sin HTML inyectado). */
 export function qrPath(text: string): { size: number; d: string } {
@@ -57,6 +57,12 @@ export function CounterQrPage() {
   const qr = useCounterQr();
   const stageRef = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     document.title = t('rewards.qr.pageTitle');
@@ -96,6 +102,8 @@ export function CounterQrPage() {
     );
   }
 
+  const stale = isCounterQrStale(qr.data, qr.dataUpdatedAt, now, qr.isError);
+
   return (
     <section className="page rw-qr" aria-labelledby="counter-qr-title">
       <header className="page-head">
@@ -115,7 +123,13 @@ export function CounterQrPage() {
       {qr.data.enabled ? (
         <div className="card rw-qr__stage" ref={stageRef}>
           <p className="rw-qr__earn">{t('rewards.qr.earn', { count: qr.data.points })}</p>
-          <QrImage text={qr.data.token} label={t('rewards.qr.alt')} />
+          {stale ? (
+            <p className="banner banner--danger" role="alert">
+              {t('rewards.qr.stale')}
+            </p>
+          ) : (
+            <QrImage text={qr.data.token} label={t('rewards.qr.alt')} />
+          )}
           <p className="muted">{t('rewards.qr.rule', { seconds: qr.data.windowSeconds })}</p>
         </div>
       ) : (

@@ -37,6 +37,25 @@ export function useRewards(enabled = true) {
 export const COUNTER_QR_QUERY_KEY = ['staff-rewards', 'qr'] as const;
 /** Con el QR apagado se vuelve a mirar cada tanto: el dueño puede activarlo desde otra pestaña. */
 const QR_OFF_POLL_MS = 30_000;
+/** Reintento del QR cuando el refresco falla: no se espera a la ventana siguiente. */
+const QR_RETRY_MS = 3_000;
+/** Margen sobre `expiresInMs` antes de dar el QR en pantalla por vencido (latencia de la red). */
+const QR_STALE_GRACE_MS = 2_000;
+
+/**
+ * El QR en pantalla ya no vale: el último refresco falló o pasó su vencimiento (según el
+ * servidor, contado desde que llegó) más la gracia. Mostrarlo igual haría escanear un código
+ * que la API rechaza.
+ */
+export function isCounterQrStale(
+  qr: RewardQr | undefined,
+  receivedAt: number,
+  now: number,
+  failed: boolean,
+): boolean {
+  if (!qr?.enabled) return false;
+  return failed || now >= receivedAt + qr.expiresInMs + QR_STALE_GRACE_MS;
+}
 
 /** Cuándo pedir el QR siguiente: lo que le queda según el servidor, más un margen. */
 export function counterQrRefetchMs(qr: RewardQr | undefined): number {
@@ -55,7 +74,8 @@ export function useCounterQr() {
     queryKey: COUNTER_QR_QUERY_KEY,
     queryFn: ({ signal }) =>
       client.request<RewardQr>('/staff/rewards/qr', { schema: rewardQrSchema, signal }),
-    refetchInterval: (query) => counterQrRefetchMs(query.state.data),
+    refetchInterval: (query) =>
+      query.state.status === 'error' ? QR_RETRY_MS : counterQrRefetchMs(query.state.data),
     refetchIntervalInBackground: true,
   });
 }

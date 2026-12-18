@@ -7,7 +7,7 @@ import { createApiClient } from '@/lib/api';
 import { createSessionStore } from '@/lib/session';
 import { createFakeApi, json, STAFF_SESSION } from '@/test/fixtures';
 
-import { counterQrRefetchMs } from './api';
+import { counterQrRefetchMs, isCounterQrStale } from './api';
 import { qrPath } from './CounterQrPage';
 
 // Forma de un token real (VQ1.<ventana>.<firma>) con una firma de mentira legible.
@@ -95,6 +95,53 @@ describe('QR del mostrador (TASK-048)', () => {
     expect(
       await screen.findByText('Ask the owner to set the QR points in Square (item “App Rewards”).'),
     ).toBeTruthy();
+  });
+});
+
+describe('QR vencido (TASK-048, review ronda 2)', () => {
+  const qr = {
+    enabled: true as const,
+    token: TOKEN,
+    points: 5,
+    expiresAt: new Date(0),
+    expiresInMs: 10_000,
+    windowSeconds: 30,
+  };
+
+  it('isCounterQrStale: vigente, vencido por tiempo (con gracia) o con el refresco fallido', () => {
+    expect(isCounterQrStale(qr, 1_000, 1_000 + 11_999, false)).toBe(false);
+    expect(isCounterQrStale(qr, 1_000, 1_000 + 12_000, false)).toBe(true);
+    expect(isCounterQrStale(qr, 1_000, 1_001, true)).toBe(true);
+    expect(isCounterQrStale({ enabled: false, squareItemName: null }, 0, 99_999, true)).toBe(false);
+    expect(isCounterQrStale(undefined, 0, 99_999, true)).toBe(false);
+  });
+
+  it('si el refresco falla, oculta el QR viejo y avisa que el código no está vigente', async () => {
+    const api = createFakeApi();
+    let calls = 0;
+    api.setOverride(async (req) => {
+      if (req.path !== '/api/staff/rewards/qr') return undefined;
+      calls += 1;
+      if (calls === 1) return json({ ...qr, expiresInMs: 1_000, expiresAt: new Date() });
+      return json({ error: 'down' }, 503);
+    });
+    const session = createSessionStore(null);
+    session.set(STAFF_SESSION);
+    const client = createApiClient({ session, fetch: api.fetch });
+    const queryClient = createQueryClient();
+    queryClient.setDefaultOptions({ queries: { retry: false } });
+    window.history.pushState({}, '', '/admin/rewards/qr');
+    render(<App services={{ client, session }} queryClient={queryClient} />);
+
+    expect(await screen.findByRole('img', { name: /QR code/ })).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'No connection: the code is no longer valid. Retrying…',
+        {},
+        { timeout: 5_000 },
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('img', { name: /QR code/ })).toBeNull();
   });
 });
 

@@ -159,7 +159,7 @@ export class StaffRewardsService {
     return {
       currency: tenant.currency,
       program: toProgram(program),
-      configSource: program?.configSource ?? 'panel',
+      configSource: this.configSource(program?.configSource),
       squareItemName: this.square.enabled ? this.square.rewardsItemName : null,
       catalog,
     };
@@ -178,11 +178,17 @@ export class StaffRewardsService {
         update: rest,
       });
       await tx.rewardProgram.updateMany({
-        where: { tenantId, configSource: 'panel' },
+        // Sin Square habilitado nadie sincroniza: un `square` guardado de antes no bloquea el panel.
+        where: this.square.enabled ? { tenantId, configSource: 'panel' } : { tenantId },
         data: { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints },
       });
     });
     return this.overview(tenantId);
+  }
+
+  /** `square` solo vale con Square habilitado: si no, el panel es la única fuente posible. */
+  private configSource(stored: 'panel' | 'square' | undefined): 'panel' | 'square' {
+    return stored === 'square' && this.square.enabled ? 'square' : 'panel';
   }
 
   private async catalog(tenantId: string): Promise<RewardCatalogItem[]> {

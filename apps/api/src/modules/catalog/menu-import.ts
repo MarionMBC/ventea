@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
-import { rewardProgramSchema } from '@ventea/shared';
+import { REWARDS_QR_MAX_POINTS, rewardProgramSchema } from '@ventea/shared';
 import { z } from 'zod';
 
 /**
@@ -48,7 +48,7 @@ export const menuFileSchema = z
      * Sin `qrScanPoints` (archivos anteriores a TASK-048) se conserva el valor guardado.
      */
     rewardProgram: rewardProgramSchema
-      .extend({ qrScanPoints: z.number().int().nonnegative().optional() })
+      .extend({ qrScanPoints: z.number().int().min(0).max(REWARDS_QR_MAX_POINTS).optional() })
       .optional(),
     modifierGroups: z.array(groupFileSchema).default([]),
     categories: z
