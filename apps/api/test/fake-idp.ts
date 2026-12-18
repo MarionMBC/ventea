@@ -2,7 +2,7 @@ import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
 
 import type { ConfigService } from '@nestjs/config';
 
-import type { Jwk, JwksFetcher } from '@/modules/auth/id-token.verifier';
+import { IdTokenError, type Jwk, type JwksFetcher } from '@/modules/auth/id-token.verifier';
 import { SocialAuthSettings } from '@/modules/auth/social-auth.settings';
 
 /**
@@ -41,13 +41,15 @@ export function signToken(
   return `${input}.${signature}`;
 }
 
-/** JWKS en memoria por URL; cuenta las descargas para probar la caché. */
+/** JWKS en memoria por URL; cuenta las descargas para probar la caché. `down` simula la caída. */
 export class FakeJwks {
   readonly keysByUrl = new Map<string, FakeKey[]>();
   fetches = 0;
+  down = false;
 
   readonly fetcher: JwksFetcher = async (url) => {
     this.fetches += 1;
+    if (this.down) throw new IdTokenError('JWKS no disponible (TimeoutError)');
     return { keys: (this.keysByUrl.get(url) ?? []).map((k) => k.jwk), maxAgeSeconds: null };
   };
 

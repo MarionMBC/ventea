@@ -146,6 +146,60 @@ describe('IdTokenVerifier (TASK-050)', () => {
     expect(jwks.fetches).toBe(2);
   });
 
+  it('JWKS vencido y descarga caída: sigue con las claves viejas hasta 7 días', async () => {
+    const start = Date.now();
+    // Token que no vence en la prueba: lo que se mide es la caché de claves.
+    const token = signToken(key, googleClaims({ exp: Math.floor(start / 1000) + 30 * 24 * 3600 }));
+    await verifier.verify(token, EXPECT, start);
+    expect(jwks.fetches).toBe(1);
+
+    jwks.down = true;
+    const expired = start + 2 * 3600_000; // caché de 1 h vencida
+    await expect(verifier.verify(token, EXPECT, expired)).resolves.toBeDefined();
+    expect(jwks.fetches).toBe(2);
+    // Enfriamiento también tras la falla: no se vuelve a pedir en el minuto siguiente.
+    await expect(verifier.verify(token, EXPECT, expired + 10_000)).resolves.toBeDefined();
+    expect(jwks.fetches).toBe(2);
+    await expect(verifier.verify(token, EXPECT, expired + 61_000)).resolves.toBeDefined();
+    expect(jwks.fetches).toBe(3);
+
+    // Pasado el tope de 7 días desde la última descarga buena, sin JWKS no entra nada.
+    const error = await verifier
+      .verify(token, EXPECT, start + 8 * 24 * 3600_000)
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(IdTokenError);
+    expect((error as Error).message).toMatch(/JWKS no disponible/);
+  });
+
+  it('sin caché, una descarga fallida enfría un minuto antes de reintentar', async () => {
+    const start = Date.now();
+    const token = signToken(key, googleClaims());
+    jwks.down = true;
+    const first = await verifier.verify(token, EXPECT, start).catch((e: unknown) => e);
+    expect((first as Error).message).toMatch(/JWKS no disponible \(TimeoutError\)/);
+    const second = await verifier.verify(token, EXPECT, start + 5_000).catch((e: unknown) => e);
+    expect(second).toBeInstanceOf(IdTokenError);
+    expect((second as Error).message).toMatch(/enfriamiento/);
+    expect(jwks.fetches).toBe(1);
+
+    jwks.down = false;
+    await expect(verifier.verify(token, EXPECT, start + 61_000)).resolves.toBeDefined();
+    expect(jwks.fetches).toBe(2);
+  });
+
+  it('el motivo del log nunca copia un header o claim largo', async () => {
+    const long = 'A'.repeat(500);
+    const error = await verifier
+      .verify(signToken(key, googleClaims(), { alg: long }), EXPECT)
+      .catch((e: unknown) => e);
+    expect((error as Error).message).toMatch(/^alg no permitido: "A+$/);
+    expect((error as Error).message.length).toBeLessThanOrEqual('alg no permitido: '.length + 40);
+    const iss = await verifier
+      .verify(signToken(key, googleClaims({ iss: long })), EXPECT)
+      .catch((e: unknown) => e);
+    expect((iss as Error).message.length).toBeLessThanOrEqual('iss inesperado: '.length + 40);
+  });
+
   it('una falla del JWKS es un IdTokenError', async () => {
     verifier = new IdTokenVerifier(async () => {
       throw new IdTokenError('JWKS no disponible (TimeoutError)');

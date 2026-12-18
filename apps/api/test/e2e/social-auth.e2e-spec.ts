@@ -53,6 +53,15 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
   const appleToken = (overrides: Record<string, unknown> = {}) =>
     signToken(appleKey, appleClaims(overrides));
   const uniqueSub = () => randomUUID().replace(/-/g, '');
+  /** Cuerpo como lo manda la app: nonce nuevo por intento, el mismo dentro del token. */
+  const google = (claims: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) => {
+    const nonce = uniqueSub();
+    return { idToken: googleToken({ nonce, ...claims }), nonce, ...extra };
+  };
+  const apple = (claims: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) => {
+    const nonce = uniqueSub();
+    return { idToken: appleToken({ nonce, ...claims }), nonce, ...extra };
+  };
 
   async function signIn(
     provider: 'google' | 'apple',
@@ -106,7 +115,7 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
     );
     expect(off.socialLogin).toEqual({ google: false, apple: false });
 
-    const response = await social('google', { idToken: googleToken() }, offTenant.slug).expect(404);
+    const response = await social('google', google(), offTenant.slug).expect(404);
     expect(response.body).toMatchObject({ code: 'SOCIAL_LOGIN_UNAVAILABLE' });
   });
 
@@ -149,7 +158,7 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
     );
     expect(me.id).toBe(row.id);
 
-    const again = await signIn('google', { idToken: googleToken({ sub, email }) });
+    const again = await signIn('google', google({ sub, email }));
     expect(again.customer.id).toBe(row.id);
     expect(await bonusPoints(row.id)).toBe(50);
 
@@ -160,13 +169,20 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
       .expect(200);
   });
 
-  it('email verificado de una cuenta con contraseña: se vincula, sin bono extra, y la contraseña sigue', async () => {
-    const email = `con-clave-${uniqueSub().slice(0, 8)}@example.com`;
+  it('cuenta con contraseña y email verificado: se vincula, sin bono extra, y la contraseña sigue', async () => {
+    const email = `con-clave-${uniqueSub().slice(0, 8)}@gmail.com`;
     const registered = await registerCustomer(app, tenant.slug, { email });
+    await prisma.customer.update({
+      where: { id: registered.customer.id },
+      data: { emailVerifiedAt: new Date() },
+    });
 
-    const body = await signIn('google', { idToken: googleToken({ sub: uniqueSub(), email }) });
+    const body = await signIn('google', google({ sub: uniqueSub(), email }));
     expect(body.customer.id).toBe(registered.customer.id);
     expect(await bonusPoints(registered.customer.id)).toBe(50);
+    expect(
+      await prisma.customerIdentity.count({ where: { customerId: registered.customer.id } }),
+    ).toBe(1);
 
     await http()
       .post('/api/auth/login')
@@ -175,32 +191,124 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
       .expect(200);
   });
 
+  it('pre-hijack: cuenta con contraseña y email sin verificar → 409, sin vincular', async () => {
+    // El atacante registra con contraseña el email de la víctima, que nunca lo verificó.
+    const email = `victima-${uniqueSub().slice(0, 8)}@gmail.com`;
+    const attacker = await registerCustomer(app, tenant.slug, { email });
+
+    // La víctima entra con su Google: no se le abre la cuenta del atacante.
+    const response = await social('google', google({ sub: uniqueSub(), email })).expect(409);
+    expect(response.body).toMatchObject({
+      code: 'SOCIAL_ACCOUNT_EXISTS',
+      message: 'Ya hay una cuenta con este email. Inicia sesión con tu contraseña.',
+    });
+    expect(
+      await prisma.customerIdentity.count({ where: { customerId: attacker.customer.id } }),
+    ).toBe(0);
+    const row = await prisma.customer.findUniqueOrThrow({ where: { id: attacker.customer.id } });
+    expect(row.emailVerifiedAt).toBeNull();
+
+    // Apple tampoco vincula una cuenta así.
+    await social('apple', apple({ sub: `001.${uniqueSub()}.01`, email })).expect(409);
+  });
+
+  it('cuenta sin contraseña ni email verificado: se vincula y queda verificada', async () => {
+    const email = `sin-clave-${uniqueSub().slice(0, 8)}@gmail.com`;
+    const row = await prisma.customer.create({
+      data: { tenantId: tenant.id, email, passwordHash: null, firstName: 'Eva' },
+    });
+
+    const body = await signIn('google', google({ sub: uniqueSub(), email }));
+    expect(body.customer.id).toBe(row.id);
+    const after = await prisma.customer.findUniqueOrThrow({ where: { id: row.id } });
+    expect(after.emailVerifiedAt).not.toBeNull();
+  });
+
+  it('Google fuera de gmail.com: vincula solo con hd (Workspace); sin hd → 409', async () => {
+    const email = `empresa-${uniqueSub().slice(0, 8)}@example.com`;
+    const registered = await registerCustomer(app, tenant.slug, { email });
+    await prisma.customer.update({
+      where: { id: registered.customer.id },
+      data: { emailVerifiedAt: new Date() },
+    });
+
+    // Cuenta de Google de consumidor con un email de otro dominio: Google no responde por él.
+    const noHd = await social('google', google({ sub: uniqueSub(), email })).expect(409);
+    expect(noHd.body).toMatchObject({ code: 'SOCIAL_ACCOUNT_EXISTS' });
+    await social('google', google({ sub: uniqueSub(), email, hd: 'otro.com' })).expect(409);
+    expect(
+      await prisma.customerIdentity.count({ where: { customerId: registered.customer.id } }),
+    ).toBe(0);
+
+    const body = await signIn('google', google({ sub: uniqueSub(), email, hd: 'example.com' }));
+    expect(body.customer.id).toBe(registered.customer.id);
+  });
+
+  it('nonce de un solo uso: el mismo token otra vez → 401; sin nonce → 400', async () => {
+    const sub = uniqueSub();
+    const email = `replay-${sub.slice(0, 8)}@gmail.com`;
+    const body = google({ sub, email });
+    await signIn('google', body);
+
+    const replay = await social('google', body).expect(401);
+    expect(replay.body).toMatchObject({ code: 'SOCIAL_TOKEN_INVALID' });
+
+    await social('google', { idToken: googleToken({ sub, email }) }).expect(400);
+    // Se guarda el hash, nunca el nonce.
+    expect(await prisma.socialNonce.count({ where: { nonceHash: body.nonce } })).toBe(0);
+  });
+
+  it('los nonces vencidos de la marca se borran al usar uno nuevo', async () => {
+    const old = await prisma.socialNonce.create({
+      data: {
+        tenantId: tenant.id,
+        provider: 'google',
+        nonceHash: `vencido-${uniqueSub()}`,
+        expiresAt: new Date(Date.now() - 60_000),
+      },
+    });
+    const live = await prisma.socialNonce.create({
+      data: {
+        tenantId: otherTenant.id,
+        provider: 'google',
+        nonceHash: `vencido-${uniqueSub()}`,
+        expiresAt: new Date(Date.now() - 60_000),
+      },
+    });
+    await signIn(
+      'google',
+      google({ sub: uniqueSub(), email: `gc-${uniqueSub().slice(0, 8)}@example.com` }),
+    );
+    expect(await prisma.socialNonce.count({ where: { id: old.id } })).toBe(0);
+    // Solo los de la marca del pedido: la otra marca los limpia en su propio tráfico.
+    expect(await prisma.socialNonce.count({ where: { id: live.id } })).toBe(1);
+  });
+
   it('sin email verificado no crea ni vincula: 400 con código', async () => {
     const email = `sin-verificar-${uniqueSub().slice(0, 8)}@example.com`;
-    const response = await social('google', {
-      idToken: googleToken({ sub: uniqueSub(), email, email_verified: false }),
-    }).expect(400);
+    const response = await social(
+      'google',
+      google({ sub: uniqueSub(), email, email_verified: false }),
+    ).expect(400);
     expect(response.body).toMatchObject({ code: 'SOCIAL_EMAIL_UNVERIFIED' });
     expect(await prisma.customer.count({ where: { tenantId: tenant.id, email } })).toBe(0);
 
-    await social('google', { idToken: googleToken({ sub: uniqueSub(), email: undefined }) }).expect(
-      400,
-    );
+    await social('google', google({ sub: uniqueSub(), email: undefined })).expect(400);
   });
 
   it('token inválido → 401 SOCIAL_TOKEN_INVALID; cuerpo inválido → 400', async () => {
     const now = Math.floor(Date.now() / 1000);
     const nonce = 'x'.repeat(20);
     const bad = [
-      googleToken({ aud: 'app-ajena.apps.googleusercontent.com' }),
-      googleToken({ iss: 'https://evil.test' }),
-      googleToken({ exp: now - 3600 }),
-      signToken(strangerKey, googleClaims()),
+      google({ aud: 'app-ajena.apps.googleusercontent.com' }),
+      google({ iss: 'https://evil.test' }),
+      google({ exp: now - 3600 }),
+      { idToken: signToken(strangerKey, googleClaims({ nonce })), nonce },
       // Token de Apple presentado como de Google: otro JWKS, otro emisor.
-      appleToken(),
+      apple(),
     ];
-    for (const idToken of bad) {
-      const response = await social('google', { idToken }).expect(401);
+    for (const body of bad) {
+      const response = await social('google', body).expect(401);
       expect(response.body).toMatchObject({
         code: 'SOCIAL_TOKEN_INVALID',
         message: 'No se pudo verificar la cuenta del proveedor',
@@ -209,23 +317,25 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
     await social('google', { idToken: googleToken({ nonce: 'y'.repeat(20) }), nonce }).expect(401);
 
     await social('google', {}).expect(400);
-    await social('google', { idToken: googleToken(), nonce: 'corto' }).expect(400);
+    await social('google', { idToken: googleToken({ nonce: 'corto' }), nonce: 'corto' }).expect(
+      400,
+    );
   });
 
   it('Apple: nombre del cuerpo la 1ª vez y email relay; la 2ª vez solo el sub alcanza', async () => {
     const sub = `001.${uniqueSub()}.01`;
     const email = `${uniqueSub().slice(0, 10)}@privaterelay.appleid.com`;
-    const first = await signIn('apple', {
-      idToken: appleToken({ sub, email }),
-      firstName: ' Leo ',
-      lastName: 'Ruiz',
-    });
+    const first = await signIn(
+      'apple',
+      apple({ sub, email }, { firstName: ' Leo ', lastName: 'Ruiz' }),
+    );
     expect(first.customer).toMatchObject({ email, firstName: 'Leo', lastName: 'Ruiz' });
     expect(await bonusPoints(first.customer.id)).toBe(50);
 
-    const second = await signIn('apple', {
-      idToken: appleToken({ sub, email: undefined, email_verified: undefined }),
-    });
+    const second = await signIn(
+      'apple',
+      apple({ sub, email: undefined, email_verified: undefined }),
+    );
     expect(second.customer.id).toBe(first.customer.id);
     expect(second.customer.firstName).toBe('Leo');
   });
@@ -233,12 +343,12 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
   it('cuenta solo-social: el login con contraseña da el 401 genérico; borrarla borra la identidad', async () => {
     const sub = uniqueSub();
     const email = `solo-social-${sub.slice(0, 8)}@example.com`;
-    const body = await signIn('google', { idToken: googleToken({ sub, email }) });
+    const body = await signIn('google', google({ sub, email }));
 
     const login = await http()
       .post('/api/auth/login')
       .set('X-Tenant-Slug', tenant.slug)
-      .send({ email, password: 'cualquier-clave-123' })
+      .send({ email, password: 'Correct-Horse-1' })
       .expect(401);
     expect(login.body.message).toBe('Email o contraseña incorrectos');
 
@@ -249,7 +359,7 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
       .expect(204);
     expect(await prisma.customerIdentity.count({ where: { subject: sub } })).toBe(0);
 
-    const again = await signIn('google', { idToken: googleToken({ sub, email }) });
+    const again = await signIn('google', google({ sub, email }));
     expect(again.customer.id).not.toBe(body.customer.id);
   });
 
@@ -265,7 +375,7 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
       ).body,
     );
 
-    const body = await signIn('google', { idToken: googleToken({ sub: uniqueSub(), email }) });
+    const body = await signIn('google', google({ sub: uniqueSub(), email }));
     expect(body.customer.id).not.toBe(guest.customer.id);
     expect(body.customer.isGuest).toBe(false);
     const guestRow = await prisma.customer.findUniqueOrThrow({ where: { id: guest.customer.id } });
@@ -278,8 +388,8 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
   it('el mismo sub en otra marca es otra cuenta (aislamiento por tenant)', async () => {
     const sub = uniqueSub();
     const email = `dos-marcas-${sub.slice(0, 8)}@example.com`;
-    const a = await signIn('google', { idToken: googleToken({ sub, email }) });
-    const b = await signIn('google', { idToken: googleToken({ sub, email }) }, otherTenant.slug);
+    const a = await signIn('google', google({ sub, email }));
+    const b = await signIn('google', google({ sub, email }), otherTenant.slug);
     expect(b.customer.id).not.toBe(a.customer.id);
     const rowB = await prisma.customer.findUniqueOrThrow({ where: { id: b.customer.id } });
     expect(rowB.tenantId).toBe(otherTenant.id);
@@ -290,7 +400,7 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
     process.env.AUTH_SOCIAL_RATE_LIMIT_PER_HOUR = '1';
     try {
       // Esta suite ya pasó el tope de 1 en la ventana de la hora.
-      await social('apple', { idToken: appleToken() }).expect(429);
+      await social('apple', apple()).expect(429);
     } finally {
       process.env.AUTH_SOCIAL_RATE_LIMIT_PER_HOUR = previous;
     }
