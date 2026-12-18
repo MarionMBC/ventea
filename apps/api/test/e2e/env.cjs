@@ -32,6 +32,12 @@ Object.assign(process.env, {
   SQUARE_WEBHOOK_RATE_LIMIT_PER_MINUTE: '1000',
   // Checkout como invitado (TASK-047): alta pública por IP; el test de límite lo baja en runtime.
   AUTH_GUEST_RATE_LIMIT_PER_HOUR: '1000',
+  // Google / Apple (TASK-050): apagado. La suite que lo usa inyecta config y un JWKS local; el de
+  // límite baja el tope en runtime.
+  GOOGLE_CLIENT_IDS: '',
+  APPLE_CLIENT_IDS: '',
+  SOCIAL_LOGIN_TENANT_SLUGS: '',
+  AUTH_SOCIAL_RATE_LIMIT_PER_HOUR: '1000',
   // Medios (TASK-016): directorio temporal propio, nunca el de desarrollo. Cuota y rate limit
   // por defecto (200 MB, 60/h): los tests que los prueban los bajan con su propia app.
   MEDIA_DIR: require('node:path').join(require('node:os').tmpdir(), 'ventea-e2e-media'),
