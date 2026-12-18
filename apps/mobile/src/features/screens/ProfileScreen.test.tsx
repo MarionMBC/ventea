@@ -226,6 +226,7 @@ describe('ProfileScreen of a guest leaving the session (TASK-047)', () => {
       signIn: vi.fn(),
       signUp: vi.fn(),
       continueAsGuest: vi.fn(),
+      signInWithProvider: vi.fn(),
       signOut,
       deleteAccount: vi.fn(),
       updateCustomer: vi.fn(),
