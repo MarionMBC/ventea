@@ -64,10 +64,7 @@ async function main(): Promise<void> {
     const square = new SquareSettings(new ConfigService());
     // Solo una configuración de Square a medias: `TENANT_SLUG` solo (sin Square) es una
     // instalación válida sin integración y debe poder importar su menú.
-    const squareExplicit = Boolean(
-      process.env.SQUARE_TENANT_SLUG || process.env.SQUARE_LOCATION_ID,
-    );
-    if (squareExplicit && values.tenant === square.tenantSlug && !square.accessToken) {
+    if (square.incompleteFor(values.tenant)) {
       fail(
         `"${values.tenant}" es la marca de Square de esta instalación pero falta SQUARE_ACCESS_TOKEN: ` +
           'sin él el import pisaría los puntos que manda Square. Definir las variables de Square y repetir.',
