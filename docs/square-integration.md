@@ -176,7 +176,10 @@ No archivarlo: archivado = programa apagado.
 **Estado en Carolina (2026-12-18)**: ítem creado por API (`6GNT3EXMADMXGYR2YRDB6Z36`), solo en la
 location de la app, con los valores que tenía producción: Sign up $50 · Per $1 $1 · QR scan $10 ·
 Point value $0.01 · Min redeem $200. Verificado en prod tras el sync: `GET /api/tenant` →
-`qrScanPoints: 10`. Pendiente del dueño: quitar el canal «Puntos de venta» (Square lo asignó solo).
+`qrScanPoints: 10`. Canal «Puntos de venta» quitado desde el Dashboard (Canales «0 de 4 · Oculto
+en todos los canales»): por API no se puede, Square repone el canal POS aunque se mande
+`channels: []`, y `sold_out` en `location_overrides` no persiste en variaciones sin inventario.
+Sync posterior: programa sigue activo (no cuenta canales).
 
 - **Activar / apagar**: el programa está activo mientras el ítem exista, no esté archivado y esté
   disponible en la location de la app (`SQUARE_LOCATION_ID`). Archivarlo o borrarlo apaga el
