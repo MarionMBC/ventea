@@ -109,7 +109,8 @@ export const es: Record<MessageKey, string> = {
   'cart.itemsOne': '{count} producto',
   'cart.itemsOther': '{count} productos',
   'cart.qty': 'Cant. {count}',
-  'cart.pickupNote': 'Por ahora solo retiro en local. Puedes usar tus puntos al confirmar.',
+  'cart.pickupNote':
+    'Los pedidos son para retirar en el local. Puedes usar tus puntos al confirmar.',
 
   'checkout.title': 'Confirmar pedido',
   'checkout.signIn': 'Inicia sesión para hacer tu pedido y ganar puntos.',
