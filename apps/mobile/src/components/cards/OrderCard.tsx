@@ -18,11 +18,21 @@ export interface OrderCardProps {
   order: Order;
   onDetails?: (order: Order) => void;
   onReorder?: (order: Order) => void;
+  /** This card's reorder is running: spinner on its button. */
+  reordering?: boolean;
+  /** Another reorder is running: the button waits. */
+  reorderDisabled?: boolean;
 }
 
 /** Order history row. Reference, date and status first; the total and the two
  *  actions close the card so the eye lands on "Reorder". */
-export const OrderCard = ({ order, onDetails, onReorder }: OrderCardProps) => (
+export const OrderCard = ({
+  order,
+  onDetails,
+  onReorder,
+  reordering = false,
+  reorderDisabled = false,
+}: OrderCardProps) => (
   <article className="vt-card vt-order">
     <div className="vt-row-between">
       <div className="vt-stack-1">
@@ -51,7 +61,14 @@ export const OrderCard = ({ order, onDetails, onReorder }: OrderCardProps) => (
           </Button>
         )}
         {onReorder && order.status !== 'cancelled' && (
-          <Button variant="primary" size="sm" onClick={() => onReorder(order)}>
+          <Button
+            variant="primary"
+            size="sm"
+            loading={reordering}
+            loadingLabel={t('order.reordering')}
+            disabled={reorderDisabled}
+            onClick={() => onReorder(order)}
+          >
             {t('order.reorder')}
           </Button>
         )}
