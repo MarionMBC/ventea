@@ -1,0 +1,2 @@
+Ledger TASK-044: rama agentic/TASK-044-2026-12-17-site-animaciones-completas-del-hero-en-m @ 7fc2711 · main antes del merge: f36f350
+revertir: git revert -m 1 a693461 · re-aplicar tras revertir: git revert <hash-del-revert>
