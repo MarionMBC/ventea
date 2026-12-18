@@ -1,0 +1,2 @@
+Ledger TASK-045: rama agentic/TASK-045-2026-12-17-carolina-app-im-genes-de-categor-as-en-l @ f64fbf2 · main antes del merge: da348aa
+revertir: git revert -m 1 9066e70 · re-aplicar tras revertir: git revert <hash-del-revert>
