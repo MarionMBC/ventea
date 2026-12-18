@@ -290,7 +290,13 @@ export const es: Record<MessageKey, string> = {
   'profile.delete.error': 'No pudimos borrar tu cuenta. Intenta de nuevo.',
   'profile.guest.title': 'Estás pidiendo como invitado',
   'profile.guest.description':
-    'Crea una cuenta para ganar puntos en tus próximos pedidos. Si cierras sesión, este dispositivo olvida tus pedidos como invitado.',
+    'Crea una cuenta para ganar puntos en tus próximos pedidos. Si creas una cuenta o cierras sesión, este dispositivo olvida tus pedidos como invitado: deja de seguirlos y no te llegará el aviso de «listo».',
+  'profile.guest.leaveTitle': '¿Salir de tu sesión de invitado?',
+  'profile.guest.leaveActive':
+    'Tienes un pedido en curso. Si continúas, este dispositivo deja de seguirlo y no te llegará el aviso de «listo». El restaurante lo prepara igual.',
+  'profile.guest.leaveUnknown':
+    'No pudimos revisar tus pedidos. Si tienes uno en curso, este dispositivo deja de seguirlo y no te llegará el aviso de «listo». El restaurante lo prepara igual.',
+  'profile.guest.stay': 'Seguir como invitado',
   'legal.updated': 'Última actualización: {date}',
   'auth.legalConsent.before': 'Al crear tu cuenta aceptas los ',
   'auth.legalConsent.and': ' y la ',

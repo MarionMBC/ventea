@@ -305,7 +305,13 @@ export const en = {
   'profile.delete.error': 'We couldn’t delete your account. Try again.',
   'profile.guest.title': 'You are ordering as a guest',
   'profile.guest.description':
-    'Create an account to earn points on your next orders. If you sign out, this device forgets your guest orders.',
+    'Create an account to earn points on your next orders. Creating an account or signing out makes this device forget your guest orders: it stops following them and you will not get the “order ready” notification.',
+  'profile.guest.leaveTitle': 'Leave your guest session?',
+  'profile.guest.leaveActive':
+    'You have an order in progress. If you continue, this device stops following it and you will not get the “order ready” notification. The restaurant still prepares it.',
+  'profile.guest.leaveUnknown':
+    'We could not check your orders. If you have one in progress, this device stops following it and you will not get the “order ready” notification. The restaurant still prepares it.',
+  'profile.guest.stay': 'Stay as a guest',
   'legal.updated': 'Last updated: {date}',
   'auth.legalConsent.before': 'By creating an account you accept the ',
   'auth.legalConsent.and': ' and the ',
