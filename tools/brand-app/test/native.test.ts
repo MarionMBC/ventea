@@ -4,6 +4,9 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 import {
+  addAppleSignInEntitlement,
+  googleReversedClientId,
+  setIosGoogleUrlScheme,
   addGoogleServiceInfoPlist,
   androidStringValue,
   appUrlScheme,
@@ -333,5 +336,47 @@ describe('esquema de URL = bundle id (TASK-039: vuelta del pago)', () => {
     expect(out).toMatch(
       /<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>app\.ventea\.demoburgers<\/string>/,
     );
+  });
+});
+
+describe('Google / Apple sign-in en iOS (TASK-050)', () => {
+  const plistOf = () =>
+    readFileSync(path.join(MOBILE_DIR, 'ios', 'App', 'App', 'Info.plist'), 'utf8');
+  const entitlementsOf = () =>
+    readFileSync(path.join(MOBILE_DIR, 'ios', 'App', 'App', 'App.entitlements'), 'utf8');
+  const IOS_ID = '123-abc.apps.googleusercontent.com';
+
+  test('el client ID de iOS al revés es el esquema; uno inválido falla claro', () => {
+    expect(googleReversedClientId(IOS_ID)).toBe('com.googleusercontent.apps.123-abc');
+    expect(() => googleReversedClientId('abc')).toThrow(UsageError);
+  });
+
+  test('Info.plist: agrega la entrada google-sign-in sin tocar el esquema de la app; idempotente', () => {
+    const own = setIosUrlScheme(plistOf(), 'com.carolinahotchicken.app');
+    const out = setIosGoogleUrlScheme(own, IOS_ID);
+    expect(out.match(/<key>CFBundleURLTypes<\/key>/g)).toHaveLength(1);
+    expect(out.match(/<dict>\s*<key>CFBundleURLName/g)).toHaveLength(2);
+    expect(out).toContain('<string>com.googleusercontent.apps.123-abc</string>');
+    expect(out).toContain('<string>com.carolinahotchicken.app</string>');
+    expect(setIosGoogleUrlScheme(out, IOS_ID)).toBe(out);
+    /* Un client ID nuevo reemplaza al anterior, y el esquema propio sigue igual después. */
+    const changed = setIosGoogleUrlScheme(out, '456-def.apps.googleusercontent.com');
+    expect(changed).not.toContain('123-abc');
+    expect(changed.match(/<dict>\s*<key>CFBundleURLName/g)).toHaveLength(2);
+    expect(setIosUrlScheme(changed, 'com.carolinahotchicken.app')).toBe(changed);
+  });
+
+  test('App.entitlements: agrega Sign in with Apple y conserva el push; idempotente', () => {
+    const out = addAppleSignInEntitlement(entitlementsOf());
+    expect(out).toMatch(
+      /<key>com\.apple\.developer\.applesignin<\/key>\s*<array>\s*<string>Default<\/string>\s*<\/array>\s*<\/dict>\s*<\/plist>/,
+    );
+    expect(out).toContain('<key>aps-environment</key>');
+    expect(addAppleSignInEntitlement(out)).toBe(out);
+    expect(() => addAppleSignInEntitlement('<plist></plist>')).toThrow(TemplateDriftError);
+  });
+
+  test('la plantilla no trae Sign in with Apple (solo marcas que lo habilitan)', () => {
+    expect(entitlementsOf()).not.toContain('applesignin');
   });
 });
