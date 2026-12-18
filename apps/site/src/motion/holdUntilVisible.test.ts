@@ -22,7 +22,17 @@ function stubObserver() {
 
 /** Animación CSS a medio correr (como queda si la hidratación llega tarde). */
 function fakeAnimation() {
-  return { currentTime: 700 as number | null, pause: vi.fn(), play: vi.fn() };
+  const animation = {
+    currentTime: 700 as number | null,
+    playState: 'running' as AnimationPlayState,
+    pause: vi.fn(() => {
+      animation.playState = 'paused';
+    }),
+    play: vi.fn(() => {
+      animation.playState = 'running';
+    }),
+  };
+  return animation;
 }
 
 function svgAt(top: number, animations = [fakeAnimation(), fakeAnimation()]) {
@@ -60,7 +70,10 @@ describe('holdUntilVisible', () => {
     observers[0]!.callback([{ isIntersecting: false }]);
     expect(animations[0]!.play).not.toHaveBeenCalled();
 
-    observers[0]!.callback([{ isIntersecting: true }]);
+    observers[0]!.callback([{ isIntersecting: true, intersectionRatio: 0.1 }]);
+    expect(animations[0]!.play).not.toHaveBeenCalled();
+
+    observers[0]!.callback([{ isIntersecting: true, intersectionRatio: 0.3 }]);
     for (const animation of animations) expect(animation.play).toHaveBeenCalled();
     expect(observers[0]!.disconnect).toHaveBeenCalled();
   });
@@ -79,6 +92,17 @@ describe('holdUntilVisible', () => {
     stop();
     expect(animations[0]!.play).toHaveBeenCalled();
     expect(observers[0]!.disconnect).toHaveBeenCalled();
+  });
+
+  it('suelta una sola vez y no revive animaciones canceladas por CSS (reduced-motion en caliente)', () => {
+    stubObserver();
+    const { svg, animations } = svgAt(window.innerHeight + 200);
+    const stop = holdUntilVisible(svg);
+    animations[1]!.playState = 'idle';
+    observers[0]!.callback([{ isIntersecting: true, intersectionRatio: 1 }]);
+    stop();
+    expect(animations[0]!.play).toHaveBeenCalledTimes(1);
+    expect(animations[1]!.play).not.toHaveBeenCalled();
   });
 
   it('sin IntersectionObserver no pausa nada (el dibujo nunca queda oculto)', () => {

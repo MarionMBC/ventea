@@ -19,16 +19,25 @@ export function holdUntilVisible(svg: SVGSVGElement): () => void {
     animation.pause();
     animation.currentTime = 0;
   }
+  let released = false;
+  // Solo las que siguen en pausa: si CSS las canceló (p. ej. se activó reduced-motion mientras
+  // esperaban) quedan en `idle` y no se reviven.
   const release = () => {
-    for (const animation of animations) animation.play();
+    if (released) return;
+    released = true;
+    for (const animation of animations) {
+      if (animation.playState === 'paused') animation.play();
+    }
   };
   const observer = new IntersectionObserver(
     ([entry]) => {
-      if (!entry?.isIntersecting) return;
+      // Por spec `isIntersecting` es true con cualquier intersección: exigir el umbral (con margen
+      // por redondeo; los umbrales extra dan otra oportunidad si el cruce quedó justo por debajo).
+      if (!entry?.isIntersecting || entry.intersectionRatio < VISIBLE_RATIO - 0.01) return;
       observer.disconnect();
       release();
     },
-    { threshold: VISIBLE_RATIO },
+    { threshold: [VISIBLE_RATIO, 0.5, 0.75, 1] },
   );
   observer.observe(svg);
   return () => {
