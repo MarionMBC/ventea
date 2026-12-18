@@ -28,6 +28,11 @@ export const rewardProgramSchema = z.object({
   redemptionValueCents: z.number().int().nonnegative(), // cuánto vale 1 punto al canjear
   minPointsToRedeem: z.number().int().nonnegative(),
   signupBonusPoints: z.number().int().nonnegative(),
+  /**
+   * Puntos por escanear el QR del mostrador, una vez por día (TASK-048). 0 = apagado. Con default:
+   * una API anterior (o un menú importado viejo) no lo manda.
+   */
+  qrScanPoints: z.number().int().nonnegative().default(0),
 });
 
 /**
@@ -42,8 +47,30 @@ export const DEFAULT_REWARD_PROGRAM = {
   redemptionValueCents: 1,
   minPointsToRedeem: 100,
   signupBonusPoints: 50,
+  qrScanPoints: 0,
 } as const satisfies RewardProgram;
 
 export type RewardLedgerEntry = z.infer<typeof rewardLedgerEntrySchema>;
 export type RewardBalance = z.infer<typeof rewardBalanceSchema>;
 export type RewardProgram = z.infer<typeof rewardProgramSchema>;
+
+// ─── QR del mostrador (TASK-048) ──────────────────────────────────────────────
+
+/** Segundos que vale cada QR del mostrador: el panel lo renueva solo. */
+export const REWARDS_QR_WINDOW_SECONDS = 60;
+/** Tope del token: lo que no entra es basura, no un QR de Ventea. */
+export const REWARDS_QR_TOKEN_MAX = 512;
+
+/** `POST /api/rewards/qr/claim`: el texto leído del QR. */
+export const rewardQrClaimSchema = z.strictObject({
+  token: z.string().trim().min(1).max(REWARDS_QR_TOKEN_MAX),
+});
+
+/** Respuesta del reclamo: puntos acreditados y saldo nuevo. */
+export const rewardQrClaimResultSchema = z.object({
+  points: z.number().int().positive(),
+  balance: z.number().int().nonnegative(),
+});
+
+export type RewardQrClaimInput = z.infer<typeof rewardQrClaimSchema>;
+export type RewardQrClaimResult = z.infer<typeof rewardQrClaimResultSchema>;

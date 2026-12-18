@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { REWARD_CATALOG_KIND, REWARD_LEDGER_REASON } from '../domain/enums.js';
-import { rewardProgramSchema } from './rewards.js';
+import { REWARDS_QR_WINDOW_SECONDS, rewardProgramSchema } from './rewards.js';
 
 /**
  * Programa de puntos desde el panel (TASK-023, `/api/staff/rewards/*`, solo el dueño):
@@ -20,13 +20,17 @@ const pointsPerUnitSchema = z
   .max(1000)
   .refine((value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6, 'Hasta 2 decimales');
 
-/** `PUT /api/staff/rewards/program`: reemplaza las reglas completas. */
+/**
+ * `PUT /api/staff/rewards/program`: reemplaza las reglas completas. `qrScanPoints` (TASK-048) es
+ * opcional: un panel anterior no lo manda y se conserva el valor guardado.
+ */
 export const updateRewardProgramSchema = z.strictObject({
   isEnabled: z.boolean(),
   pointsPerCurrencyUnit: pointsPerUnitSchema,
   redemptionValueCents: z.number().int().min(0).max(REWARDS_MAX_CENTS),
   minPointsToRedeem: z.number().int().min(0).max(REWARDS_MAX_POINTS),
   signupBonusPoints: z.number().int().min(0).max(REWARDS_MAX_POINTS),
+  qrScanPoints: z.number().int().min(0).max(REWARDS_MAX_POINTS).optional(),
 });
 
 // ─── Catálogo ────────────────────────────────────────────────────────────────
@@ -73,6 +77,22 @@ export const staffRewardsSchema = z.object({
   program: rewardProgramSchema,
   catalog: z.array(rewardCatalogItemSchema),
 });
+
+/**
+ * `GET /api/staff/rewards/qr` (TASK-048, cualquier staff del local): el QR vigente del mostrador.
+ * Con el programa apagado o sin puntos por QR, `enabled: false` y sin token.
+ */
+export const rewardQrSchema = z.discriminatedUnion('enabled', [
+  z.object({
+    enabled: z.literal(true),
+    token: z.string(),
+    points: z.number().int().positive(),
+    /** Cuándo deja de valer este QR para generar el siguiente (el reclamo acepta 1 ventana más). */
+    expiresAt: z.coerce.date(),
+    windowSeconds: z.literal(REWARDS_QR_WINDOW_SECONDS),
+  }),
+  z.object({ enabled: z.literal(false) }),
+]);
 
 // ─── Clientes y libro ────────────────────────────────────────────────────────
 
@@ -140,6 +160,7 @@ export type RewardCatalogInput = z.infer<typeof rewardCatalogInputSchema>;
 export type PublicReward = z.infer<typeof publicRewardSchema>;
 export type RewardCatalogItem = z.infer<typeof rewardCatalogItemSchema>;
 export type StaffRewards = z.infer<typeof staffRewardsSchema>;
+export type RewardQr = z.infer<typeof rewardQrSchema>;
 export type RewardCustomersQuery = z.infer<typeof rewardCustomersQuerySchema>;
 export type RewardCustomer = z.infer<typeof rewardCustomerSchema>;
 export type RewardCustomersPage = z.infer<typeof rewardCustomersPageSchema>;

@@ -41,6 +41,8 @@ export const REWARD_LEDGER_REASON = [
   'manual_adjustment',
   'expiration',
   'signup_bonus',
+  /** QR del mostrador escaneado desde la app (TASK-048). */
+  'qr_scan',
 ] as const;
 export type RewardLedgerReason = (typeof REWARD_LEDGER_REASON)[number];
 
