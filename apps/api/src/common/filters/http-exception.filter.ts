@@ -20,6 +20,7 @@ const PLAIN_ERROR_CODES: readonly ApiErrorCode[] = [
   'QR_EXPIRED',
   'QR_DISABLED',
   'QR_ALREADY_CLAIMED_TODAY',
+  'QR_GUEST_NOT_ALLOWED',
   'ACCOUNT_EXISTS',
 ];
 import type { Response } from 'express';

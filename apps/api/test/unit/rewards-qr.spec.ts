@@ -1,5 +1,6 @@
 import {
   localDay,
+  parseQrWindowSeconds,
   qrSigningKey,
   qrWindow,
   qrWindowEnd,
@@ -16,10 +17,38 @@ describe('QR del mostrador (TASK-048)', () => {
   const tokenAt = (window: number, tenantId = TENANT, key = KEY) =>
     signQrToken(key, tenantId, window);
 
-  it('ventana de 60 s y su vencimiento', () => {
+  it('ventana de 30 s por defecto y su vencimiento', () => {
     expect(qrWindowEnd(current).getTime() - NOW.getTime()).toBeGreaterThan(0);
-    expect(qrWindowEnd(current).getTime() - NOW.getTime()).toBeLessThanOrEqual(60_000);
-    expect(qrWindow(new Date(NOW.getTime() + 60_000))).toBe(current + 1);
+    expect(qrWindowEnd(current).getTime() - NOW.getTime()).toBeLessThanOrEqual(30_000);
+    expect(qrWindow(new Date(NOW.getTime() + 30_000))).toBe(current + 1);
+  });
+
+  it('una foto del QR deja de valer a los 30-60 s (gracia de 1 ventana)', () => {
+    const token = tokenAt(current);
+    const start = qrWindowEnd(current - 1).getTime();
+    expect(verifyQrToken(KEY, TENANT, token, new Date(start + 59_999))).toBe('ok');
+    expect(verifyQrToken(KEY, TENANT, token, new Date(start + 60_000))).toBe('expired');
+  });
+
+  it('ventana configurable: firma y verifica con la misma', () => {
+    const window = qrWindow(NOW, 120);
+    expect(qrWindowEnd(window, 120).getTime() - NOW.getTime()).toBeLessThanOrEqual(120_000);
+    const token = tokenAt(window);
+    expect(verifyQrToken(KEY, TENANT, token, new Date(NOW.getTime() + 120_000), 120)).toBe('ok');
+    expect(verifyQrToken(KEY, TENANT, token, new Date(NOW.getTime() + 240_000), 120)).toBe(
+      'expired',
+    );
+  });
+
+  it('REWARDS_QR_WINDOW_SECONDS: vacío = 30; entero de 10 a 300; si no, null', () => {
+    expect(parseQrWindowSeconds(undefined)).toBe(30);
+    expect(parseQrWindowSeconds(' ')).toBe(30);
+    expect(parseQrWindowSeconds('45')).toBe(45);
+    expect(parseQrWindowSeconds('10')).toBe(10);
+    expect(parseQrWindowSeconds('300')).toBe(300);
+    for (const bad of ['9', '301', '0', '-30', '30s', '1.5']) {
+      expect(parseQrWindowSeconds(bad)).toBeNull();
+    }
   });
 
   it('acepta el QR actual y el de la ventana anterior', () => {

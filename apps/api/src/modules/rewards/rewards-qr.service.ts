@@ -1,8 +1,10 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -14,11 +16,13 @@ import {
 } from '@ventea/shared';
 
 import type { PrismaClientExtended } from '@/prisma/prisma.client';
+import { SquareSettings } from '@/modules/square/square.settings';
 import { isUniqueViolation } from '@/prisma/prisma-errors';
 import { PRISMA } from '@/prisma/prisma.module';
 
 import {
   localDay,
+  parseQrWindowSeconds,
   qrSigningKey,
   qrWindow,
   qrWindowEnd,
@@ -27,7 +31,7 @@ import {
 } from './rewards-qr';
 
 function qrError(
-  kind: typeof BadRequestException | typeof ConflictException,
+  kind: typeof BadRequestException | typeof ConflictException | typeof ForbiddenException,
   code: ApiErrorCode,
   message: string,
 ) {
@@ -40,35 +44,57 @@ function qrError(
  */
 @Injectable()
 export class RewardsQrService {
+  private readonly logger = new Logger(RewardsQrService.name);
   private readonly key: Buffer;
+  /** Segundos de cada QR (`REWARDS_QR_WINDOW_SECONDS`, 30 por defecto). */
+  readonly windowSeconds: number;
 
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
     config: ConfigService,
+    private readonly square: SquareSettings,
   ) {
     // JWT_SECRET ya se valida al arrancar (token.service): acá solo se deriva una clave aparte.
     this.key = qrSigningKey(config.get<string>('JWT_SECRET') ?? '');
+    const raw = config.get<string>('REWARDS_QR_WINDOW_SECONDS');
+    const seconds = parseQrWindowSeconds(raw);
+    if (seconds === null) {
+      this.logger.warn(
+        `REWARDS_QR_WINDOW_SECONDS inválido («${raw}»): se usa el default de ${REWARDS_QR_WINDOW_SECONDS} s`,
+      );
+    }
+    this.windowSeconds = seconds ?? REWARDS_QR_WINDOW_SECONDS;
   }
 
-  private async activePoints(tenantId: string): Promise<number> {
+  private async program(tenantId: string) {
     const program = await this.prisma.rewardProgram.findUnique({
       where: { tenantId },
-      select: { isEnabled: true, qrScanPoints: true },
+      select: { isEnabled: true, qrScanPoints: true, configSource: true },
     });
-    return program?.isEnabled ? program.qrScanPoints : 0;
+    return {
+      points: program?.isEnabled ? program.qrScanPoints : 0,
+      fromSquare: program?.configSource === 'square',
+    };
   }
 
   /** QR vigente para la pantalla del mostrador. */
   async current(tenantId: string, now = new Date()): Promise<RewardQr> {
-    const points = await this.activePoints(tenantId);
-    if (points <= 0) return { enabled: false };
-    const window = qrWindow(now);
+    const { points, fromSquare } = await this.program(tenantId);
+    if (points <= 0) {
+      return {
+        enabled: false,
+        squareItemName: fromSquare && this.square.enabled ? this.square.rewardsItemName : null,
+      };
+    }
+    const window = qrWindow(now, this.windowSeconds);
+    const expiresAt = qrWindowEnd(window, this.windowSeconds);
     return {
       enabled: true,
       token: signQrToken(this.key, tenantId, window),
       points,
-      expiresAt: qrWindowEnd(window),
-      windowSeconds: REWARDS_QR_WINDOW_SECONDS,
+      expiresAt,
+      expiresInMs: Math.max(0, expiresAt.getTime() - now.getTime()),
+      windowSeconds: this.windowSeconds,
     };
   }
 
@@ -83,7 +109,7 @@ export class RewardsQrService {
     token: string,
     now = new Date(),
   ): Promise<RewardQrClaimResult> {
-    const check = verifyQrToken(this.key, tenantId, token, now);
+    const check = verifyQrToken(this.key, tenantId, token, now, this.windowSeconds);
     if (check === 'invalid') {
       throw qrError(BadRequestException, 'QR_INVALID', 'Este código no es de este restaurante');
     }
@@ -95,8 +121,8 @@ export class RewardsQrService {
       );
     }
 
-    const [points, tenant] = await Promise.all([
-      this.activePoints(tenantId),
+    const [{ points }, tenant] = await Promise.all([
+      this.program(tenantId),
       this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } }),
     ]);
     if (points <= 0 || !tenant) {
@@ -113,11 +139,19 @@ export class RewardsQrService {
     try {
       return await this.prisma.$transaction(async (tx) => {
         // Mismo bloqueo que pedidos y canjes: serializa contra el borrado de la cuenta.
-        const locked = await tx.$queryRaw<{ id: string }[]>`
-          SELECT "id" FROM "customers"
+        const locked = await tx.$queryRaw<{ id: string; isGuest: boolean }[]>`
+          SELECT "id", "isGuest" FROM "customers"
           WHERE "id" = ${customerId} AND "tenantId" = ${tenantId}
           FOR UPDATE`;
         if (locked.length === 0) throw new NotFoundException('Cliente no encontrado');
+        // Invitado (TASK-047): sin cuenta donde guardar puntos, como en los pedidos.
+        if (locked[0]!.isGuest) {
+          throw qrError(
+            ForbiddenException,
+            'QR_GUEST_NOT_ALLOWED',
+            'Crea una cuenta para sumar puntos con el QR',
+          );
+        }
 
         const existing = await tx.rewardQrClaim.findFirst({
           where: { tenantId, customerId, day },

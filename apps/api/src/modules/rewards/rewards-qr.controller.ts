@@ -1,4 +1,13 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Logger,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
   rewardQrClaimSchema,
@@ -49,16 +58,25 @@ export class RewardsQrController {
 
 /**
  * El QR vigente para la pantalla del mostrador (TASK-048). Cualquier staff del local: el cajero
- * lo deja abierto en la tablet; los puntos los decide el dueño en Puntos.
+ * lo deja abierto en la tablet; los puntos los decide el dueño en Puntos. Cada pedido queda en el
+ * log (quién y de qué marca): un QR sacado fuera del local se puede rastrear.
  */
 @ApiTags('staff-rewards')
 @StaffAuth()
 @Controller('staff/rewards/qr')
 export class StaffRewardsQrController {
+  private readonly logger = new Logger('RewardsQrAudit');
+
   constructor(private readonly qr: RewardsQrService) {}
 
   @Get()
-  current(@CurrentStaff() staff: StaffPrincipal): Promise<RewardQr> {
-    return this.qr.current(staff.tenantId);
+  async current(@CurrentStaff() staff: StaffPrincipal): Promise<RewardQr> {
+    const qr = await this.qr.current(staff.tenantId);
+    if (qr.enabled) {
+      this.logger.log(
+        `QR del mostrador pedido: staffId=${staff.staffId} tenantId=${staff.tenantId}`,
+      );
+    }
+    return qr;
   }
 }
