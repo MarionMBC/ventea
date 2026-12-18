@@ -94,6 +94,8 @@ export const CheckoutScreen = ({
   onSignIn,
 }: CheckoutScreenProps) => {
   const { isAuthenticated, customer } = useAuth();
+  /* Guest checkout (TASK-047): no points to read or redeem. */
+  const isGuest = customer?.isGuest === true;
   const { lines, clearCart } = useAppState();
   const { showToast } = useToast();
   const { menu, findProduct } = useMenu();
@@ -101,7 +103,7 @@ export const CheckoutScreen = ({
   const locations = useResource((signal) => getLocations(signal), [], { enabled: isAuthenticated });
   const tenant = useResource((signal) => getTenant(signal), [], { enabled: isAuthenticated });
   const balance = useResource((signal) => getRewardBalance(signal), [], {
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && !isGuest,
   });
 
   const customerId = customer?.id;
@@ -218,7 +220,9 @@ export const CheckoutScreen = ({
 
   const pointsFailed = Boolean(tenant.error || balance.error);
   /* A brand without a points programme gets no points section at all. */
-  const showPoints = pending ? pending.input.redeemRewardPoints > 0 : program?.isEnabled !== false;
+  const showPoints = pending
+    ? pending.input.redeemRewardPoints > 0
+    : !isGuest && program?.isEnabled !== false;
   const pointsDescription = pending
     ? pending.input.redeemRewardPoints > 0
       ? t('checkout.points.redeeming', { points: pending.input.redeemRewardPoints })
@@ -494,6 +498,9 @@ export const CheckoutScreen = ({
         {onlinePayment ? (
           <InlineAlert tone="info" title={t('checkout.payOnline')}>
             {t('checkout.payOnlineDescription')}
+            <strong style={{ display: 'block', marginTop: 'var(--vt-space-2)' }}>
+              {t('checkout.payMethods')}
+            </strong>
           </InlineAlert>
         ) : (
           <InlineAlert tone="info" title={t('checkout.payAtPickup')}>

@@ -26,6 +26,7 @@ import {
   CategoriesPage,
   CheckoutPage,
   FavouritesPage,
+  GuestPage,
   HomePage,
   LegalPage,
   LoginPage,
@@ -97,6 +98,7 @@ const AppShell = () => (
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/guest" element={<GuestPage />} />
       <Route path="/privacy" element={<LegalPage doc="privacy" />} />
       <Route path="/terms" element={<LegalPage doc="terms" />} />
       <Route path="/support" element={<LegalPage doc="support" />} />

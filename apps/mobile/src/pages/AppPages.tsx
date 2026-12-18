@@ -1,9 +1,10 @@
 import { IonPage } from '@ionic/react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { GuestScreen } from '../features/auth/GuestScreen';
 import { LoginScreen } from '../features/auth/LoginScreen';
 import { RegisterScreen } from '../features/auth/RegisterScreen';
 import { RequireAuth } from '../features/auth/RequireAuth';
-import { safeRedirect } from '../features/auth/authContext';
+import { safeRedirect, useAuth } from '../features/auth/authContext';
 import { useToast } from '../components/feedback/toastContext';
 import { LegalScreen } from '../features/legal/LegalScreen';
 import type { LegalDoc } from '../features/legal/legalContent';
@@ -32,6 +33,12 @@ import {
 
 /** Login with a way back to `path` once signed in. */
 const loginPath = (path: string) => `/login?redirect=${encodeURIComponent(path)}`;
+
+/** Guest checkout (TASK-047) with a way back to `path` once the guest session exists. */
+const guestPath = (path: string) => `/guest?redirect=${encodeURIComponent(path)}`;
+
+/** Guest checkout is offered only on the way to checkout: orders or profile need an account. */
+const isCheckoutPath = (path: string) => path === '/checkout' || path.startsWith('/checkout?');
 
 export const HomePage = () => {
   const navigate = useNavigate();
@@ -79,12 +86,14 @@ export const ProductDetailPage = () => {
 
 export const CartPage = () => {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   return (
     <IonPage>
       <CartScreen
         onBack={() => navigate(-1)}
         onCheckout={() => navigate('/checkout')}
         onOpenMenu={() => navigate('/menu')}
+        onContinueAsGuest={isAuthenticated ? undefined : () => navigate(guestPath('/checkout'))}
       />
     </IonPage>
   );
@@ -158,6 +167,7 @@ export const ProfilePage = () => {
           onOpenFavourites={() => navigate('/favourites')}
           onOpenOrders={() => navigate('/orders')}
           onSignIn={() => navigate(loginPath('/profile'))}
+          onCreateAccount={() => navigate('/register?redirect=%2Fprofile')}
           onOpenPrivacy={() => navigate('/privacy')}
           onOpenTerms={() => navigate('/terms')}
           onOpenSupport={() => navigate('/support')}
@@ -207,6 +217,25 @@ export const LoginPage = () => {
         onOpenRegister={() =>
           navigate(`/register?redirect=${encodeURIComponent(redirect)}`, { replace: true })
         }
+        onContinueAsGuest={
+          isCheckoutPath(redirect)
+            ? () => navigate(guestPath(redirect), { replace: true })
+            : undefined
+        }
+      />
+    </IonPage>
+  );
+};
+
+export const GuestPage = () => {
+  const navigate = useNavigate();
+  const redirect = useRedirect();
+  return (
+    <IonPage>
+      <GuestScreen
+        onBack={() => navigate(-1)}
+        onSignedIn={() => navigate(redirect, { replace: true })}
+        onOpenLogin={() => navigate(loginPath(redirect), { replace: true })}
       />
     </IonPage>
   );

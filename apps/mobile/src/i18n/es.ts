@@ -152,6 +152,7 @@ export const es: Record<MessageKey, string> = {
   'checkout.payOnline': 'Paga en línea con Square',
   'checkout.payOnlineDescription':
     'Pagas en la página segura de Square; la app nunca ve tu tarjeta. El restaurante prepara tu pedido cuando está pagado.',
+  'checkout.payMethods': 'Apple Pay, Google Pay o tarjeta',
   'checkout.points.title': 'Puntos',
   'checkout.points.toggle': 'Usar mis puntos',
   'checkout.points.redeeming': 'Canjeas {points} puntos en este pedido.',
@@ -263,6 +264,12 @@ export const es: Record<MessageKey, string> = {
   'auth.phoneInvalid': 'Ingresa un teléfono completo.',
   'auth.passwordTooShort': 'Usa al menos {count} caracteres.',
   'auth.passwordHint': 'Al menos {count} caracteres.',
+  'auth.continueAsGuest': 'Continuar como invitado',
+  'auth.continuingAsGuest': 'Continuando',
+  'auth.guestTitle': 'Pedir como invitado',
+  'auth.guestIntro':
+    'Deja tu nombre y correo para que el restaurante pueda contactarte por este pedido. Sin contraseña.',
+  'auth.guestFailed': 'No pudimos seguir como invitado',
   'profile.title': 'Perfil',
   'profile.signIn': 'Inicia sesión para ver tus puntos y tus pedidos.',
   'profile.orders': 'Historial de pedidos',
@@ -281,6 +288,9 @@ export const es: Record<MessageKey, string> = {
   'profile.delete.activeOrder':
     'Tienes un pedido en curso. Podrás borrar tu cuenta cuando se complete o se cancele.',
   'profile.delete.error': 'No pudimos borrar tu cuenta. Intenta de nuevo.',
+  'profile.guest.title': 'Estás pidiendo como invitado',
+  'profile.guest.description':
+    'Crea una cuenta para ganar puntos en tus próximos pedidos. Si cierras sesión, este dispositivo olvida tus pedidos como invitado.',
   'legal.updated': 'Última actualización: {date}',
   'auth.legalConsent.before': 'Al crear tu cuenta aceptas los ',
   'auth.legalConsent.and': ' y la ',

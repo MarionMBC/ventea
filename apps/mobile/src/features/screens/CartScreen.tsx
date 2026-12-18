@@ -14,6 +14,8 @@ export interface CartScreenProps {
   onBack?: () => void;
   onCheckout?: () => void;
   onOpenMenu?: () => void;
+  /** Guest checkout (TASK-047): given only when nobody is signed in. */
+  onContinueAsGuest?: () => void;
 }
 
 /**
@@ -27,6 +29,7 @@ export const CartScreen = ({
   onBack,
   onCheckout,
   onOpenMenu,
+  onContinueAsGuest,
 }: CartScreenProps) => {
   const { lines, cartSubtotal, setQuantity, removeLine } = useAppState();
 
@@ -89,6 +92,12 @@ export const CartScreen = ({
           </div>
           <span className="vt-caption">{t('cart.pickupNote')}</span>
         </div>
+
+        {onContinueAsGuest && (
+          <Button variant="secondary" block onClick={onContinueAsGuest}>
+            {t('auth.continueAsGuest')}
+          </Button>
+        )}
       </div>
     </ScreenShell>
   );

@@ -24,6 +24,8 @@ export interface ProfileScreenProps {
   onOpenFavourites?: () => void;
   onOpenOrders?: () => void;
   onSignIn?: () => void;
+  /** Guest session (TASK-047): turn it into an account. */
+  onCreateAccount?: () => void;
   onOpenPrivacy?: () => void;
   onOpenTerms?: () => void;
   onOpenSupport?: () => void;
@@ -96,6 +98,7 @@ export const ProfileScreen = ({
   onOpenFavourites,
   onOpenOrders,
   onSignIn,
+  onCreateAccount,
   onOpenPrivacy,
   onOpenTerms,
   onOpenSupport,
@@ -109,7 +112,9 @@ export const ProfileScreen = ({
   const [signingOut, setSigningOut] = useState(false);
   const me = useResource((signal) => getMe(signal), [], { enabled: isAuthenticated });
   const tenant = useResource((signal) => getTenant(signal), [], { enabled: isAuthenticated });
-  const pointsEnabled = tenant.data?.rewardProgram.isEnabled === true;
+  /* Guests (TASK-047) are outside the points programme: no balance, no rewards. */
+  const isGuest = customer?.isGuest === true;
+  const pointsEnabled = !isGuest && tenant.data?.rewardProgram.isEnabled === true;
   const rewards = pointsEnabled ? (tenant.data?.rewards ?? []) : [];
   const rate = tenant.data?.rewardProgram.pointsPerCurrencyUnit ?? 0;
   const balance = useResource((signal) => getRewardBalance(signal), [pointsEnabled], {
@@ -179,6 +184,20 @@ export const ProfileScreen = ({
             </div>
           )}
         </div>
+
+        {isGuest && (
+          <InlineAlert
+            tone="info"
+            title={t('profile.guest.title')}
+            action={
+              <Button variant="primary" size="sm" onClick={onCreateAccount}>
+                {t('auth.createAccount')}
+              </Button>
+            }
+          >
+            {t('profile.guest.description')}
+          </InlineAlert>
+        )}
 
         {rewards.length > 0 && (
           <section className="vt-section" aria-labelledby="vt-rewards-title">

@@ -166,6 +166,7 @@ export const en = {
   'checkout.payOnline': 'Pay online with Square',
   'checkout.payOnlineDescription':
     'You pay on Square’s secure page; the app never sees your card. The restaurant starts your order once it is paid.',
+  'checkout.payMethods': 'Apple Pay, Google Pay or card',
   'checkout.points.title': 'Points',
   'checkout.points.toggle': 'Use my points',
   'checkout.points.redeeming': 'Redeeming {points} points on this order.',
@@ -278,6 +279,12 @@ export const en = {
   'auth.phoneInvalid': 'Enter a full phone number.',
   'auth.passwordTooShort': 'Use at least {count} characters.',
   'auth.passwordHint': 'At least {count} characters.',
+  'auth.continueAsGuest': 'Continue as guest',
+  'auth.continuingAsGuest': 'Continuing',
+  'auth.guestTitle': 'Order as a guest',
+  'auth.guestIntro':
+    'Leave your name and email so the restaurant can reach you about this order. No password needed.',
+  'auth.guestFailed': 'Could not continue as a guest',
   'profile.title': 'Profile',
   'profile.signIn': 'Sign in to see your points and your orders.',
   'profile.orders': 'Order history',
@@ -296,6 +303,9 @@ export const en = {
   'profile.delete.activeOrder':
     'You have an order in progress. You can delete your account once it is completed or cancelled.',
   'profile.delete.error': 'We couldn’t delete your account. Try again.',
+  'profile.guest.title': 'You are ordering as a guest',
+  'profile.guest.description':
+    'Create an account to earn points on your next orders. If you sign out, this device forgets your guest orders.',
   'legal.updated': 'Last updated: {date}',
   'auth.legalConsent.before': 'By creating an account you accept the ',
   'auth.legalConsent.and': ' and the ',
