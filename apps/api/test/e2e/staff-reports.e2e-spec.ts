@@ -98,7 +98,7 @@ describe('Reportes de ventas (TASK-023)', () => {
       await prisma.location.create({
         data: {
           tenantId: tenant.id,
-          name: 'Sucursal Norte',
+          name: 'Branch Norte',
           address: 'N',
           latitude: 0,
           longitude: 0,
@@ -199,9 +199,9 @@ describe('Reportes de ventas (TASK-023)', () => {
       },
     });
     expect(report.locations.map((l) => l.name).sort()).toEqual([
-      'Sucursal Centro',
-      'Sucursal Cerrada',
-      'Sucursal Norte',
+      'Branch Centro',
+      'Branch Cerrada',
+      'Branch Norte',
     ]);
     expect(report.byStatus).toEqual([
       { status: 'pending_payment', orders: 1 },

@@ -99,7 +99,7 @@ async function seedTenant(input: {
   });
 
   // eslint-disable-next-line no-console
-  console.log(`✓ tenant ${input.slug} (sucursal ${location.name})`);
+  console.log(`✓ tenant ${input.slug} (branch ${location.name})`);
 }
 
 async function main(): Promise<void> {
@@ -108,7 +108,7 @@ async function main(): Promise<void> {
     name: 'Carolina Hot Chicken',
     currency: 'CLP',
     primaryColor: '#E23B2E',
-    locationName: 'Sucursal Centro',
+    locationName: 'Branch Centro',
     address: 'Av. Principal 123',
     latitude: -33.4489,
     longitude: -70.6693,
@@ -120,7 +120,7 @@ async function main(): Promise<void> {
     name: 'Demo Burgers',
     currency: 'CLP',
     primaryColor: '#2E6FE2',
-    locationName: 'Sucursal Demo',
+    locationName: 'Branch Demo',
     address: 'Calle Falsa 742',
     latitude: -33.4372,
     longitude: -70.6506,

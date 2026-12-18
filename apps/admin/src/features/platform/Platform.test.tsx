@@ -826,11 +826,11 @@ describe('apps de las marcas', () => {
 
 describe('topes del plan (solo lectura, TASK-022)', () => {
   it('sucursales y usuarios del panel; sin el dato de la API, solo sucursales', () => {
-    expect(planLimitsLabel({ maxLocations: 1, maxStaff: 3 })).toBe('1 sucursal · 3 usuarios');
+    expect(planLimitsLabel({ maxLocations: 1, maxStaff: 3 })).toBe('1 branch · 3 usuarios');
     expect(planLimitsLabel({ maxLocations: null, maxStaff: null })).toBe(
-      'sucursales ilimitadas · usuarios ilimitados',
+      'branches ilimitados · usuarios ilimitados',
     );
-    expect(planLimitsLabel({ maxLocations: 3 })).toBe('3 sucursales');
+    expect(planLimitsLabel({ maxLocations: 3 })).toBe('3 branches');
   });
 });
 

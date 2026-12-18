@@ -17,7 +17,7 @@ export const es: Messages = {
   'nav.history': 'Historial',
   'nav.billing': 'Facturación',
   'nav.menu': 'Menú',
-  'nav.locations': 'Sucursales',
+  'nav.locations': 'Branches',
   'nav.rewards': 'Puntos',
   'nav.counterQr': 'QR del mostrador',
   'nav.staff': 'Equipo',
@@ -285,9 +285,9 @@ export const es: Messages = {
   'errors.paymentRequired':
     'El servicio de Ventea de tu restaurante está suspendido, así que esto no está disponible. El dueño puede reactivarlo desde Facturación.',
   'errors.planLimitLocations_one':
-    'Tu plan {plan} permite {count} sucursal activa. Sube de plan para agregar más.',
+    'Tu plan {plan} permite {count} branch activo. Sube de plan para agregar más.',
   'errors.planLimitLocations_other':
-    'Tu plan {plan} permite {count} sucursales activas. Sube de plan para agregar más.',
+    'Tu plan {plan} permite {count} branches activos. Sube de plan para agregar más.',
   'errors.planLimitBrandedApp':
     'Tu plan {plan} no incluye app propia. Está en los planes Pro y Cadena.',
   'errors.planLimitReports':
@@ -343,10 +343,10 @@ export const es: Messages = {
   'squareSync.currencyMismatch':
     'tu local de Square cobra en {square} y tu marca usa {brand}. Escribe a soporte de Ventea.',
   'squareSync.locationsUnlinked':
-    'no pudimos saber cuál de tus {count} sucursales es la de Square. Escribe a soporte de Ventea.',
+    'no pudimos saber cuál de tus {count} branches es el de Square. Escribe a soporte de Ventea.',
   'squareSync.locationNoCoordinates':
     'tu local de Square no tiene ubicación en el mapa. Agrega su dirección en Square o escribe a soporte de Ventea.',
-  'squareSync.planLimit': 'tu plan no permite otra sucursal. Revisa tu plan en Facturación.',
+  'squareSync.planLimit': 'tu plan no permite otro branch. Revisa tu plan en Facturación.',
   'squareSync.unavailable': 'Square no respondió. Lo volvemos a intentar solos.',
   'squareSync.failed': 'algo salió mal. Lo volvemos a intentar solos.',
   'squareSync.applyAnyway': 'Aplicar igual',

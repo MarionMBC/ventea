@@ -135,5 +135,5 @@ function isPlanCode(code: string): code is PlanCode {
 }
 
 function locationsLabel(count: number): string {
-  return count === 1 ? '1 sucursal activa' : `${count} sucursales activas`;
+  return count === 1 ? '1 branch activo' : `${count} branches activos`;
 }

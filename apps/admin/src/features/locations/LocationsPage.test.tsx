@@ -15,7 +15,7 @@ const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0
 function makeLocation(overrides: Partial<StaffLocation> = {}): StaffLocation {
   return {
     id: uuid(1),
-    name: 'Sucursal Centro',
+    name: 'Branch Centro',
     address: 'Av. Principal 123',
     phone: '+504 2222-3333',
     latitude: 0,
@@ -111,7 +111,7 @@ describe('horario', () => {
   it('PATCH solo con lo que cambió', () => {
     const location = makeLocation();
     const draft = {
-      name: 'Sucursal Centro',
+      name: 'Branch Centro',
       address: 'Av. Principal 123',
       phone: '+504 2222-3333',
       isActive: true,
@@ -122,11 +122,11 @@ describe('horario', () => {
   });
 });
 
-describe('Sucursales', () => {
+describe('Branches', () => {
   it('lista con estado, horario y el cupo del plan', async () => {
     renderLocations();
     expect(await screen.findByRole('heading', { level: 1, name: 'Locations' })).toBeTruthy();
-    const card = screen.getByRole('heading', { name: 'Sucursal Centro' }).closest('li')!;
+    const card = screen.getByRole('heading', { name: 'Branch Centro' }).closest('li')!;
     expect(within(card).getByText('Active')).toBeTruthy();
     expect(within(card).getByText('Taking orders')).toBeTruthy();
     expect(within(card).getByText('Mon–Fri 11:00–22:00 · Sat–Sun Closed')).toBeTruthy();
@@ -136,9 +136,9 @@ describe('Sucursales', () => {
 
   it('staff: solo lectura, sin crear ni editar', async () => {
     renderLocations({ role: 'staff' });
-    await screen.findByRole('heading', { name: 'Sucursal Centro' });
+    await screen.findByRole('heading', { name: 'Branch Centro' });
     expect(screen.queryByRole('button', { name: 'New location' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Edit Sucursal Centro' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit Branch Centro' })).toBeNull();
     expect(screen.getByText('Only the owner and managers can change locations.')).toBeTruthy();
   });
 
@@ -188,7 +188,7 @@ describe('Sucursales', () => {
         status: 403,
         body: {
           statusCode: 403,
-          message: 'El plan Básico permite hasta 1 sucursal activa',
+          message: 'El plan Básico permite hasta 1 branch activo',
           error: 'Forbidden',
           code: 'plan_limit',
           limit: { resource: 'locations', plan: 'basic', planName: 'Básico', max: 1 },
@@ -232,14 +232,14 @@ describe('Sucursales', () => {
     ).toBe(true);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Sucursal Centro' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Branch Centro' }));
     dialog = screen.getByRole('dialog', { name: 'Edit location' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete location' }));
-    const confirm = screen.getByRole('dialog', { name: 'Delete Sucursal Centro?' });
+    const confirm = screen.getByRole('dialog', { name: 'Delete Branch Centro?' });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }));
     expect(await screen.findByText('Location deleted.')).toBeTruthy();
     await waitFor(() =>
-      expect(screen.queryByRole('heading', { name: 'Sucursal Centro' })).toBeNull(),
+      expect(screen.queryByRole('heading', { name: 'Branch Centro' })).toBeNull(),
     );
   });
 
@@ -259,7 +259,7 @@ describe('Sucursales', () => {
 
   it('sin aviso si alguna activa recibe pedidos', async () => {
     renderLocations();
-    await screen.findByRole('heading', { name: 'Sucursal Centro' });
+    await screen.findByRole('heading', { name: 'Branch Centro' });
     expect(screen.queryByText(/No active location is taking orders/)).toBeNull();
   });
 });

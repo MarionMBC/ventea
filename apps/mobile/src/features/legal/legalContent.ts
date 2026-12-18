@@ -240,7 +240,7 @@ const es: Record<LegalDoc, LegalText> = {
         title: 'Qué datos recogemos',
         bullets: [
           'Cuenta: nombre, apellido, correo y, si lo agregas, tu teléfono. La contraseña se guarda cifrada, nunca en texto.',
-          'Pedidos: productos, opciones, montos, notas, sucursal de retiro y estado de cada pedido.',
+          'Pedidos: productos, opciones, montos, notas, branch de retiro y estado de cada pedido.',
           'Puntos: los puntos ganados y canjeados.',
           'Dispositivo: si permites las notificaciones, un token para avisarte cuando tu pedido cambia de estado, y la plataforma del dispositivo (iOS o Android).',
           'Registros técnicos: como cualquier servidor web, el nuestro guarda datos de conexión (como la dirección IP) por seguridad y para limitar abusos.',
@@ -311,7 +311,7 @@ const es: Record<LegalDoc, LegalText> = {
       {
         title: 'El servicio',
         paragraphs: [
-          'La app te permite ver el menú de {brand}, hacer pedidos para retirar en sus sucursales, seguir su estado y participar en su programa de puntos. {brand} es responsable del menú, los precios, la preparación y la entrega de los pedidos. {operator} opera la app para el restaurante.',
+          'La app te permite ver el menú de {brand}, hacer pedidos para retirar en sus branches, seguir su estado y participar en su programa de puntos. {brand} es responsable del menú, los precios, la preparación y la entrega de los pedidos. {operator} opera la app para el restaurante.',
         ],
       },
       {
@@ -375,13 +375,13 @@ const es: Record<LegalDoc, LegalText> = {
       {
         title: 'Contacto',
         paragraphs: [
-          'Correo: {email}. Indica el correo de tu cuenta y, si es sobre un pedido, la sucursal y la hora en que lo hiciste.',
+          'Correo: {email}. Indica el correo de tu cuenta y, si es sobre un pedido, el branch y la hora en que lo hiciste.',
         ],
       },
       {
         title: 'Pedidos',
         bullets: [
-          'Los pedidos son para recoger: elige la sucursal, agrega tus productos y haz el pedido. Si el restaurante cobra en línea, pagas justo después en la página segura de Square (la app nunca ve tu tarjeta); si no, pagas en el restaurante.',
+          'Los pedidos son para recoger: elige el branch, agrega tus productos y haz el pedido. Si el restaurante cobra en línea, pagas justo después en la página segura de Square (la app nunca ve tu tarjeta); si no, pagas en el restaurante.',
           'Entra a Pedidos en la app para seguir el estado de tu pedido en vivo. Si permitiste las notificaciones, también te avisamos cuando cambia, por ejemplo cuando está listo.',
           'Para cambiar o cancelar un pedido, comunícate con el restaurante o escríbenos lo antes posible.',
         ],

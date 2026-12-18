@@ -184,7 +184,7 @@ describe('Idioma', () => {
     const navEs = screen.getByRole('navigation', { name: 'Secciones del panel' });
     expect(within(navEs).getByRole('link', { name: 'Pedidos' })).toBeTruthy();
     expect(within(navEs).getByRole('link', { name: 'Facturación' })).toBeTruthy();
-    expect(within(navEs).getByRole('link', { name: 'Sucursales' })).toBeTruthy();
+    expect(within(navEs).getByRole('link', { name: 'Branches' })).toBeTruthy();
     const card = screen.getByTestId('order-CHC-1000');
     expect(within(card).getByRole('button', { name: 'Empezar' })).toBeTruthy();
     expect(within(card).getByText('Para llevar')).toBeTruthy();

@@ -170,10 +170,10 @@ export class OrdersService {
             where: { tenantId, id: input.locationId, isActive: true },
             select: { id: true, acceptsOrders: true },
           });
-          if (!location) throw new BadRequestException('Sucursal no disponible');
+          if (!location) throw new BadRequestException('Branch no disponible');
           // TASK-022: activa (se muestra) pero sin recibir pedidos.
           if (!location.acceptsOrders) {
-            throw new BadRequestException('La sucursal no está recibiendo pedidos');
+            throw new BadRequestException('El branch no está recibiendo pedidos');
           }
 
           const catalog = await this.loadCatalog(

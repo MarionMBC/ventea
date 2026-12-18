@@ -51,6 +51,8 @@ describe('Tablero de pedidos', () => {
   it('muestra las tres columnas con contador y los datos del pedido', async () => {
     const nuevo = makeOrder({
       code: 'CHC-1234',
+      // Explicit: the fixture default is clamped to local midnight, the card shows the age.
+      placedAt: new Date(Date.now() - 3 * 60_000),
       fulfillmentType: 'dine_in',
       customerNotes: 'paso en 10 min',
       pointsRedeemed: 120,

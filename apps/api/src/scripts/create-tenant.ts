@@ -4,7 +4,7 @@
  *
  *   node apps/api/dist/scripts/create-tenant.js \
  *     --slug pollos-juan --name "Pollos Juan" --owner-email juan@pollosjuan.com \
- *     [--currency HNL] [--color "#E23B2E"] [--location "Sucursal Centro"] [--address "..."]
+ *     [--currency HNL] [--color "#E23B2E"] [--location "Branch Centro"] [--address "..."]
  *     [--plan basic|pro|chain] [--interval month|year] [--region hn-1]
  *
  * En TENANT_MODE=multi el slug ES el subdominio: el tenant queda accesible en
@@ -49,7 +49,7 @@ async function main(): Promise<void> {
       'owner-email': { type: 'string' },
       currency: { type: 'string', default: 'HNL' },
       color: { type: 'string', default: '#E23B2E' },
-      location: { type: 'string', default: 'Sucursal Principal' },
+      location: { type: 'string', default: 'Branch Principal' },
       address: { type: 'string', default: 'Por definir' },
       plan: { type: 'string', default: 'chain' },
       interval: { type: 'string', default: 'year' },

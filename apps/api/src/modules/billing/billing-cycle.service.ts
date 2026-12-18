@@ -414,7 +414,7 @@ export class BillingCycleService {
     await this.outcomes.notify(
       subscription.tenantId,
       'plan_change_scheduled',
-      `Cambio a ${next.plan.code} no aplicado: ${active} sucursales activas superan su límite`,
+      `Cambio a ${next.plan.code} no aplicado: ${active} branches activos superan su límite`,
     );
     return { plan: subscription.plan, interval: subscription.interval };
   }

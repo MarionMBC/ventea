@@ -746,7 +746,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       const unlinked = locations.filter((l) => l.isActive && !l.squareLocationId);
       if (unlinked.length > 1) {
         throw new SquareCatalogError(
-          `Hay ${unlinked.length} sucursales activas sin vincular a Square: vincula a mano la que ` +
+          `Hay ${unlinked.length} branches activos sin vincular a Square: vincula a mano el que ` +
             `corresponde a la location ${location.squareLocationId} (ver docs/square-integration.md)`,
           'SQUARE_LOCATIONS_UNLINKED',
           { count: unlinked.length },
@@ -772,7 +772,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       if (!hasCoordinates) {
         throw new SquareCatalogError(
           `La location ${location.squareLocationId} de Square no tiene coordenadas: crea la ` +
-            'sucursal en el panel y vincúlala a mano (ver docs/square-integration.md)',
+            'branch en el panel y vincúlalo a mano (ver docs/square-integration.md)',
           'SQUARE_LOCATION_NO_COORDINATES',
         );
       }

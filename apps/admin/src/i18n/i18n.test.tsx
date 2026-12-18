@@ -191,8 +191,8 @@ describe('describeError', () => {
   });
 
   it('en español se muestra el motivo exacto de la API', () => {
-    expect(describeError(api(409, 'El plan Básico permite 1 sucursal'), es)).toBe(
-      'El plan Básico permite 1 sucursal',
+    expect(describeError(api(409, 'El plan Básico permite 1 branch'), es)).toBe(
+      'El plan Básico permite 1 branch',
     );
   });
 
@@ -219,7 +219,7 @@ describe('describeError', () => {
   it('plan_limit: traducido con el plan y el tope, no el texto genérico', () => {
     const locations = new ApiError(
       403,
-      'El plan Básico permite hasta 1 sucursal activa',
+      'El plan Básico permite hasta 1 branch activo',
       undefined,
       'plan_limit',
       {
@@ -233,7 +233,7 @@ describe('describeError', () => {
       'Your Basic plan allows 1 active location. Upgrade your plan to add more.',
     );
     expect(describeError(locations, es)).toBe(
-      'Tu plan Básico permite 1 sucursal activa. Sube de plan para agregar más.',
+      'Tu plan Básico permite 1 branch activo. Sube de plan para agregar más.',
     );
     const app = new ApiError(403, 'x', undefined, 'plan_limit', {
       resource: 'branded_app',

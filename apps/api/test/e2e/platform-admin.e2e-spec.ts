@@ -406,7 +406,7 @@ describe('API de plataforma y suspensión (AC5, AC6)', () => {
         await prisma.location.create({
           data: {
             tenantId: chain.id,
-            name: `Sucursal ${i}`,
+            name: `Branch ${i}`,
             address: 'x',
             latitude: 0,
             longitude: 0,
@@ -414,7 +414,7 @@ describe('API de plataforma y suspensión (AC5, AC6)', () => {
         });
       }
       const blocked = await changePlan({ planCode: 'basic' }).expect(409);
-      expect(blocked.body.message).toContain('4 sucursales activas');
+      expect(blocked.body.message).toContain('4 branches activos');
       // Código estable para que el panel lo traduzca (TASK-017).
       expect(blocked.body).toMatchObject({
         code: 'plan_limit',
@@ -438,7 +438,7 @@ describe('API de plataforma y suspensión (AC5, AC6)', () => {
 
       await expect(limits.assertCanAddLocation(basic.id)).rejects.toThrow(ForbiddenException);
       await expect(limits.assertCanAddLocation(basic.id)).rejects.toThrow(
-        'El plan Básico permite hasta 1 sucursal activa',
+        'El plan Básico permite hasta 1 branch activo',
       );
 
       // Sin sucursales activas, la primera sí entra.

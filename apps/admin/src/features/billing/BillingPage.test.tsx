@@ -212,7 +212,7 @@ describe('Facturación del dueño', () => {
     api.setOverride((req) => {
       if (req.path === '/api/platform/plans') return json(PLANS);
       if (req.path === '/api/billing/change-plan')
-        return apiError(409, 'Tienes 2 sucursales activas y el plan Básico permite 1');
+        return apiError(409, 'Tienes 2 branches activos y el plan Básico permite 1');
       return undefined;
     });
     fireEvent.change(within(dialog).getByLabelText('Plan'), { target: { value: 'basic' } });
