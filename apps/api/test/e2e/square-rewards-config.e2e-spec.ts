@@ -1,4 +1,5 @@
-import type { INestApplication } from '@nestjs/common';
+import { jest } from '@jest/globals';
+import { Logger, type INestApplication } from '@nestjs/common';
 import type { PrismaClient } from '@prisma/client';
 import {
   publicMenuSchema,
@@ -8,6 +9,7 @@ import {
 } from '@ventea/shared';
 import request from 'supertest';
 
+import { importMenu } from '@/modules/catalog/menu-import';
 import type { SquareItem } from '@/modules/square/square-catalog';
 import type { SquareSyncResult } from '@/modules/square/square-sync.service';
 
@@ -154,10 +156,53 @@ describe('Puntos configurados en Square (TASK-048)', () => {
     });
   });
 
-  it('un cambio de precio en Square llega en el próximo sync', async () => {
+  it('el import de menú no pisa lo que manda Square', async () => {
+    await importMenu(prisma, tenant.slug, {
+      rewardProgram: {
+        isEnabled: true,
+        pointsPerCurrencyUnit: 7,
+        redemptionValueCents: 4,
+        minPointsToRedeem: 8,
+        signupBonusPoints: 2,
+        qrScanPoints: 2,
+      },
+      categories: [{ name: 'Wings', items: [{ name: 'Wing', basePriceCents: 100 }] }],
+    });
+    expect((await overview()).program).toMatchObject({
+      pointsPerCurrencyUnit: 2.5,
+      signupBonusPoints: 75,
+      qrScanPoints: 30,
+      redemptionValueCents: 4,
+      minPointsToRedeem: 8,
+    });
+  });
+
+  it('con el QR en 0 en Square, la pantalla del QR apunta al ítem de Square', async () => {
+    addRewardsItem({ signup: 7500, perDollar: 250, qr: 0 });
+    await sync();
+    const qr = (await as('get', '/api/staff/rewards/qr').expect(200)).body as RewardQr;
+    expect(qr).toEqual({ enabled: false, squareItemName: 'App Rewards' });
+  });
+
+  it('un cambio de precio en Square llega en el próximo sync y queda en el log (antes→después)', async () => {
+    const log = jest.spyOn(Logger.prototype, 'log');
     addRewardsItem({ signup: 7500, perDollar: 250, qr: 4000 });
     expect((await sync()).rewards).toEqual({ source: 'square', updated: true });
     expect((await overview()).program.qrScanPoints).toBe(40);
+    expect(log).toHaveBeenCalledWith(
+      `Puntos de la marca ${tenant.id} cambiados desde Square: qrScanPoints 0→40`,
+    );
+    log.mockRestore();
+  });
+
+  it('un ítem que no está en la location configurada no cuenta', async () => {
+    const item = square.objects.find((o) => o.id === 'APP_REWARDS') as SquareItem;
+    item.present_at_all_locations = false;
+    item.present_at_location_ids = ['OTRA_LOCATION'];
+    expect((await sync()).rewards).toEqual({ source: 'panel', updated: true });
+    item.present_at_all_locations = true;
+    item.present_at_location_ids = [];
+    expect((await sync()).rewards).toEqual({ source: 'square', updated: true });
   });
 
   it('sin el ítem vuelve a mandar el panel, con los últimos valores', async () => {

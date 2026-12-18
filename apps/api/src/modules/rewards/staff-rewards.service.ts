@@ -166,20 +166,21 @@ export class StaffRewardsService {
   }
 
   async updateProgram(tenantId: string, input: UpdateRewardProgramInput): Promise<StaffRewards> {
-    const current = await this.prisma.rewardProgram.findFirst({
-      where: { tenantId },
-      select: { configSource: true },
-    });
-    // TASK-048: con la configuración en Square, esos tres valores los manda el sync.
+    // TASK-048: con la configuración en Square (`configSource = square`), registro, puntos por $1
+    // y QR los manda el sync. Se escriben con un UPDATE condicionado a `configSource = 'panel'`,
+    // que Postgres reevalúa tras el lock de la fila: si un sync pasa a Square a la vez, gana Square
+    // (leer el origen antes y escribir después dejaba una carrera).
     const { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints, ...rest } = input;
-    const data =
-      current?.configSource === 'square'
-        ? rest
-        : { ...rest, signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints };
-    await this.prisma.rewardProgram.upsert({
-      where: { tenantId },
-      create: { tenantId, ...input },
-      update: data,
+    await this.prisma.$transaction(async (tx) => {
+      await tx.rewardProgram.upsert({
+        where: { tenantId },
+        create: { tenantId, ...input },
+        update: rest,
+      });
+      await tx.rewardProgram.updateMany({
+        where: { tenantId, configSource: 'panel' },
+        data: { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints },
+      });
     });
     return this.overview(tenantId);
   }

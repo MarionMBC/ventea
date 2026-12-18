@@ -1,8 +1,8 @@
-import { REWARDS_MAX_POINTS } from '@ventea/shared';
+import { REWARDS_MAX_POINTS, REWARDS_QR_MAX_POINTS } from '@ventea/shared';
 
 import type { PrismaDb } from '@/prisma/prisma.client';
 
-import type { CatalogObject, SquareItem } from './square-catalog';
+import { presentAt, priceAt, type CatalogObject, type SquareItem } from './square-catalog';
 
 /**
  * Parámetros de puntos editados en Square (TASK-048). Carolina no tiene Square Loyalty y Square no
@@ -14,6 +14,7 @@ import type { CatalogObject, SquareItem } from './square-catalog';
  * - «QR scan» → $25.00 = 25 puntos por escanear el QR del mostrador (una vez por día).
  *
  * El saldo sigue en Ventea. El ítem no entra al menú. Una variación que falta no cambia ese valor.
+ * Quien edita el catálogo de Square fija los puntos: el sync deja en el log cada cambio.
  */
 export interface SquareRewardsConfig {
   itemId: string;
@@ -22,8 +23,12 @@ export interface SquareRewardsConfig {
   qrScanPoints?: number;
 }
 
-/** Tope de puntos por $1 (el mismo que acepta el panel). */
+/** Topes (los mismos que acepta el panel). */
 const MAX_POINTS_PER_UNIT = 1000;
+const MAX_POINTS: Record<Exclude<Field, 'pointsPerCurrencyUnit'>, number> = {
+  signupBonusPoints: REWARDS_MAX_POINTS,
+  qrScanPoints: REWARDS_QR_MAX_POINTS,
+};
 
 const normalize = (value: unknown): string =>
   typeof value === 'string'
@@ -51,22 +56,33 @@ export function rewardsField(variationName: unknown): Field | null {
 }
 
 /**
- * Lee el ítem de configuración del catálogo. `null` = no existe (o está archivado): los puntos
- * vuelven a editarse en el panel. Precio variable o sin precio = esa variación se ignora.
+ * Lee el ítem de configuración del catálogo: el primero con ese nombre que no esté archivado y
+ * esté presente en la location configurada (`SQUARE_LOCATION_ID`). `null` = no hay: los puntos
+ * vuelven a editarse en el panel. Precio de cada variación: el override de esa location si
+ * tiene, si no el general. Precio variable, sin precio o variación ausente en la location = esa
+ * variación se ignora.
  */
 export function readRewardsConfig(
   objects: CatalogObject[],
   itemName: string,
+  locationId: string,
 ): SquareRewardsConfig | null {
-  const item = objects.find((object) => isRewardsItem(object, itemName)) as SquareItem | undefined;
-  if (!item?.id || item.item_data?.is_archived) return null;
+  const item = objects.find(
+    (object) =>
+      isRewardsItem(object, itemName) &&
+      !(object as SquareItem).item_data?.is_archived &&
+      presentAt(object as SquareItem, locationId),
+  ) as SquareItem | undefined;
+  if (!item?.id) return null;
 
   const config: SquareRewardsConfig = { itemId: item.id };
   for (const variation of item.item_data?.variations ?? []) {
     const data = variation.item_variation_data;
-    if (variation.is_deleted || !data || data.pricing_type === 'VARIABLE_PRICING') continue;
+    if (!presentAt(variation, locationId) || !data || data.pricing_type === 'VARIABLE_PRICING') {
+      continue;
+    }
     const field = rewardsField(data.name);
-    const cents = data.price_money?.amount;
+    const cents = priceAt(data.price_money, data.location_overrides, locationId);
     if (!field || field in config || typeof cents !== 'number' || !Number.isInteger(cents)) {
       continue;
     }
@@ -74,10 +90,17 @@ export function readRewardsConfig(
     if (field === 'pointsPerCurrencyUnit') {
       config.pointsPerCurrencyUnit = Math.min(cents / 100, MAX_POINTS_PER_UNIT);
     } else {
-      config[field] = Math.min(Math.floor(cents / 100), REWARDS_MAX_POINTS);
+      config[field] = Math.min(Math.floor(cents / 100), MAX_POINTS[field]);
     }
   }
   return config;
+}
+
+/** Resultado de aplicar el ítem: `changes` = «campo antes→después» de lo que cambió (para el log). */
+export interface AppliedRewardsConfig {
+  source: 'panel' | 'square';
+  updated: boolean;
+  changes: string[];
 }
 
 /**
@@ -89,7 +112,7 @@ export async function applyRewardsConfig(
   db: PrismaDb,
   tenantId: string,
   config: SquareRewardsConfig | null,
-): Promise<{ source: 'panel' | 'square'; updated: boolean }> {
+): Promise<AppliedRewardsConfig> {
   const current = await db.rewardProgram.findFirst({
     where: { tenantId },
     select: {
@@ -100,21 +123,21 @@ export async function applyRewardsConfig(
     },
   });
   if (!config) {
-    if (current?.configSource !== 'square') return { source: 'panel', updated: false };
+    if (current?.configSource !== 'square') return { source: 'panel', updated: false, changes: [] };
     await db.rewardProgram.update({ where: { tenantId }, data: { configSource: 'panel' } });
-    return { source: 'panel', updated: true };
+    return { source: 'panel', updated: true, changes: ['configSource square→panel'] };
   }
 
   const { itemId: _itemId, ...values } = config;
   const data = { configSource: 'square' as const, ...values };
+  const changes = (Object.keys(data) as (keyof typeof data)[])
+    .filter((key) => current?.[key] !== data[key])
+    .map((key) => `${key} ${current ? String(current[key]) : '—'}→${String(data[key])}`);
   if (!current) {
     // Programa nuevo apagado: el dueño lo activa en el panel cuando quiera.
     await db.rewardProgram.create({ data: { tenantId, ...data } });
-    return { source: 'square', updated: true };
+    return { source: 'square', updated: true, changes };
   }
-  const changed = (Object.keys(data) as (keyof typeof data)[]).some(
-    (key) => current[key] !== data[key],
-  );
-  if (changed) await db.rewardProgram.update({ where: { tenantId }, data });
-  return { source: 'square', updated: changed };
+  if (changes.length > 0) await db.rewardProgram.update({ where: { tenantId }, data });
+  return { source: 'square', updated: changes.length > 0, changes };
 }

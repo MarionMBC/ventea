@@ -261,7 +261,11 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       this.square.retrieveLocation(this.settings.locationId),
     ]);
     // TASK-048: el ítem de configuración de puntos se lee aparte y nunca entra al menú.
-    const rewardsConfig = readRewardsConfig(catalog, this.settings.rewardsItemName);
+    const rewardsConfig = readRewardsConfig(
+      catalog,
+      this.settings.rewardsItemName,
+      this.settings.locationId,
+    );
     const objects = catalog.filter((o) => !isRewardsItem(o, this.settings.rewardsItemName));
     const linkedCategories = await this.prisma.menuCategory.findMany({
       where: { tenantId: tenant.id, deletedAt: null, squareId: { not: null } },
@@ -291,11 +295,14 @@ export class SquareSyncService implements BeforeApplicationShutdown {
     const images = await this.importImages(tenant.id, menu, dryRun, result, panelPhotos);
 
     let replacedImages: (string | null)[];
+    let rewardChanges: string[] = [];
     try {
       replacedImages = await this.prisma.$transaction(
         async (tx) => {
           const replaced = await this.apply(tx, tenant.id, menu, location, images, result);
-          result.rewards = await applyRewardsConfig(tx, tenant.id, rewardsConfig);
+          const applied = await applyRewardsConfig(tx, tenant.id, rewardsConfig);
+          result.rewards = { source: applied.source, updated: applied.updated };
+          rewardChanges = applied.changes;
           result.changes =
             (result.rewards.updated ? 1 : 0) +
             total(result.categories) +
@@ -317,6 +324,12 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         [...images.values()].filter((image) => image.created).map((image) => image.imageUrl),
       );
       throw error;
+    }
+    // TASK-048: quien edita el catálogo de Square fija los puntos; cada cambio queda en el log.
+    if (rewardChanges.length > 0) {
+      this.logger.log(
+        `Puntos de la marca ${tenant.id} cambiados desde Square: ${rewardChanges.join(', ')}`,
+      );
     }
     // Después del commit: las fotos viejas que nadie usa se borran (como al editar desde el panel).
     await this.media.releaseUnused(tenant.id, replacedImages);
