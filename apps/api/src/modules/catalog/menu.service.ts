@@ -30,7 +30,7 @@ export class MenuService {
       orderBy: [{ acceptsOrders: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }],
       select: { id: true },
     });
-    if (!location) throw new NotFoundException('Sucursal no encontrada');
+    if (!location) throw new NotFoundException('Branch no encontrado');
 
     const [tenant, categories] = await Promise.all([
       this.prisma.tenant.findUnique({ where: { id: tenantId }, select: { currency: true } }),

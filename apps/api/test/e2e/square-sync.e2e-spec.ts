@@ -76,7 +76,7 @@ describe('Sync de catálogo Square → Ventea (TASK-037)', () => {
       await prisma.location.create({
         data: {
           tenantId: tenant.id,
-          name: 'Sucursal vieja',
+          name: 'Branch vieja',
           address: 'Calle 2',
           latitude: 1,
           longitude: 1,

@@ -28,14 +28,14 @@ describe('HttpExceptionFilter', () => {
   it('límite de plan: pasa code y limit para que el cliente traduzca', () => {
     const body = bodyOf(
       new ForbiddenException({
-        message: 'El plan Básico permite hasta 1 sucursal activa',
+        message: 'El plan Básico permite hasta 1 branch activo',
         code: 'plan_limit',
         limit: { resource: 'locations', plan: 'basic', planName: 'Básico', max: 1 },
       }),
     );
     expect(body).toEqual({
       statusCode: 403,
-      message: 'El plan Básico permite hasta 1 sucursal activa',
+      message: 'El plan Básico permite hasta 1 branch activo',
       error: 'Forbidden',
       code: 'plan_limit',
       limit: { resource: 'locations', plan: 'basic', planName: 'Básico', max: 1 },

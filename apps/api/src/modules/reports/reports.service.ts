@@ -91,7 +91,7 @@ export class ReportsService {
     if (!tenant) throw new NotFoundException('Tenant no encontrado');
     const locationId = query.locationId ?? null;
     if (locationId && !locations.some((location) => location.id === locationId)) {
-      throw new NotFoundException('Sucursal no encontrada');
+      throw new NotFoundException('Branch no encontrado');
     }
 
     const tz = await this.pgTimeZone(tenant.timezone);
