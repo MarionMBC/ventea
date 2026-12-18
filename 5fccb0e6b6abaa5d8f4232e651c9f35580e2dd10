@@ -1,0 +1,3 @@
+Ledger TASK-052: rama agentic/TASK-052-2026-12-17-carolina-toda-la-configuraci-n-de-puntos @ 22c3e12 · main antes del merge: 910fc88
+revertir: git revert -m 1 5fccb0e · re-aplicar tras revertir: git revert <hash-del-revert>
+artifact: https://claude.ai/artifact/UtSc2aLR4T7rtc1ydtQAbV
