@@ -41,7 +41,17 @@ export class AuthController {
     private readonly social: SocialAuthService,
   ) {}
 
+  /**
+   * Registro y login son públicos: tope generoso por IP (IPv6 por /64) contra el abuso y la
+   * enumeración de cuentas (409 del registro), sin molestar a un local con Wi-Fi compartido.
+   */
   @Post('register')
+  @RateLimit({
+    bucket: 'auth-register',
+    envKey: 'AUTH_REGISTER_RATE_LIMIT_PER_HOUR',
+    defaultPerHour: 60,
+  })
+  @UseGuards(RateLimitGuard)
   register(
     @CurrentTenant() tenant: TenantContext,
     @Body(new ZodValidationPipe(registerSchema)) input: RegisterInput,
@@ -51,14 +61,24 @@ export class AuthController {
 
   /**
    * Checkout como invitado (TASK-047): misma respuesta que el registro, con
-   * `customer.isGuest = true`. Pública y sin contraseña: tope por IP (cada alta es una fila).
+   * `customer.isGuest = true`. Pública y sin contraseña: cada alta es una fila, así que tope
+   * por IP (IPv6 por /64; holgado para el Wi-Fi del local o un CGNAT) y otro por marca, que
+   * acota lo que crea quien rota IPs.
    */
   @Post('guest')
-  @RateLimit({
-    bucket: 'auth-guest',
-    envKey: 'AUTH_GUEST_RATE_LIMIT_PER_HOUR',
-    defaultPerHour: 20,
-  })
+  @RateLimit(
+    {
+      bucket: 'auth-guest',
+      envKey: 'AUTH_GUEST_RATE_LIMIT_PER_HOUR',
+      defaultPerHour: 60,
+    },
+    {
+      bucket: 'auth-guest-tenant',
+      envKey: 'AUTH_GUEST_TENANT_RATE_LIMIT_PER_HOUR',
+      defaultPerHour: 500,
+      key: 'tenant',
+    },
+  )
   @UseGuards(RateLimitGuard)
   guest(
     @CurrentTenant() tenant: TenantContext,
@@ -69,6 +89,12 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @RateLimit({
+    bucket: 'auth-login',
+    envKey: 'AUTH_LOGIN_RATE_LIMIT_PER_HOUR',
+    defaultPerHour: 120,
+  })
+  @UseGuards(RateLimitGuard)
   login(
     @CurrentTenant() tenant: TenantContext,
     @Body(new ZodValidationPipe(loginSchema)) input: LoginInput,

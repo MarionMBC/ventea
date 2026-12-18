@@ -124,6 +124,7 @@ export const OrdersPage = () => {
           onBack={() => navigate('/home')}
           onTrack={(orderId) => navigate(`/orders/${orderId}`)}
           onOpenMenu={() => navigate('/menu')}
+          onOpenCart={() => navigate('/cart')}
           onSignIn={() => navigate(loginPath('/orders'))}
         />
       </RequireAuth>
@@ -140,6 +141,7 @@ export const OrderTrackingPage = () => {
         <OrderTrackingScreen
           orderId={orderId}
           onBack={() => navigate('/orders')}
+          onOpenCart={() => navigate('/cart')}
           onSignIn={() => navigate(loginPath(`/orders/${orderId ?? ''}`))}
         />
       </RequireAuth>

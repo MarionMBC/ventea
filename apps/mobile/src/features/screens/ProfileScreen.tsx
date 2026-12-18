@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../api/client';
-import { getMe, getRewardBalance, getRewardLedger, getTenant } from '../../api/endpoints';
+import {
+  getMe,
+  getRewardBalance,
+  getRewardLedger,
+  getTenant,
+  listOrders,
+} from '../../api/endpoints';
 import type { RewardCatalogEntry, RewardLedgerEntry, RewardLedgerReason } from '../../api/types';
 import { useBrand } from '../../brand/useBrand';
 import { InlineAlert } from '../../components/feedback/InlineAlert';
@@ -14,6 +20,7 @@ import { formatDate, intlLocale, t } from '../../i18n';
 import type { MessageKey } from '../../i18n';
 import { useAuth } from '../auth/authContext';
 import { fromCents } from '../menu/pricing';
+import { isActiveOrder } from '../orders/mapOrder';
 import { useResource } from '../useResource';
 import { ScreenShell } from './ScreenShell';
 import { RetryState, SignInState } from './ScreenStates';
@@ -37,6 +44,13 @@ export interface ProfileScreenProps {
 
 /** Account deletion (App Store 5.1.1(v)): asked inline, then one call to the API. */
 type DeleteState = { step: 'idle' } | { step: 'confirm'; error?: string } | { step: 'deleting' };
+
+/**
+ * A guest (TASK-047) who creates an account or signs out leaves the guest session for good: the
+ * device moves to the new account (or to none) and stops following the guest's orders and their
+ * «ready» push. With an order in progress (or orders not known yet) the step is confirmed first.
+ */
+type GuestLeave = 'createAccount' | 'signOut';
 
 const LEDGER_PREVIEW = 5;
 
@@ -90,8 +104,8 @@ const initials = (name: string) =>
 /**
  * Account hub: who you are (`/api/me`), your points (`/api/rewards/*`) when
  * the brand runs a programme, then the settings list. There are no address
- * or payment entries: the platform has no delivery or online payment yet,
- * and the template never shows placeholders for features that do not exist.
+ * or payment entries: orders are pickup only and online payment happens at
+ * checkout, and the template never shows placeholders for features that do not exist.
  */
 export const ProfileScreen = ({
   onBack,
@@ -110,6 +124,11 @@ export const ProfileScreen = ({
   const [deletion, setDeletion] = useState<DeleteState>({ step: 'idle' });
   /* Sign-out waits for the API to forget this device (up to ~3 s): show it, and one tap only. */
   const [signingOut, setSigningOut] = useState(false);
+  /* The reason is fixed when the warning opens: orders arriving later must not rewrite its text. */
+  const [guestLeave, setGuestLeave] = useState<{
+    action: GuestLeave;
+    reason: 'active' | 'unknown';
+  } | null>(null);
   const me = useResource((signal) => getMe(signal), [], { enabled: isAuthenticated });
   const tenant = useResource((signal) => getTenant(signal), [], { enabled: isAuthenticated });
   /* Guests (TASK-047) are outside the points programme: no balance, no rewards. */
@@ -123,6 +142,13 @@ export const ProfileScreen = ({
   const ledger = useResource((signal) => getRewardLedger(signal), [pointsEnabled], {
     enabled: isAuthenticated && pointsEnabled,
   });
+  /* Only a guest's orders matter here: whether leaving the session drops one in progress. */
+  const guestOrders = useResource((signal) => listOrders(signal), [isGuest], {
+    enabled: isAuthenticated && isGuest,
+  });
+  /* Unknown (loading or failed) counts as active: asking once too often beats losing an order. */
+  const guestHasActiveOrder =
+    isGuest && (guestOrders.data ? guestOrders.data.some(isActiveOrder) : true);
 
   /* Keep the cached customer in step with the API (name changed elsewhere). */
   useEffect(() => {
@@ -130,6 +156,31 @@ export const ProfileScreen = ({
   }, [me.data, updateCustomer]);
 
   const header = <BackHeader title={t('profile.title')} onBack={onBack} />;
+
+  const runSignOut = () => {
+    if (signingOut) return;
+    setGuestLeave(null);
+    setSigningOut(true);
+    void signOut()
+      .then(() => onSignedOut?.())
+      .finally(() => setSigningOut(false));
+  };
+
+  const leaveGuest = (action: GuestLeave) => {
+    if (action === 'signOut') {
+      runSignOut();
+      return;
+    }
+    setGuestLeave(null);
+    onCreateAccount?.();
+  };
+
+  /* Asks first only for a guest with an order in progress; anyone else goes straight on. */
+  const requestLeave = (action: GuestLeave) => {
+    if (guestHasActiveOrder)
+      setGuestLeave({ action, reason: guestOrders.data ? 'active' : 'unknown' });
+    else leaveGuest(action);
+  };
 
   const confirmDelete = () => {
     if (deletion.step === 'deleting') return;
@@ -186,16 +237,29 @@ export const ProfileScreen = ({
         </div>
 
         {isGuest && (
-          <InlineAlert
-            tone="info"
-            title={t('profile.guest.title')}
-            action={
-              <Button variant="primary" size="sm" onClick={onCreateAccount}>
+          <InlineAlert tone="info" title={t('profile.guest.title')}>
+            {t('profile.guest.description')}
+            <span className="vt-row" style={{ marginTop: 'var(--vt-space-2)' }}>
+              <Button variant="primary" size="sm" onClick={() => requestLeave('createAccount')}>
                 {t('auth.createAccount')}
               </Button>
-            }
-          >
-            {t('profile.guest.description')}
+            </span>
+          </InlineAlert>
+        )}
+
+        {guestLeave && (
+          <InlineAlert tone="warning" title={t('profile.guest.leaveTitle')}>
+            {guestLeave.reason === 'active'
+              ? t('profile.guest.leaveActive')
+              : t('profile.guest.leaveUnknown')}
+            <span className="vt-row" style={{ marginTop: 'var(--vt-space-2)' }}>
+              <Button variant="primary" size="sm" onClick={() => leaveGuest(guestLeave.action)}>
+                {guestLeave.action === 'signOut' ? t('profile.signOut') : t('auth.createAccount')}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setGuestLeave(null)}>
+                {t('profile.guest.stay')}
+              </Button>
+            </span>
           </InlineAlert>
         )}
 
@@ -301,13 +365,7 @@ export const ProfileScreen = ({
               icon: 'logOutOutline',
               danger: true,
               loading: signingOut,
-              onSelect: () => {
-                if (signingOut) return;
-                setSigningOut(true);
-                void signOut()
-                  .then(() => onSignedOut?.())
-                  .finally(() => setSigningOut(false));
-              },
+              onSelect: () => requestLeave('signOut'),
             },
             {
               id: 'delete',

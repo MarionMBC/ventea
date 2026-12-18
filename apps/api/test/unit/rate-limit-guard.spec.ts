@@ -4,6 +4,7 @@ import type { Reflector } from '@nestjs/core';
 
 import { TENANT_REQUEST_KEY } from '@/common/tenant.context';
 import {
+  ipRateLimitKey,
   RateLimitGuard,
   RateLimitStore,
   type RateLimitOptions,
@@ -77,5 +78,35 @@ describe('RateLimitGuard con varias reglas', () => {
     expect(guard.canActivate(contextFrom('4.4.4.4'))).toBe(true);
     expect(() => guard.canActivate(contextFrom('4.4.4.4'))).toThrow(HttpException);
     expect(Number(headers['Retry-After'])).toBeGreaterThan(23 * 60 * 60);
+  });
+});
+
+describe('ipRateLimitKey (TASK-047)', () => {
+  it.each([
+    ['203.0.113.7', '203.0.113.7'],
+    ['::ffff:203.0.113.7', '203.0.113.7'],
+    ['::FFFF:127.0.0.1', '127.0.0.1'],
+    ['2001:db8:abcd:12::1', '2001:db8:abcd:12::/64'],
+    ['2001:0DB8:ABCD:0012:ffff:1:2:3', '2001:db8:abcd:12::/64'],
+    ['2001:db8::1', '2001:db8:0:0::/64'],
+    ['::1', '0:0:0:0::/64'],
+    ['fe80::1%eth0', 'fe80:0:0:0::/64'],
+    ['64:ff9b::198.51.100.1', '64:ff9b:0:0::/64'],
+    ['unknown', 'unknown'],
+  ])('%s → %s', (ip, key) => {
+    expect(ipRateLimitKey(ip)).toBe(key);
+  });
+
+  it('dos direcciones del mismo /64 comparten cupo; otro /64 no', () => {
+    const guard = guardWith([{ bucket: 'by-ip', envKey: 'IP_LIMIT', defaultPerHour: 1 }]);
+    expect(passes(guard, '2001:db8:1:2::a')).toBe(true);
+    expect(passes(guard, '2001:db8:1:2:ffff::b')).toBe(false);
+    expect(passes(guard, '2001:db8:1:3::a')).toBe(true);
+  });
+
+  it('una IPv4 y su forma mapeada en IPv6 son la misma conexión', () => {
+    const guard = guardWith([{ bucket: 'by-ip', envKey: 'IP_LIMIT', defaultPerHour: 1 }]);
+    expect(passes(guard, '198.51.100.9')).toBe(true);
+    expect(passes(guard, '::ffff:198.51.100.9')).toBe(false);
   });
 });

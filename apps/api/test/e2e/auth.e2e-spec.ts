@@ -199,6 +199,46 @@ describe('Auth (AC1, AC2)', () => {
     });
   });
 
+  describe('rate limit de registro y login por IP (TASK-047)', () => {
+    async function withLimit(envKey: string, run: () => Promise<void>): Promise<void> {
+      const previous = process.env[envKey];
+      process.env[envKey] = '1';
+      try {
+        await run();
+      } finally {
+        process.env[envKey] = previous;
+      }
+    }
+
+    it('registro: pasado el tope por IP → 429 con Retry-After, y no gasta el del login', async () => {
+      await withLimit('AUTH_REGISTER_RATE_LIMIT_PER_HOUR', async () => {
+        // Los tests de arriba ya registraron desde esta IP en la ventana de la hora.
+        const response = await http()
+          .post('/api/auth/register')
+          .set('X-Tenant-Slug', tenantX.slug)
+          .send({ email: 'tope.reg@example.com', password: CUSTOMER_PASSWORD, firstName: 'Ana' })
+          .expect(429);
+        expect(Number(response.headers['retry-after'])).toBeGreaterThan(0);
+        expect(await prisma.customer.count({ where: { email: 'tope.reg@example.com' } })).toBe(0);
+      });
+      await http()
+        .post('/api/auth/login')
+        .set('X-Tenant-Slug', tenantX.slug)
+        .send({ email: 'ana.reg@example.com', password: CUSTOMER_PASSWORD })
+        .expect(200);
+    });
+
+    it('login: pasado el tope por IP → 429 aun con la clave correcta', async () => {
+      await withLimit('AUTH_LOGIN_RATE_LIMIT_PER_HOUR', async () => {
+        await http()
+          .post('/api/auth/login')
+          .set('X-Tenant-Slug', tenantX.slug)
+          .send({ email: 'ana.reg@example.com', password: CUSTOMER_PASSWORD })
+          .expect(429);
+      });
+    });
+  });
+
   describe('AC2 — un token del tenant X no sirve en el tenant Y', () => {
     it('access token de cliente de X da 401 en Y', async () => {
       const session = await registerCustomer(app, tenantX.slug);

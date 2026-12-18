@@ -1,9 +1,9 @@
 /// <reference types="vitest/config" />
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
-import { defineConfig } from 'vite';
+import { defineConfig, normalizePath } from 'vite';
 import { parseBrandConfig } from './src/brand/brandConfig.ts';
 
 /**
@@ -78,10 +78,44 @@ const brandHtml = (): Plugin => ({
       ),
 });
 
+/**
+ * `virtual:brand-category-images`: the build brand's category tiles (`categoryImages` of its
+ * brand file), as Vite asset URLs. Only this brand's files enter the bundle, so a white-label
+ * binary never ships another brand's artwork. A declared file that is missing fails the build.
+ */
+const CATEGORY_IMAGES_ID = 'virtual:brand-category-images';
+const brandAssetsDir = path.resolve(import.meta.dirname, 'brands/assets', brand.tenantSlug);
+const categoryImageFiles = Object.entries(brand.categoryImages ?? {}).map(([key, file]) => {
+  const absolute = path.resolve(brandAssetsDir, file);
+  if (!absolute.startsWith(brandAssetsDir + path.sep) || !existsSync(absolute)) {
+    throw new Error(`brand config: category image "${key}" not found: ${absolute}`);
+  }
+  /* A symlink inside the brand folder must not pull in a file from elsewhere. */
+  if (!realpathSync(absolute).startsWith(realpathSync(brandAssetsDir) + path.sep)) {
+    throw new Error(`brand config: category image "${key}" points outside the brand folder`);
+  }
+  return [key, normalizePath(absolute)] as const;
+});
+const categoryImages = (): Plugin => ({
+  name: 'ventea-brand-category-images',
+  resolveId: (id) => (id === CATEGORY_IMAGES_ID ? `\0${CATEGORY_IMAGES_ID}` : undefined),
+  load: (id) => {
+    if (id !== `\0${CATEGORY_IMAGES_ID}`) return undefined;
+    const imports = categoryImageFiles.map(
+      ([, file], index) => `import image${index} from ${JSON.stringify(file)};`,
+    );
+    const entries = categoryImageFiles.map(
+      ([key], index) => `  ${JSON.stringify(key)}: image${index},`,
+    );
+    return [...imports, `export default {`, ...entries, `};`, ''].join('\n');
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), brandHtml()],
+  plugins: [react(), brandHtml(), categoryImages()],
   define: {
-    __BRAND__: JSON.stringify(brand),
+    /* Tiles go through the virtual module; the runtime brand does not need their paths. */
+    __BRAND__: JSON.stringify({ ...brand, categoryImages: undefined }),
     __APP_VERSION__: JSON.stringify(appVersion),
     /* Dedicated install of one brand (Dockerfile.web BRAND_FILE): its web serves only that brand. */
     __DEDICATED__: JSON.stringify(Boolean(process.env.VENTEA_BRAND_FILE)),

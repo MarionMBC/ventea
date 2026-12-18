@@ -271,15 +271,14 @@ Si la app anterior guardaba la sesión con otro prefijo, `legacyStoragePrefix` (
 `ventea.<slug>.*` en el primer arranque de la app nativa (en la web, nunca), sin pisar datos
 nuevos. En Carolina queda declarado aunque hoy no migre nada: es inofensivo.
 
-Dos campos opcionales más del archivo de marca (TASK-043), solo en modo `file`:
+Un campo opcional más del archivo de marca (TASK-043), solo en modo `file`:
 
 - `contactEmail`: correo del restaurante que muestran Privacy, Terms y Support (app y web
   dedicada). Sin él, `hola@ventea.tech`. Carolina: `Info@carolinahotchicken.com`, el de su web.
-- `delivery`: hasta 4 `{ "name", "url" }` (solo `https://`). El inicio muestra un botón por
-  marketplace que abre su página de la tienda en el navegador del sistema. Es solo un enlace:
-  el pedido y el pago ocurren en DoorDash / Uber Eats, nunca en la API. Carolina enlaza las
-  mismas URLs que su web (`carolina-hot-chicken-web/src/delivery.ts`): si cambian allá, cambiar
-  también aquí y sacar build nuevo.
+
+La app es solo pickup: los enlaces de delivery (DoorDash / Uber Eats) de TASK-043 se quitaron en
+TASK-049 y una clave `delivery` que quede en un archivo de marca viejo se ignora. El pago lo decide
+la instalación: con Square configurado (Carolina) siempre se cobra con Square; sin Square, en el local.
 
 ### Push en el build
 

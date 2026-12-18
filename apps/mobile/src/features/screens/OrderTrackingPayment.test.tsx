@@ -4,6 +4,7 @@ import { sessionStore } from '../../api/session';
 import type * as PaymentModule from '../../native/payment';
 import { ToastProvider } from '../../components/feedback/ToastProvider';
 import { AuthProvider } from '../auth/AuthProvider';
+import { AppStateProvider } from '../AppStateProvider';
 import { resetMenuCache } from '../menu/useMenu';
 import { OrderTrackingScreen } from './OrderTrackingScreen';
 
@@ -112,9 +113,11 @@ const mockApi = (state: { current: unknown }) => {
 const renderTracking = () =>
   render(
     <AuthProvider>
-      <ToastProvider>
-        <OrderTrackingScreen orderId={ORDER_ID} />
-      </ToastProvider>
+      <AppStateProvider>
+        <ToastProvider>
+          <OrderTrackingScreen orderId={ORDER_ID} />
+        </ToastProvider>
+      </AppStateProvider>
     </AuthProvider>,
   );
 

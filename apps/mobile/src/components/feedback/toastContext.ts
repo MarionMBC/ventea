@@ -6,6 +6,8 @@ export interface ToastRequest {
   tone?: AlertTone;
   /** Milliseconds; defaults to 2600. */
   duration?: number;
+  /** Defaults to bottom; top keeps a long toast off a screen's footer actions. */
+  position?: 'top' | 'bottom';
 }
 
 export interface ToastContextValue {

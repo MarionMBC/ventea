@@ -10,6 +10,8 @@ import {
 } from '@ventea/shared';
 import request from 'supertest';
 
+import { GuestRetention } from '@/modules/auth/guest-retention.service';
+
 import {
   createApp,
   createRawPrisma,
@@ -209,6 +211,62 @@ describe('Checkout como invitado (TASK-047)', () => {
     expect(await prisma.customer.count({ where: { id: session.customer.id } })).toBe(0);
   });
 
+  it('la base exige email de contacto a todo invitado (CHECK)', async () => {
+    await expect(
+      prisma.customer.create({
+        data: {
+          tenantId: tenant.id,
+          email: 'guest-sin-contacto@guest.invalid',
+          isGuest: true,
+          contactEmail: null,
+        },
+      }),
+    ).rejects.toThrow(/customers_guest_contact_email_check/);
+  });
+
+  it('retención: borra invitados sin pedidos de más de 30 días; deja pedidos, recientes y cuentas', async () => {
+    const DAY = 24 * 60 * 60 * 1000;
+    const now = new Date();
+    const backdate = (id: string, days: number) =>
+      prisma.customer.update({
+        where: { id },
+        data: { createdAt: new Date(now.getTime() - days * DAY) },
+      });
+
+    const abandoned = await newGuest('abandonado@example.com');
+    const withOrder = await newGuest('con-pedido@example.com');
+    await placeOrder(withOrder.accessToken);
+    const recent = await newGuest('reciente@example.com');
+    const account = await registerCustomer(app, tenant.slug, { email: 'vieja@example.com' });
+    await backdate(abandoned.customer.id, 31);
+    await backdate(withOrder.customer.id, 31);
+    await backdate(recent.customer.id, 29);
+    await backdate(account.customer.id, 365);
+
+    const retention = app.get(GuestRetention);
+    const previous = process.env.GUEST_RETENTION_DAYS;
+    process.env.GUEST_RETENTION_DAYS = '0';
+    try {
+      // `0` apaga la retención.
+      expect(await retention.run(now)).toBe(0);
+    } finally {
+      process.env.GUEST_RETENTION_DAYS = previous;
+    }
+
+    expect(await retention.run(now)).toBeGreaterThanOrEqual(1);
+    const left = await prisma.customer.findMany({
+      where: {
+        id: {
+          in: [abandoned, withOrder, recent, account].map((s) => s.customer.id),
+        },
+      },
+      select: { id: true },
+    });
+    expect(left.map((c) => c.id).sort()).toEqual(
+      [withOrder.customer.id, recent.customer.id, account.customer.id].sort(),
+    );
+  });
+
   it('rate limit por IP → 429', async () => {
     const previous = process.env.AUTH_GUEST_RATE_LIMIT_PER_HOUR;
     process.env.AUTH_GUEST_RATE_LIMIT_PER_HOUR = '1';
@@ -217,6 +275,25 @@ describe('Checkout como invitado (TASK-047)', () => {
       await guest({ firstName: 'Leo', email: 'tope@example.com' }).expect(429);
     } finally {
       process.env.AUTH_GUEST_RATE_LIMIT_PER_HOUR = previous;
+    }
+  });
+
+  it('tope por marca → 429 con cupo de IP de sobra; otra marca no se ve afectada', async () => {
+    const previous = process.env.AUTH_GUEST_TENANT_RATE_LIMIT_PER_HOUR;
+    process.env.AUTH_GUEST_TENANT_RATE_LIMIT_PER_HOUR = '1';
+    try {
+      const capped = await seedTenant(prisma, 'guest-tope-marca');
+      const fresh = await seedTenant(prisma, 'guest-tope-otra');
+      await guest({ firstName: 'Leo', email: 'marca@example.com' }, capped.slug).expect(201);
+      // El tope por IP (1000 en los e2e) sobra: frena la regla por marca.
+      const blocked = await guest(
+        { firstName: 'Leo', email: 'marca@example.com' },
+        capped.slug,
+      ).expect(429);
+      expect(blocked.body.message).toMatch(/marca/);
+      await guest({ firstName: 'Leo', email: 'marca@example.com' }, fresh.slug).expect(201);
+    } finally {
+      process.env.AUTH_GUEST_TENANT_RATE_LIMIT_PER_HOUR = previous;
     }
   });
 });

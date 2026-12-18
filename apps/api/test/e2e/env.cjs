@@ -30,8 +30,14 @@ Object.assign(process.env, {
   ORDERS_RATE_LIMIT_PER_MINUTE: '1000',
   ORDERS_REFRESH_RATE_LIMIT_PER_MINUTE: '1000',
   SQUARE_WEBHOOK_RATE_LIMIT_PER_MINUTE: '1000',
-  // Checkout como invitado (TASK-047): alta pública por IP; el test de límite lo baja en runtime.
+  // Checkout como invitado (TASK-047): alta pública por IP y por marca; registro y login por IP.
+  // Todos los e2e salen de 127.0.0.1: los tests de límite los bajan en runtime.
   AUTH_GUEST_RATE_LIMIT_PER_HOUR: '1000',
+  AUTH_GUEST_TENANT_RATE_LIMIT_PER_HOUR: '1000',
+  AUTH_REGISTER_RATE_LIMIT_PER_HOUR: '100000',
+  AUTH_LOGIN_RATE_LIMIT_PER_HOUR: '100000',
+  // Retención de invitados sin pedidos (TASK-047): la corre el test con su reloj, nunca el scheduler.
+  GUEST_RETENTION_DAYS: '',
   // Google / Apple (TASK-050): apagado. La suite que lo usa inyecta config y un JWKS local; el de
   // límite baja el tope en runtime.
   GOOGLE_CLIENT_IDS: '',

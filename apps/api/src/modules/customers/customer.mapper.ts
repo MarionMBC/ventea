@@ -22,8 +22,9 @@ export function toCustomer(row: {
 }): Customer {
   return {
     id: row.id,
-    // Invitado (TASK-047): su `email` es interno; la app muestra el de contacto.
-    email: row.isGuest && row.contactEmail ? row.contactEmail : row.email,
+    // Invitado (TASK-047): su `email` es interno (`guest-…@guest.invalid`) y nunca sale; se
+    // muestra el de contacto, que el CHECK de la migración garantiza (`?? ''` solo tipa).
+    email: row.isGuest ? (row.contactEmail ?? '') : row.email,
     firstName: row.firstName,
     lastName: row.lastName,
     phone: row.phone,
