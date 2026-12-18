@@ -573,12 +573,11 @@
     animation: fade-in 0.8s ease both;
   }
 
-  /* Pulsos que recorren los conectores: solo escritorio (en móvil, versión estática). */
-  @media (min-width: 1080px) {
-    .hero-art__flow {
-      stroke-dasharray: 0.05 0.95;
-      animation: flow 3.6s linear infinite;
-    }
+  /* Pulsos que recorren los conectores, en todos los anchos. Si el dibujo carga fuera de pantalla,
+     HeroArt rebobina y pausa todo hasta que entra (motion/holdUntilVisible.ts). */
+  .hero-art__flow {
+    stroke-dasharray: 0.05 0.95;
+    animation: flow 3.6s linear infinite;
   }
 
   /* Al salir del hero el sistema se compacta (scroll-driven, sin JS; si no hay soporte, nada). */
@@ -588,16 +587,6 @@
       animation-timeline: view();
       animation-range: exit 0% exit 90%;
     }
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) and (max-width: 1079px) {
-  .hero-art__module,
-  .hero-art__link,
-  .hero-art__node {
-    animation: fade-in 0.8s ease both;
-    animation-delay: 0.15s !important;
-    stroke-dasharray: none;
   }
 }
 
