@@ -1,5 +1,8 @@
+import { createHash } from 'node:crypto';
+
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   Logger,
@@ -26,6 +29,12 @@ import { TokenService } from './token.service';
 const UNAVAILABLE = 'Inicio de sesión con este proveedor no disponible';
 const TOKEN_INVALID = 'No se pudo verificar la cuenta del proveedor';
 const EMAIL_UNVERIFIED = 'El proveedor no confirmó tu email';
+const ACCOUNT_EXISTS = 'Ya hay una cuenta con este email. Inicia sesión con tu contraseña.';
+
+/** Dominios donde Google es el dueño del email (cuentas de consumidor). */
+const GOOGLE_CONSUMER_DOMAINS = new Set(['gmail.com', 'googlemail.com']);
+/** Mismo margen de reloj que el verificador: el nonce vive lo que el token puede ser aceptado. */
+const NONCE_SKEW_MS = 60_000;
 
 type CustomerRow = Parameters<typeof toCustomer>[0];
 
@@ -42,12 +51,33 @@ function isTrue(value: unknown): boolean {
 }
 
 /**
+ * ¿El proveedor responde por ese email lo bastante como para abrir una cuenta que ya existe?
+ * Apple solo da emails que verificó. Google marca `email_verified` también en cuentas de Google
+ * creadas con un email ajeno (otro dominio) que se verificó una vez y puede haber cambiado de dueño:
+ * fuera de gmail.com/googlemail.com solo vale si el dominio es un Workspace gestionado (`hd`).
+ */
+function providerOwnsEmail(
+  provider: SocialProvider,
+  email: string,
+  claims: IdTokenClaims,
+): boolean {
+  if (provider === 'apple') return true;
+  const domain = email.slice(email.lastIndexOf('@') + 1);
+  if (GOOGLE_CONSUMER_DOMAINS.has(domain)) return true;
+  return typeof claims.hd === 'string' && claims.hd.toLowerCase() === domain;
+}
+
+/**
  * Inicio de sesión y registro con Google / Apple (TASK-050). Orden de búsqueda:
  *
+ * 0. El nonce del pedido se consume: cada ID token entra una sola vez (un token robado no se reusa).
  * 1. Identidad ya vinculada (marca, proveedor, `sub`) → su cuenta. Apple no repite nombre y puede no
  *    repetir email: el `sub` es lo único estable.
- * 2. Email verificado por el proveedor que ya es de una cuenta de la marca → se vincula. Los
- *    invitados (TASK-047) tienen un email interno: nunca coinciden, nunca se convierten.
+ * 2. Email verificado por el proveedor que ya es de una cuenta de la marca → se vincula, solo si esa
+ *    cuenta no tiene contraseña o ya tiene el email verificado, y el proveedor responde por el email
+ *    ({@link providerOwnsEmail}). Si no → 409 `SOCIAL_ACCOUNT_EXISTS`: quien registró la cuenta con
+ *    contraseña sin probar el email podría ser un atacante esperando a la víctima (pre-hijack).
+ *    Los invitados (TASK-047) tienen un email interno: nunca coinciden, nunca se convierten.
  * 3. Si no, cuenta nueva sin contraseña, con el bono de registro como `/auth/register`.
  *
  * Sin email verificado no se vincula ni se crea: quien controle el email todavía no lo probó.
@@ -82,6 +112,7 @@ export class SocialAuthService {
     }
 
     const claims = await this.verify(provider, input);
+    await this.consumeNonce(tenant.tenantId, provider, input.nonce, claims);
     const customer = await this.findOrCreate(tenant.tenantId, provider, claims, input);
 
     const tokens = await this.tokens.issuePair({
@@ -109,6 +140,35 @@ export class SocialAuthService {
     }
   }
 
+  /**
+   * Guarda el hash del nonce hasta que el token vence; el índice único rechaza el segundo uso.
+   * De paso borra los vencidos de la marca (índice por `tenantId, expiresAt`): la tabla no crece.
+   */
+  private async consumeNonce(
+    tenantId: string,
+    provider: SocialProvider,
+    nonce: string,
+    claims: IdTokenClaims,
+  ): Promise<void> {
+    const now = new Date();
+    const exp = typeof claims.exp === 'number' ? claims.exp * 1000 : now.getTime();
+    await this.prisma.socialNonce.deleteMany({ where: { tenantId, expiresAt: { lt: now } } });
+    try {
+      await this.prisma.socialNonce.create({
+        data: {
+          tenantId,
+          provider,
+          nonceHash: createHash('sha256').update(nonce).digest('hex'),
+          expiresAt: new Date(exp + NONCE_SKEW_MS),
+        },
+      });
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+      this.logger.warn(`ID token de ${provider} rechazado: nonce ya usado`);
+      throw new UnauthorizedException({ message: TOKEN_INVALID, code: 'SOCIAL_TOKEN_INVALID' });
+    }
+  }
+
   private async findOrCreate(
     tenantId: string,
     provider: SocialProvider,
@@ -132,9 +192,25 @@ export class SocialAuthService {
       return await this.prisma.$transaction(async (tx) => {
         const existing = await tx.customer.findFirst({
           where: { tenantId, email, isGuest: false },
-          select: CUSTOMER_SELECT,
+          select: { ...CUSTOMER_SELECT, passwordHash: true, emailVerifiedAt: true },
         });
+        if (existing) {
+          const canLink =
+            (existing.passwordHash === null || existing.emailVerifiedAt !== null) &&
+            providerOwnsEmail(provider, email, claims);
+          if (!canLink) {
+            throw new ConflictException({ message: ACCOUNT_EXISTS, code: 'SOCIAL_ACCOUNT_EXISTS' });
+          }
+          if (existing.emailVerifiedAt === null) {
+            // El proveedor acaba de probar el email: queda verificado.
+            await tx.customer.updateMany({
+              where: { id: existing.id, tenantId },
+              data: { emailVerifiedAt: new Date() },
+            });
+          }
+        }
         const customer =
+          // `toCustomer` arma la respuesta solo con sus campos: `passwordHash` no sale de acá.
           existing ??
           (await tx.customer.create({
             data: {

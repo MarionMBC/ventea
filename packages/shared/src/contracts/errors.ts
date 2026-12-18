@@ -35,6 +35,8 @@ export const planLimitSchema = z.object({
  * - `SOCIAL_LOGIN_UNAVAILABLE` (404): Google/Apple no está configurado para la marca (TASK-050).
  * - `SOCIAL_TOKEN_INVALID` (401): el ID token del proveedor no pasó la verificación.
  * - `SOCIAL_EMAIL_UNVERIFIED` (400): el proveedor no dio un email verificado y no hay cuenta vinculada.
+ * - `SOCIAL_ACCOUNT_EXISTS` (409): el email es de una cuenta que no se puede vincular sola (tiene
+ *   contraseña y email sin verificar, o Google no garantiza ese dominio); entrar con la contraseña.
  */
 export const API_ERROR_CODE = [
   'plan_limit',
@@ -46,6 +48,7 @@ export const API_ERROR_CODE = [
   'SOCIAL_LOGIN_UNAVAILABLE',
   'SOCIAL_TOKEN_INVALID',
   'SOCIAL_EMAIL_UNVERIFIED',
+  'SOCIAL_ACCOUNT_EXISTS',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODE)[number];
 

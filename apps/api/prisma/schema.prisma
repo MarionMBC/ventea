@@ -71,6 +71,7 @@ model Tenant {
   modifierOptions     ModifierOption[]
   customers           Customer[]
   customerIdentities  CustomerIdentity[]
+  socialNonces        SocialNonce[]
   staff               StaffMember[]
   orders              Order[]
   rewardEntries       RewardLedgerEntry[]
@@ -665,6 +666,24 @@ model CustomerIdentity {
   @@unique([tenantId, provider, subject])
   @@index([customerId])
   @@map("customer_identities")
+}
+
+/// Nonce ya usado en un inicio de sesión con Google / Apple (TASK-050): cada ID token entra una sola
+/// vez. Se guarda el SHA-256 del nonce, no el nonce. Vence con el token (`exp` + tolerancia de
+/// reloj); los vencidos se borran al insertar.
+model SocialNonce {
+  id        String         @id @default(uuid())
+  tenantId  String
+  provider  SocialProvider
+  nonceHash String
+  expiresAt DateTime
+  createdAt DateTime       @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, provider, nonceHash])
+  @@index([tenantId, expiresAt])
+  @@map("social_nonces")
 }
 
 /// Empleado de la marca: usa el panel administrativo, no la app de cliente.
