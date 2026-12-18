@@ -45,6 +45,22 @@
   border: 0;
 }
 
+/* TASK-052: aviso de Square con la lista de variaciones del ítem. */
+.rw-program__square {
+  display: grid;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.rw-program__square p,
+.rw-program__square ul {
+  margin: 0;
+}
+
+.rw-program__square ul {
+  padding-left: 20px;
+}
+
 /* Dentro de la tarjeta la barra de guardado es una fila de acciones, no flotante. */
 .rw-program__savebar {
   position: static;

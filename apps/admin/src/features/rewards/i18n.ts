@@ -32,9 +32,18 @@ export const rewardsEn = {
   'rewards.qrPoints': 'Points for scanning the counter QR',
   'rewards.qrPointsHint': 'Once a day per customer. 0 turns the QR off. Show it from Counter QR.',
   'rewards.fromSquare':
-    'Sign-up bonus, points per {unit} and QR points come from Square: edit the item “{item}” in your Square Dashboard (each variation’s price = points). Changes arrive with the next menu sync.',
-  'rewards.squareHow':
-    'Prefer Square? Create the item “{item}” with the variations “Sign up”, “Per $1” and “QR scan”: each price becomes the points and Square takes over these values.',
+    'Points are set up in Square, item “{item}”: this card is read-only. Edit the item in your Square Dashboard; changes arrive with the next menu sync.',
+  'rewards.squareActive':
+    'The program is on while “{item}” exists, isn’t archived and is available at your location. Archive or delete it to turn the program off.',
+  'rewards.squareVariations':
+    'Its variations, each price is a value (a missing variation counts as 0):',
+  'rewards.squareVar.signup': '“Sign up”: sign-up bonus. {price} = 50 points.',
+  'rewards.squareVar.perDollar': '“Per $1”: points per $1 spent. {price} = 1.5 points.',
+  'rewards.squareVar.qr': '“QR scan”: points for the counter QR. {price} = 25 points.',
+  'rewards.squareVar.pointValue':
+    '“Point value”: value of 1 point at checkout. {price} = each point is worth {price} (up to $1.00). Without it, customers can’t pay with points.',
+  'rewards.squareVar.minRedeem':
+    '“Min redeem”: minimum points to pay with points. {price} = 100 points.',
   'rewards.example': 'Example: a {spend} order earns {points} points.',
   'rewards.rateInvalid': 'Enter a number from 0 to 1000 with up to 2 decimals.',
   'rewards.amountInvalid': 'Enter an amount, e.g. 0.05.',
@@ -145,7 +154,7 @@ export const rewardsEn = {
     'Set “Points for scanning the counter QR” in Rewards (with the program on).',
   'rewards.qr.offStaff': 'Ask the owner to turn it on in Rewards.',
   'rewards.qr.offSquareOwner':
-    'QR points come from Square: set the price of the “QR scan” variation of the item “{item}” in your Square Dashboard (and keep the program on in Rewards). It arrives with the next menu sync.',
+    'QR points come from Square: set the price of the “QR scan” variation of the item “{item}” in your Square Dashboard (the program is on while that item exists). It arrives with the next menu sync.',
   'rewards.qr.offSquareStaff': 'Ask the owner to set the QR points in Square (item “{item}”).',
   'rewards.qr.goRewards': 'Go to Rewards',
   'rewards.qr.fullscreen': 'Full screen',
@@ -184,9 +193,18 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.qrPointsHint':
     'Una vez al día por cliente. 0 apaga el QR. Muéstralo desde QR del mostrador.',
   'rewards.fromSquare':
-    'El bono de registro, los puntos por {unit} y los del QR vienen de Square: edita el ítem «{item}» en tu Dashboard de Square (el precio de cada variación = puntos). Los cambios llegan con el próximo sync del menú.',
-  'rewards.squareHow':
-    '¿Prefieres Square? Crea el ítem «{item}» con las variaciones «Sign up», «Per $1» y «QR scan»: cada precio pasa a ser los puntos y Square manda sobre estos valores.',
+    'Los puntos se configuran en Square, ítem «{item}»: esta tarjeta es de solo lectura. Edita el ítem en tu Dashboard de Square; los cambios llegan con el próximo sync del menú.',
+  'rewards.squareActive':
+    'El programa está activo mientras «{item}» exista, no esté archivado y esté disponible en tu local. Archívalo o bórralo para apagar el programa.',
+  'rewards.squareVariations':
+    'Sus variaciones, el precio de cada una es un valor (una variación que falta cuenta como 0):',
+  'rewards.squareVar.signup': '«Sign up»: bono de registro. {price} = 50 puntos.',
+  'rewards.squareVar.perDollar': '«Per $1»: puntos por cada $1 gastado. {price} = 1.5 puntos.',
+  'rewards.squareVar.qr': '«QR scan»: puntos por el QR del mostrador. {price} = 25 puntos.',
+  'rewards.squareVar.pointValue':
+    '«Point value»: valor de 1 punto al pagar. {price} = cada punto vale {price} (hasta $1.00). Sin esta variación, los clientes no pueden pagar con puntos.',
+  'rewards.squareVar.minRedeem':
+    '«Min redeem»: mínimo de puntos para pagar con puntos. {price} = 100 puntos.',
   'rewards.example': 'Ejemplo: un pedido de {spend} suma {points} puntos.',
   'rewards.rateInvalid': 'Escribe un número de 0 a 1000 con hasta 2 decimales.',
   'rewards.amountInvalid': 'Escribe un monto, p. ej. 0.05.',
@@ -298,7 +316,7 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
     'Define «Puntos por escanear el QR del mostrador» en Puntos (con el programa activo).',
   'rewards.qr.offStaff': 'Pídele al dueño que lo active en Puntos.',
   'rewards.qr.offSquareOwner':
-    'Los puntos del QR vienen de Square: pon el precio de la variación «QR scan» del ítem «{item}» en tu Dashboard de Square (y deja el programa activo en Puntos). Llega con el próximo sync del menú.',
+    'Los puntos del QR vienen de Square: pon el precio de la variación «QR scan» del ítem «{item}» en tu Dashboard de Square (el programa está activo mientras ese ítem exista). Llega con el próximo sync del menú.',
   'rewards.qr.offSquareStaff':
     'Pídele al dueño que defina los puntos del QR en Square (ítem «{item}»).',
   'rewards.qr.goRewards': 'Ir a Puntos',
