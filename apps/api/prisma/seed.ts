@@ -99,7 +99,7 @@ async function seedTenant(input: {
   });
 
   // eslint-disable-next-line no-console
-  console.log(`✓ tenant ${input.slug} (sucursal ${location.name})`);
+  console.log(`✓ tenant ${input.slug} (branch ${location.name})`);
 }
 
 async function main(): Promise<void> {
