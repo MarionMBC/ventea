@@ -33,7 +33,8 @@ export function makeOrder(overrides: Partial<StaffOrder> = {}): StaffOrder {
     totalCents: 2580,
     pointsEarned: 0,
     pointsRedeemed: 0,
-    placedAt: new Date(Date.now() - 3 * 60_000),
+    // 3 min ago, but never before local midnight: the history shows today's orders only.
+    placedAt: new Date(Math.max(Date.now() - 3 * 60_000, new Date().setHours(0, 0, 0, 0))),
     scheduledFor: null,
     customer: { firstName: 'Ana', lastName: 'Pérez', phone: '+504 9999-0000' },
     customerNotes: null,
