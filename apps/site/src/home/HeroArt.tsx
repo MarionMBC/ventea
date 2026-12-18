@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import type { Dict } from '@/i18n';
+import { holdUntilVisible } from '@/motion/holdUntilVisible';
 import { cssVars } from '@/style';
 
 interface Module {
@@ -79,10 +80,12 @@ export function HeroArt({ t }: { t: Dict }) {
     };
     hero.addEventListener('pointermove', onMove, { passive: true });
     hero.addEventListener('pointerleave', onLeave, { passive: true });
+    const stopWaiting = holdUntilVisible(svg);
     return () => {
       hero.removeEventListener('pointermove', onMove);
       hero.removeEventListener('pointerleave', onLeave);
       if (frame) cancelAnimationFrame(frame);
+      stopWaiting();
     };
   }, []);
 
