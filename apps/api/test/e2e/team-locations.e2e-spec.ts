@@ -108,7 +108,7 @@ describe('Panel: sucursales y equipo (TASK-022)', () => {
       const created = (
         await as(manager)
           .post('/api/staff/locations', {
-            name: 'Sucursal Norte',
+            name: 'Branch Norte',
             address: 'Av. Norte 45',
             phone: '+504 2222-3333',
             openingHours: [
@@ -129,7 +129,7 @@ describe('Panel: sucursales y equipo (TASK-022)', () => {
         await http().get('/api/locations').set('X-Tenant-Slug', tenant.slug).expect(200)
       ).body as Location[];
       const norte = publicList.find((l) => l.id === created.id);
-      expect(norte).toMatchObject({ name: 'Sucursal Norte', acceptsOrders: true });
+      expect(norte).toMatchObject({ name: 'Branch Norte', acceptsOrders: true });
       // Las inactivas no llegan a la app.
       expect(publicList.some((l) => l.id === tenant.inactiveLocationId)).toBe(false);
     });

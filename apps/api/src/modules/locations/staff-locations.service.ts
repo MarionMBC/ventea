@@ -31,7 +31,7 @@ const LOCATION_SELECT = {
 type LocationRow = Prisma.LocationGetPayload<{ select: typeof LOCATION_SELECT }>;
 
 const LAST_ACTIVE =
-  'La marca necesita al menos una sucursal activa: la app muestra el menú de una de ellas';
+  'La marca necesita al menos un branch activo: la app muestra el menú de una de ellas';
 
 /**
  * Sucursales desde el panel (TASK-022). Cada escritura corre en una transacción con un
@@ -92,9 +92,7 @@ export class StaffLocationsService {
         await lock(tx, tenantId);
         const current = await this.find(tx, tenantId, id);
         if (current._count.orders > 0) {
-          throw new ConflictException(
-            'La sucursal tiene pedidos: desactívela en lugar de borrarla',
-          );
+          throw new ConflictException('El branch tiene pedidos: desactívelo en lugar de borrarlo');
         }
         if (current.isActive) await assertAnotherActive(tx, tenantId, id);
         await tx.location.deleteMany({ where: { tenantId, id } });
@@ -102,7 +100,7 @@ export class StaffLocationsService {
     } catch (error) {
       // Un pedido creado entre la verificación y el borrado.
       if (isForeignKeyViolation(error)) {
-        throw new ConflictException('La sucursal tiene pedidos: desactívela en lugar de borrarla');
+        throw new ConflictException('El branch tiene pedidos: desactívelo en lugar de borrarlo');
       }
       throw error;
     }
@@ -111,7 +109,7 @@ export class StaffLocationsService {
   private async find(db: PrismaDb, tenantId: string, id: string): Promise<LocationRow> {
     const row = await db.location.findFirst({ where: { tenantId, id }, select: LOCATION_SELECT });
     // Otra marca o inexistente: el mismo 404 (no se confirma que el id exista en otra marca).
-    if (!row) throw new NotFoundException('Sucursal no encontrada');
+    if (!row) throw new NotFoundException('Branch no encontrado');
     return row;
   }
 }

@@ -34,8 +34,8 @@ export const SERVER_MESSAGES: Readonly<Record<string, MessageKey>> = {
   'Cliente no encontrado': 'error.api.customerNotFound',
   // orders
   'delivery no disponible': 'error.api.deliveryUnavailable',
-  'Sucursal no disponible': 'error.api.locationUnavailable',
-  'La sucursal no está recibiendo pedidos': 'error.api.locationNotAccepting',
+  'Branch no disponible': 'error.api.locationUnavailable',
+  'El branch no está recibiendo pedidos': 'error.api.locationNotAccepting',
   'Pedido no encontrado': 'error.api.orderNotFound',
   'El pedido ya no se puede cancelar': 'error.api.orderNotCancellable',
   'Esta marca no permite cancelar pedidos desde la app': 'error.api.cancelNotAllowed',
@@ -46,7 +46,7 @@ export const SERVER_MESSAGES: Readonly<Record<string, MessageKey>> = {
   'Saldo de puntos insuficiente': 'error.api.pointsInsufficient',
   'Crea una cuenta para sumar puntos con el QR.': 'error.api.qrGuestNotAllowed',
   // catalogue and tenant
-  'Sucursal no encontrada': 'error.api.locationNotFound',
+  'Branch no encontrado': 'error.api.locationNotFound',
   'Tenant no encontrado': 'error.api.tenantNotFound',
   'No se pudo determinar el tenant de la petición': 'error.api.tenantUnknown',
   // devices

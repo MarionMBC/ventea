@@ -72,7 +72,7 @@ async function main(): Promise<void> {
     console.log(`  opciones:   ${fmt(result.modifierOptions)}`);
     const loc = result.location;
     console.log(
-      `  sucursal:   ${loc.created ? 'creada' : loc.linked ? 'vinculada' : loc.updated ? 'actualizada' : 'sin cambios'}` +
+      `  branch:     ${loc.created ? 'creada' : loc.linked ? 'vinculada' : loc.updated ? 'actualizada' : 'sin cambios'}` +
         (loc.othersClosed ? ` · ${loc.othersClosed} otras dejan de recibir pedidos` : ''),
     );
     console.log(

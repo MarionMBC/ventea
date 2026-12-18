@@ -162,7 +162,7 @@ describe('Plataforma: planes y registro self-service (AC3)', () => {
     expect(tenant.branding?.appDisplayName).toBe('Pollos Juan');
     expect(tenant.rewardProgram).toMatchObject({ isEnabled: true, signupBonusPoints: 50 });
     expect(tenant.locations).toEqual([
-      expect.objectContaining({ name: 'Sucursal principal', isActive: true }),
+      expect.objectContaining({ name: 'Branch principal', isActive: true }),
     ]);
     expect(tenant.staff).toEqual([
       expect.objectContaining({ email: 'juan@pollosjuan.com', name: 'Juan Pérez', role: 'owner' }),

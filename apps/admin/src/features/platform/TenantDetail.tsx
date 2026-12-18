@@ -43,8 +43,8 @@ const DONE_MESSAGE: Record<DialogKind, string> = {
 export function planLimitsLabel(plan: { maxLocations: number | null; maxStaff?: number | null }) {
   const locations =
     plan.maxLocations === null
-      ? 'sucursales ilimitadas'
-      : `${plan.maxLocations} ${plan.maxLocations === 1 ? 'sucursal' : 'sucursales'}`;
+      ? 'branches ilimitados'
+      : `${plan.maxLocations} ${plan.maxLocations === 1 ? 'branch' : 'branches'}`;
   if (plan.maxStaff === undefined) return locations;
   const staff =
     plan.maxStaff === null
@@ -148,7 +148,7 @@ export function TenantDetail() {
               {tenant.createdVia === 'signup' ? 'registro' : 'script'}
             </Fact>
             <Fact label="Publicada">{tenant.isActive ? 'Sí' : 'No (desactivada)'}</Fact>
-            <Fact label="Sucursales activas">{tenant.activeLocations}</Fact>
+            <Fact label="Branches activos">{tenant.activeLocations}</Fact>
             <Fact label="Pedidos (30 días)">{tenant.ordersLast30Days}</Fact>
             <Fact label="App propia">
               <Link className="pf-link" to={`/plataforma/marcas/${tenant.slug}/app`}>
@@ -440,7 +440,7 @@ function ChangePlanDialog({
         </select>
       </label>
       <p className="pf-muted">
-        No cambia el estado ni las fechas del período. Si la marca tiene más sucursales activas que
+        No cambia el estado ni las fechas del período. Si la marca tiene más branches activos que
         las del plan nuevo, la API lo rechaza.
       </p>
     </ConfirmDialog>

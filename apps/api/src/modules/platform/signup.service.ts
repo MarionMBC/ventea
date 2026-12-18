@@ -164,7 +164,7 @@ export class SignupService {
         await tx.location.create({
           data: {
             tenantId: tenant.id,
-            name: 'Sucursal principal',
+            name: 'Branch principal',
             address: 'Por definir',
             latitude: 0,
             longitude: 0,

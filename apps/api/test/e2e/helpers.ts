@@ -139,7 +139,7 @@ export async function seedTenant(
   const location = await prisma.location.create({
     data: {
       tenantId: tenant.id,
-      name: 'Sucursal Centro',
+      name: 'Branch Centro',
       address: 'Av. Principal 123',
       latitude: -33.4,
       longitude: -70.6,
@@ -149,7 +149,7 @@ export async function seedTenant(
   const inactive = await prisma.location.create({
     data: {
       tenantId: tenant.id,
-      name: 'Sucursal Cerrada',
+      name: 'Branch Cerrada',
       address: 'Calle 1',
       latitude: 0,
       longitude: 0,
