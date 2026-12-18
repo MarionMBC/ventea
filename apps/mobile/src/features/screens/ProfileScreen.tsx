@@ -14,7 +14,9 @@ import { formatDate, intlLocale, t } from '../../i18n';
 import type { MessageKey } from '../../i18n';
 import { useAuth } from '../auth/authContext';
 import { fromCents } from '../menu/pricing';
+import { canScanQr } from '../../native/scanQr';
 import { useResource } from '../useResource';
+import { QrPointsScan } from './QrPointsScan';
 import { ScreenShell } from './ScreenShell';
 import { RetryState, SignInState } from './ScreenStates';
 import './screens.css';
@@ -44,6 +46,7 @@ const reasonKeys: Record<RewardLedgerReason, MessageKey> = {
   manual_adjustment: 'points.reason.adjustment',
   expiration: 'points.reason.expiration',
   signup_bonus: 'points.reason.signup',
+  qr_scan: 'points.reason.qr',
 };
 
 /* A reward redeemed at the counter (TASK-023) has no order; its note is the reward's name. */
@@ -112,6 +115,7 @@ export const ProfileScreen = ({
   const pointsEnabled = tenant.data?.rewardProgram.isEnabled === true;
   const rewards = pointsEnabled ? (tenant.data?.rewards ?? []) : [];
   const rate = tenant.data?.rewardProgram.pointsPerCurrencyUnit ?? 0;
+  const qrPoints = pointsEnabled ? (tenant.data?.rewardProgram.qrScanPoints ?? 0) : 0;
   const balance = useResource((signal) => getRewardBalance(signal), [pointsEnabled], {
     enabled: isAuthenticated && pointsEnabled,
   });
@@ -179,6 +183,16 @@ export const ProfileScreen = ({
             </div>
           )}
         </div>
+
+        {qrPoints > 0 && canScanQr() && (
+          <QrPointsScan
+            points={qrPoints}
+            onClaimed={() => {
+              balance.reload();
+              ledger.reload();
+            }}
+          />
+        )}
 
         {rewards.length > 0 && (
           <section className="vt-section" aria-labelledby="vt-rewards-title">

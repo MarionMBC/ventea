@@ -12,6 +12,7 @@ import type {
   RegisterInput,
   RewardBalance,
   RewardLedgerEntry,
+  RewardQrClaimResult,
   Tenant,
   UpdateMeInput,
 } from './types';
@@ -71,6 +72,9 @@ export const getRewardBalance = (signal?: AbortSignal) =>
   api.get<RewardBalance>('/api/rewards/balance', { signal });
 export const getRewardLedger = (signal?: AbortSignal) =>
   api.get<RewardLedgerEntry[]>('/api/rewards/ledger', { signal });
+/** Sends the text read from the counter QR (TASK-048); the API credits it once a day. */
+export const claimRewardQr = (token: string) =>
+  api.post<RewardQrClaimResult>('/api/rewards/qr/claim', { token });
 
 /* Devices (push, TASK-016) */
 /** Upserts this device's push token for the signed-in customer. */
