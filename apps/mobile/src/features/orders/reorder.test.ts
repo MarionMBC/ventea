@@ -97,15 +97,28 @@ describe('rebuildOrderLines', () => {
       },
       findProduct,
     );
-    expect(result.skipped).toBe(2);
+    expect(result.skipped).toBe(4);
     expect(result.lines.map((rebuilt) => rebuilt.product.id)).toEqual([fries.id]);
+  });
+
+  test('skipped counts units, not lines', () => {
+    const result = rebuildOrderLines(
+      {
+        lines: [
+          line({ id: 'ln-1', menuItemId: 'p-retired', quantity: 3 }),
+          line({ id: 'ln-2', menuItemId: 'p-retired', quantity: 250 }),
+        ],
+      },
+      findProduct,
+    );
+    expect(result.skipped).toBe(102);
   });
 
   test('a sold-out dish is left out', () => {
     const result = rebuildOrderLines({ lines: [line()] }, (id) =>
       id === sandwich.id ? { ...sandwich, soldOut: true } : undefined,
     );
-    expect(result).toEqual({ lines: [], skipped: 1 });
+    expect(result).toEqual({ lines: [], skipped: 2 });
   });
 
   test('a deleted, retired or sold-out option leaves the whole line out', () => {
@@ -134,7 +147,7 @@ describe('rebuildOrderLines', () => {
       },
       findProduct,
     );
-    expect(result).toEqual({ lines: [], skipped: 3 });
+    expect(result).toEqual({ lines: [], skipped: 6 });
   });
 
   test('a required group that cannot be resolved leaves the line out', () => {
@@ -149,7 +162,7 @@ describe('rebuildOrderLines', () => {
       },
       findProduct,
     );
-    expect(result).toEqual({ lines: [], skipped: 1 });
+    expect(result).toEqual({ lines: [], skipped: 2 });
   });
 
   test('quantities are kept and bounded to what the cart accepts; notes are not carried', () => {

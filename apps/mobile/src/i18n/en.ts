@@ -220,6 +220,7 @@ export const en = {
   'reorder.skippedOne': '{count} item from that order is no longer available.',
   'reorder.skippedOther': '{count} items from that order are no longer available.',
   'reorder.nothingAvailable': 'The items from that order are no longer available.',
+  'reorder.alreadyInCart': 'Those items are already in your cart at the maximum quantity.',
   'reorder.menuError': 'We could not load the menu. Try again.',
   'order.yourOrder': 'Your order',
   'order.signIn': 'Sign in to follow your order.',

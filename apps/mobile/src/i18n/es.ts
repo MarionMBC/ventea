@@ -205,6 +205,7 @@ export const es: Record<MessageKey, string> = {
   'reorder.skippedOne': '{count} producto de ese pedido ya no está disponible.',
   'reorder.skippedOther': '{count} productos de ese pedido ya no están disponibles.',
   'reorder.nothingAvailable': 'Los productos de ese pedido ya no están disponibles.',
+  'reorder.alreadyInCart': 'Esos productos ya están en tu carrito en la cantidad máxima.',
   'reorder.menuError': 'No pudimos cargar el menú. Inténtalo de nuevo.',
   'order.yourOrder': 'Tu pedido',
   'order.signIn': 'Inicia sesión para seguir tu pedido.',
