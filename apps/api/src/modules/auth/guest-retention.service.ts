@@ -29,9 +29,15 @@ export class GuestRetention {
   retentionDays(): number | null {
     const raw = this.config.get<string>('GUEST_RETENTION_DAYS');
     if (raw === undefined || raw.trim() === '') return DEFAULT_GUEST_RETENTION_DAYS;
+    // Solo enteros sin decimales ni signo: «0.5» o «30d» no apagan la retención en silencio.
+    if (!/^\d+$/.test(raw.trim())) {
+      this.logger.warn(
+        `GUEST_RETENTION_DAYS inválido («${raw}»): se usa el default de ${DEFAULT_GUEST_RETENTION_DAYS} días`,
+      );
+      return DEFAULT_GUEST_RETENTION_DAYS;
+    }
     const days = Number.parseInt(raw, 10);
-    if (days === 0) return null;
-    return Number.isInteger(days) && days > 0 ? days : DEFAULT_GUEST_RETENTION_DAYS;
+    return days === 0 ? null : days;
   }
 
   /** Una vuelta (los tests la llaman con su reloj). Devuelve cuántos invitados borró. */

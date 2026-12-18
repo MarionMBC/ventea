@@ -173,6 +173,15 @@ misma IP (Wi-Fi del local, CGNAT del operador). Vacías = default.
 Los invitados con pedidos no se borran: el pedido es del local. Si el local ve 429 en horas
 pico, subir el tope por IP (no apagarlo).
 
+Compromisos aceptados:
+
+- **Tope por marca de `/auth/guest` (500/h).** Quien rota direcciones /64 dentro de un /48 puede
+  agotarlo y bloquear el checkout de invitado de esa marca. Vigilar en los logs los 429 con
+  `auth-guest-tenant`.
+- **Topes de login y registro por IP, sumando todas las marcas de la instalación.** Carolina corre
+  en una instalación dedicada (una sola marca), así que no hay interferencia. En una instalación
+  multi-marca, considerar la clave `tenant + ip`.
+
 ## Cobro de suscripciones
 
 La API cobra las renovaciones sola: `BillingScheduler` corre el ciclo cada 15 minutos en cada

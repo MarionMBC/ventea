@@ -124,7 +124,11 @@ export const ProfileScreen = ({
   const [deletion, setDeletion] = useState<DeleteState>({ step: 'idle' });
   /* Sign-out waits for the API to forget this device (up to ~3 s): show it, and one tap only. */
   const [signingOut, setSigningOut] = useState(false);
-  const [guestLeave, setGuestLeave] = useState<GuestLeave | null>(null);
+  /* The reason is fixed when the warning opens: orders arriving later must not rewrite its text. */
+  const [guestLeave, setGuestLeave] = useState<{
+    action: GuestLeave;
+    reason: 'active' | 'unknown';
+  } | null>(null);
   const me = useResource((signal) => getMe(signal), [], { enabled: isAuthenticated });
   const tenant = useResource((signal) => getTenant(signal), [], { enabled: isAuthenticated });
   /* Guests (TASK-047) are outside the points programme: no balance, no rewards. */
@@ -173,7 +177,8 @@ export const ProfileScreen = ({
 
   /* Asks first only for a guest with an order in progress; anyone else goes straight on. */
   const requestLeave = (action: GuestLeave) => {
-    if (guestHasActiveOrder) setGuestLeave(action);
+    if (guestHasActiveOrder)
+      setGuestLeave({ action, reason: guestOrders.data ? 'active' : 'unknown' });
     else leaveGuest(action);
   };
 
@@ -247,10 +252,12 @@ export const ProfileScreen = ({
 
         {guestLeave && (
           <InlineAlert tone="warning" title={t('profile.guest.leaveTitle')}>
-            {guestOrders.data ? t('profile.guest.leaveActive') : t('profile.guest.leaveUnknown')}
+            {guestLeave.reason === 'active'
+              ? t('profile.guest.leaveActive')
+              : t('profile.guest.leaveUnknown')}
             <span className="vt-row" style={{ marginTop: 'var(--vt-space-2)' }}>
-              <Button variant="primary" size="sm" onClick={() => leaveGuest(guestLeave)}>
-                {guestLeave === 'signOut' ? t('profile.signOut') : t('auth.createAccount')}
+              <Button variant="primary" size="sm" onClick={() => leaveGuest(guestLeave.action)}>
+                {guestLeave.action === 'signOut' ? t('profile.signOut') : t('auth.createAccount')}
               </Button>
               <Button variant="ghost" size="sm" onClick={() => setGuestLeave(null)}>
                 {t('profile.guest.stay')}

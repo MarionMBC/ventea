@@ -192,7 +192,9 @@ describe('ProfileScreen of a guest leaving the session (TASK-047)', () => {
   };
 
   /** `orders`: what `/api/orders` answers; `'pending'` never answers, `'error'` fails. */
-  const renderGuest = (orders: { status: string }[] | 'pending' | 'error') => {
+  const renderGuest = (
+    orders: { status: string }[] | Promise<{ status: string }[]> | 'pending' | 'error',
+  ) => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
@@ -203,9 +205,10 @@ describe('ProfileScreen of a guest leaving the session (TASK-047)', () => {
             headers: { 'Content-Type': 'application/json' },
           });
         }
-        if (path === '/api/orders' && Array.isArray(orders)) {
+        if (path === '/api/orders' && typeof orders === 'object') {
+          const list = await orders;
           return new Response(
-            JSON.stringify(orders.map((order, i) => ({ id: `o-${i}`, ...order }))),
+            JSON.stringify(list.map((order, i) => ({ id: `o-${i}`, ...order }))),
             { status: 200, headers: { 'Content-Type': 'application/json' } },
           );
         }
@@ -306,4 +309,17 @@ describe('ProfileScreen of a guest leaving the session (TASK-047)', () => {
       expect(warning().getByText(/We could not check your orders/)).toBeInTheDocument();
     },
   );
+
+  test('the warning keeps its «could not check» text when orders arrive later with none active', async () => {
+    let resolveOrders: (orders: { status: string }[]) => void = () => undefined;
+    renderGuest(new Promise((resolve) => (resolveOrders = resolve)));
+    await act(async () => undefined);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(warning().getByText(/We could not check your orders/)).toBeInTheDocument();
+
+    await act(async () => resolveOrders([{ status: 'completed' }]));
+    expect(warning().getByText(/We could not check your orders/)).toBeInTheDocument();
+    expect(screen.queryByText(/You have an order in progress/)).toBeNull();
+  });
 });
