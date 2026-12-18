@@ -7,9 +7,11 @@ import { createApiClient } from '@/lib/api';
 import { createSessionStore } from '@/lib/session';
 import { createFakeApi, json, STAFF_SESSION } from '@/test/fixtures';
 
+import { counterQrRefetchMs } from './api';
 import { qrPath } from './CounterQrPage';
 
-const TOKEN = 'VQ1.29999999.AbCdEfGhIjKlMnOpQrStUv';
+// Forma de un token real (VQ1.<ventana>.<firma>) con una firma de mentira legible.
+const TOKEN = 'VQ1.29999999.fake-signature';
 
 function renderQr(qr: RewardQr, role: 'owner' | 'manager' | 'staff' = 'staff') {
   const api = createFakeApi();
@@ -48,12 +50,13 @@ describe('QR del mostrador (TASK-048)', () => {
       token: TOKEN,
       points: 50,
       expiresAt: new Date(Date.now() + 30_000),
-      windowSeconds: 60,
+      expiresInMs: 30_000,
+      windowSeconds: 30,
     });
     const image = await screen.findByRole('img', { name: 'QR code to earn points in the app' });
     expect(image.getAttribute('data-token')).toBe(TOKEN);
     expect(screen.getByText('Scan with our app and earn 50 points')).toBeTruthy();
-    expect(screen.getByText(/The code changes every minute/)).toBeTruthy();
+    expect(screen.getByText(/The code changes every 30 seconds/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Full screen' })).toBeTruthy();
     expect(document.title).toBe('Counter QR · Ventea');
     expect(api.count('GET', '/api/staff/rewards/qr')).toBe(1);
@@ -65,7 +68,7 @@ describe('QR del mostrador (TASK-048)', () => {
   });
 
   it('apagado: al staff le dice que lo active el dueño, sin QR', async () => {
-    renderQr({ enabled: false });
+    renderQr({ enabled: false, squareItemName: null });
     expect(await screen.findByText('The counter QR is off')).toBeTruthy();
     expect(screen.getByText('Ask the owner to turn it on in Rewards.')).toBeTruthy();
     expect(screen.queryByRole('img', { name: /QR code/ })).toBeNull();
@@ -73,8 +76,45 @@ describe('QR del mostrador (TASK-048)', () => {
   });
 
   it('apagado: al dueño lo lleva a Puntos', async () => {
-    renderQr({ enabled: false }, 'owner');
+    renderQr({ enabled: false, squareItemName: null }, 'owner');
     const link = await screen.findByRole('link', { name: 'Go to Rewards' });
     expect(link.getAttribute('href')).toBe('/admin/rewards');
+    expect(screen.getByText(/Set “Points for scanning the counter QR” in Rewards/)).toBeTruthy();
+  });
+
+  it('apagado con los puntos en Square: el texto apunta al ítem de Square, no a Puntos', async () => {
+    renderQr({ enabled: false, squareItemName: 'App Rewards' }, 'owner');
+    expect(
+      await screen.findByText(/set the price of the “QR scan” variation of the item “App Rewards”/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Set “Points for scanning the counter QR” in Rewards/)).toBeNull();
+  });
+
+  it('apagado con los puntos en Square: al staff le dice que el dueño los defina en Square', async () => {
+    renderQr({ enabled: false, squareItemName: 'App Rewards' });
+    expect(
+      await screen.findByText('Ask the owner to set the QR points in Square (item “App Rewards”).'),
+    ).toBeTruthy();
+  });
+});
+
+describe('counterQrRefetchMs', () => {
+  it('usa el tiempo que queda según el servidor, no el reloj de la tablet', () => {
+    // Aunque `expiresAt` diga otra cosa (tablet con la hora mal), manda `expiresInMs`.
+    const qr = {
+      enabled: true as const,
+      token: TOKEN,
+      points: 5,
+      expiresAt: new Date(0),
+      expiresInMs: 12_000,
+      windowSeconds: 30,
+    };
+    expect(counterQrRefetchMs(qr)).toBe(12_250);
+    expect(counterQrRefetchMs({ ...qr, expiresInMs: 0 })).toBe(1_000);
+  });
+
+  it('apagado o sin datos: vuelve a mirar cada 30 s', () => {
+    expect(counterQrRefetchMs({ enabled: false, squareItemName: null })).toBe(30_000);
+    expect(counterQrRefetchMs(undefined)).toBe(30_000);
   });
 });

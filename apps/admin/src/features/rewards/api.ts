@@ -38,21 +38,24 @@ export const COUNTER_QR_QUERY_KEY = ['staff-rewards', 'qr'] as const;
 /** Con el QR apagado se vuelve a mirar cada tanto: el dueño puede activarlo desde otra pestaña. */
 const QR_OFF_POLL_MS = 30_000;
 
+/** Cuándo pedir el QR siguiente: lo que le queda según el servidor, más un margen. */
+export function counterQrRefetchMs(qr: RewardQr | undefined): number {
+  if (!qr?.enabled) return QR_OFF_POLL_MS;
+  return Math.max(1_000, qr.expiresInMs + 250);
+}
+
 /**
  * QR del mostrador (TASK-048, cualquier staff). Se pide el siguiente justo cuando vence el
- * actual; la API acepta además el de la ventana anterior, así que el cambio no corta un escaneo.
+ * actual, contando con el tiempo que dice el servidor (`expiresInMs`) y no con el reloj de la
+ * tablet; la API acepta además el de la ventana anterior, así que el cambio no corta un escaneo.
  */
-export function useCounterQr(now: () => number = Date.now) {
+export function useCounterQr() {
   const client = useApi();
   return useQuery({
     queryKey: COUNTER_QR_QUERY_KEY,
     queryFn: ({ signal }) =>
       client.request<RewardQr>('/staff/rewards/qr', { schema: rewardQrSchema, signal }),
-    refetchInterval: (query) => {
-      const qr = query.state.data;
-      if (!qr?.enabled) return QR_OFF_POLL_MS;
-      return Math.max(1_000, qr.expiresAt.getTime() - now() + 250);
-    },
+    refetchInterval: (query) => counterQrRefetchMs(query.state.data),
     refetchIntervalInBackground: true,
   });
 }

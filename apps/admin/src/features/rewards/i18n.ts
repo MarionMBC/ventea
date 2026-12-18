@@ -137,12 +137,15 @@ export const rewardsEn = {
   'rewards.qr.error': 'We couldn’t load the QR',
   'rewards.qr.earn_one': 'Scan with our app and earn {count} point',
   'rewards.qr.earn_other': 'Scan with our app and earn {count} points',
-  'rewards.qr.rule': 'Once a day per customer. The code changes every minute.',
+  'rewards.qr.rule': 'Once a day per customer. The code changes every {seconds} seconds.',
   'rewards.qr.alt': 'QR code to earn points in the app',
   'rewards.qr.off': 'The counter QR is off',
   'rewards.qr.offOwner':
     'Set “Points for scanning the counter QR” in Rewards (with the program on).',
   'rewards.qr.offStaff': 'Ask the owner to turn it on in Rewards.',
+  'rewards.qr.offSquareOwner':
+    'QR points come from Square: set the price of the “QR scan” variation of the item “{item}” in your Square Dashboard (and keep the program on in Rewards). It arrives with the next menu sync.',
+  'rewards.qr.offSquareStaff': 'Ask the owner to set the QR points in Square (item “{item}”).',
   'rewards.qr.goRewards': 'Go to Rewards',
   'rewards.qr.fullscreen': 'Full screen',
   'rewards.qr.exitFullscreen': 'Exit full screen',
@@ -286,12 +289,16 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.qr.error': 'No pudimos cargar el QR',
   'rewards.qr.earn_one': 'Escanea con nuestra app y gana {count} punto',
   'rewards.qr.earn_other': 'Escanea con nuestra app y gana {count} puntos',
-  'rewards.qr.rule': 'Una vez al día por cliente. El código cambia cada minuto.',
+  'rewards.qr.rule': 'Una vez al día por cliente. El código cambia cada {seconds} segundos.',
   'rewards.qr.alt': 'Código QR para sumar puntos en la app',
   'rewards.qr.off': 'El QR del mostrador está apagado',
   'rewards.qr.offOwner':
     'Define «Puntos por escanear el QR del mostrador» en Puntos (con el programa activo).',
   'rewards.qr.offStaff': 'Pídele al dueño que lo active en Puntos.',
+  'rewards.qr.offSquareOwner':
+    'Los puntos del QR vienen de Square: pon el precio de la variación «QR scan» del ítem «{item}» en tu Dashboard de Square (y deja el programa activo en Puntos). Llega con el próximo sync del menú.',
+  'rewards.qr.offSquareStaff':
+    'Pídele al dueño que defina los puntos del QR en Square (ítem «{item}»).',
   'rewards.qr.goRewards': 'Ir a Puntos',
   'rewards.qr.fullscreen': 'Pantalla completa',
   'rewards.qr.exitFullscreen': 'Salir de pantalla completa',

@@ -46,7 +46,8 @@ function QrImage({ text, label }: { text: string; label: string }) {
 /**
  * QR del mostrador (`/admin/rewards/qr`, TASK-048, cualquier staff): se deja abierto en la
  * tablet junto a la caja de Square; el cliente lo escanea con la app y suma los puntos que el
- * dueño definió en Puntos. Cambia solo cada minuto.
+ * dueño definió en Puntos (o en el ítem de Square, si los puntos los manda Square). Cambia solo
+ * cada `windowSeconds` (30 s por defecto).
  */
 export function CounterQrPage() {
   const i18n = useI18n();
@@ -115,12 +116,18 @@ export function CounterQrPage() {
         <div className="card rw-qr__stage" ref={stageRef}>
           <p className="rw-qr__earn">{t('rewards.qr.earn', { count: qr.data.points })}</p>
           <QrImage text={qr.data.token} label={t('rewards.qr.alt')} />
-          <p className="muted">{t('rewards.qr.rule')}</p>
+          <p className="muted">{t('rewards.qr.rule', { seconds: qr.data.windowSeconds })}</p>
         </div>
       ) : (
         <div className="state" role="status">
           <h2>{t('rewards.qr.off')}</h2>
-          <p>{isOwner ? t('rewards.qr.offOwner') : t('rewards.qr.offStaff')}</p>
+          <p>
+            {qr.data.squareItemName
+              ? t(isOwner ? 'rewards.qr.offSquareOwner' : 'rewards.qr.offSquareStaff', {
+                  item: qr.data.squareItemName,
+                })
+              : t(isOwner ? 'rewards.qr.offOwner' : 'rewards.qr.offStaff')}
+          </p>
           {isOwner && (
             <Link className="btn btn--primary" to="/rewards">
               {t('rewards.qr.goRewards')}
