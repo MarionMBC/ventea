@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { deleteMe, guestCheckout, login, register } from '../../api/endpoints';
+import { deleteMe, guestCheckout, login, register, socialSignIn } from '../../api/endpoints';
 import { sessionStore } from '../../api/session';
-import type { Customer, GuestCheckoutInput, LoginInput, RegisterInput } from '../../api/types';
+import type {
+  Customer,
+  GuestCheckoutInput,
+  LoginInput,
+  RegisterInput,
+  SocialProvider,
+} from '../../api/types';
 import { push } from '../../native/push';
+import { obtainIdToken } from '../../native/socialLogin';
 import { AuthContext } from './authContext';
 import type { AuthValue } from './authContext';
 
@@ -60,6 +67,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     void push.afterSignIn();
   }, []);
 
+  const signInWithProvider = useCallback(async (provider: SocialProvider) => {
+    const input = await obtainIdToken(provider);
+    const { accessToken, refreshToken, customer: signedIn } = await socialSignIn(provider, input);
+    sessionStore.set({ accessToken, refreshToken, customer: signedIn });
+    void push.afterSignIn();
+  }, []);
+
   const signOut = useCallback(async () => {
     /* The device is forgotten on the API while the session still exists
        (a stale access token is refreshed as usual), within a few seconds at
@@ -84,11 +98,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       signIn,
       signUp,
       continueAsGuest,
+      signInWithProvider,
       signOut,
       deleteAccount,
       updateCustomer,
     }),
-    [customer, signIn, signUp, continueAsGuest, signOut, deleteAccount, updateCustomer],
+    [
+      customer,
+      signIn,
+      signUp,
+      continueAsGuest,
+      signInWithProvider,
+      signOut,
+      deleteAccount,
+      updateCustomer,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

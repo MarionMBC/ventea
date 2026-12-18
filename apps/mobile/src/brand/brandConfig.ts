@@ -60,6 +60,22 @@ export interface BrandConfig {
    * their store page: the order is placed and paid there, never through our API.
    */
   delivery?: DeliveryLink[];
+  /**
+   * Sign in with Google / Apple (TASK-050). Native config only: the buttons also need the API to
+   * say the provider is on for the brand (`/api/tenant` → `socialLogin`). Without it, no buttons.
+   */
+  socialLogin?: SocialLoginConfig;
+}
+
+export interface SocialLoginConfig {
+  google?: {
+    /** OAuth client ID of type "Web application": Android (Credential Manager) asks for this one. */
+    webClientId: string;
+    /** OAuth client ID of type "iOS". Without it, no Google button on iOS. */
+    iosClientId?: string;
+  };
+  /** Sign in with Apple on iOS (the App ID needs the capability; see docs/white-label.md). */
+  apple?: { enabled: true };
 }
 
 export interface DeliveryLink {
@@ -167,6 +183,44 @@ const parseDelivery = (value: unknown): DeliveryLink[] | undefined => {
   return links.length > 0 ? links : undefined;
 };
 
+const GOOGLE_CLIENT_ID = /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/;
+
+const googleClientId = (source: Record<string, unknown>, key: string): string | undefined => {
+  const value = source[key];
+  if (value === undefined || value === null || value === '') return undefined;
+  if (typeof value !== 'string' || !GOOGLE_CLIENT_ID.test(value.trim())) {
+    throw new BrandConfigError(`"socialLogin.google.${key}" is not a Google OAuth client ID`);
+  }
+  return value.trim();
+};
+
+/**
+ * Empty client IDs are placeholders: the brand file can list the keys before the IDs exist, and
+ * the provider stays off until they are filled in.
+ */
+const parseSocialLogin = (value: unknown): SocialLoginConfig | undefined => {
+  if (value === undefined || value === null) return undefined;
+  if (!isRecord(value)) throw new BrandConfigError('"socialLogin" must be an object');
+  const config: SocialLoginConfig = {};
+  if (value.google !== undefined && value.google !== null) {
+    if (!isRecord(value.google))
+      throw new BrandConfigError('"socialLogin.google" must be an object');
+    const webClientId = googleClientId(value.google, 'webClientId');
+    const iosClientId = googleClientId(value.google, 'iosClientId');
+    if (webClientId) config.google = { webClientId, ...(iosClientId ? { iosClientId } : {}) };
+    else if (iosClientId) {
+      throw new BrandConfigError('"socialLogin.google.webClientId" is required with iosClientId');
+    }
+  }
+  if (value.apple !== undefined && value.apple !== null) {
+    if (!isRecord(value.apple) || typeof value.apple.enabled !== 'boolean') {
+      throw new BrandConfigError('"socialLogin.apple.enabled" must be true or false');
+    }
+    if (value.apple.enabled) config.apple = { enabled: true };
+  }
+  return config.google || config.apple ? config : undefined;
+};
+
 export const parseBrandConfig = (input: unknown): BrandConfig => {
   if (!isRecord(input)) throw new BrandConfigError('must be a JSON object');
   const colors = input.colors;
@@ -187,6 +241,7 @@ export const parseBrandConfig = (input: unknown): BrandConfig => {
   const push = isRecord(input.push) ? input.push : {};
   const contactEmail = optionalEmail(input, 'contactEmail');
   const delivery = parseDelivery(input.delivery);
+  const socialLogin = parseSocialLogin(input.socialLogin);
 
   return {
     tenantSlug: requireString(input, 'tenantSlug', SLUG),
@@ -209,5 +264,6 @@ export const parseBrandConfig = (input: unknown): BrandConfig => {
       : { legacyStoragePrefix: requireString(input, 'legacyStoragePrefix', STORAGE_PREFIX) }),
     ...(contactEmail ? { contactEmail } : {}),
     ...(delivery ? { delivery } : {}),
+    ...(socialLogin ? { socialLogin } : {}),
   };
 };

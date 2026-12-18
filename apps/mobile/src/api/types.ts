@@ -97,6 +97,18 @@ export interface LoginInput {
   password: string;
 }
 
+/** Sign in with Google / Apple (TASK-050): the provider's ID token, verified by the API. */
+export type SocialProvider = 'google' | 'apple';
+
+export interface SocialSignInInput {
+  idToken: string;
+  /** The nonce given to the provider; the token must carry the same one. */
+  nonce?: string;
+  /** Apple sends the name only the first time, outside the token. */
+  firstName?: string;
+  lastName?: string;
+}
+
 export interface TokenPair {
   accessToken: string;
   refreshToken: string;
@@ -160,6 +172,8 @@ export interface Tenant {
    * before the kitchen gets them. null or missing (older APIs) = paid at the restaurant.
    */
   onlinePayment?: 'square' | null;
+  /** Google / Apple sign-in on for the brand (TASK-050). Missing on older APIs: no buttons. */
+  socialLogin?: { google: boolean; apple: boolean };
 }
 
 export interface OpeningHours {

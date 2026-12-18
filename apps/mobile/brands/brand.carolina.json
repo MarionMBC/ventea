@@ -28,6 +28,10 @@
       "url": "https://www.ubereats.com/store/carolina-hot-chicken/iG4Hq4p2VT2LtG3BeeqSOg"
     }
   ],
+  "socialLogin": {
+    "google": { "webClientId": "", "iosClientId": "" },
+    "apple": { "enabled": false }
+  },
   "version": "1.4.0",
   "buildNumber": 17
 }

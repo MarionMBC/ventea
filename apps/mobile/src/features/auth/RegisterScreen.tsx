@@ -17,6 +17,7 @@ import {
 } from './validation';
 import { t } from '../../i18n';
 import { useAuth } from './authContext';
+import { SocialSignIn } from './SocialSignIn';
 import '../screens/screens.css';
 import '../legal/legal.css';
 
@@ -105,6 +106,8 @@ export const RegisterScreen = ({
     >
       <form className="vt-screen__inner" onSubmit={submit} noValidate>
         <p className="vt-body vt-text-secondary">{t('auth.registerIntro')}</p>
+
+        <SocialSignIn onSignedIn={onSignedIn} failureTitle={t('auth.registerFailed')} />
 
         {failure && (
           <InlineAlert tone="danger" title={t('auth.registerFailed')}>

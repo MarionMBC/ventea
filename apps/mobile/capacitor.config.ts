@@ -42,6 +42,12 @@ const config: CapacitorConfig = {
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],
     },
+    /* Google / Apple sign-in (TASK-050). Only those two are bundled: `cap sync` leaves the
+       Facebook and Twitter SDKs out of the binary. Client IDs come from the brand file at runtime. */
+    SocialLogin: {
+      providers: { google: true, apple: true, facebook: false, twitter: false },
+      logLevel: 1,
+    },
   },
 };
 
