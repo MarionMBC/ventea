@@ -6,7 +6,8 @@
  *
  * Reemplaza categorías, ítems, grupos y opciones del tenant en una transacción. Si
  * el archivo trae `currency` actualiza la moneda del tenant, y si trae
- * `rewardProgram` reemplaza el programa de puntos. No toca pedidos.
+ * `rewardProgram` reemplaza el programa de puntos (salvo con Square conectado: lo manda
+ * Square). No toca pedidos.
  *
  * Cambiar la moneda de un tenant que ya tiene pedidos se rechaza (exit 1): sus
  * montos están guardados en centavos de la moneda anterior y pasarían a leerse en
@@ -66,6 +67,9 @@ async function main(): Promise<void> {
     );
     if (result.currencyChanged) console.log('  moneda actualizada');
     if (result.rewardProgramUpdated) console.log('  programa de puntos actualizado');
+    if (result.rewardProgramSkipped) {
+      console.log('  programa de puntos sin cambios: con Square conectado lo manda Square');
+    }
     /* eslint-enable no-console */
   } catch (error) {
     // exitCode y no process.exit: el finally tiene que cerrar la conexión.

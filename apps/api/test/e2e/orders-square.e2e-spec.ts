@@ -16,7 +16,7 @@ import request from 'supertest';
 import { SquarePaymentExpiryScheduler } from '@/modules/orders/square-payment-expiry.scheduler';
 import { PushService } from '@/modules/push/push.service';
 
-import { FAKE_LOCATION_ID, FakeSquareClient, squareSettings } from './fake-square';
+import { FAKE_LOCATION_ID, FakeSquareClient, rewardsItem, squareSettings } from './fake-square';
 import {
   createApp,
   createRawPrisma,
@@ -144,6 +144,11 @@ describe('Pedidos de la app pagados con Square (TASK-038)', () => {
     await prisma.tenant.update({ where: { id: tenant.id }, data: { currency: 'USD' } });
     square = new FakeSquareClient();
     square.taxBps = 1050; // SC: 8 % + 2,5 % aditivos
+    // TASK-052: con Square conectado los puntos salen solo del ítem «App Rewards» (los mismos
+    // valores que el programa sembrado: 50 de registro, 1 por $1, punto a $0.10, mínimo 5).
+    square.objects.push(
+      rewardsItem({ signup: 5000, perDollar: 100, pointValue: 10, minRedeem: 500 }),
+    );
     app = await createApp({
       square: {
         client: square,

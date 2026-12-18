@@ -100,6 +100,8 @@ export class MenuImportError extends Error {}
 export interface MenuImportResult {
   currencyChanged: boolean;
   rewardProgramUpdated: boolean;
+  /** El archivo traía `rewardProgram` pero lo manda Square (TASK-052): no se tocó. */
+  rewardProgramSkipped: boolean;
   categories: number;
   items: number;
   modifierGroups: number;
@@ -115,7 +117,8 @@ export interface MenuImportResult {
  *
  * Si el archivo trae `currency` distinta a la del tenant y el tenant ya tiene pedidos,
  * se rechaza salvo `forceCurrency`. Si trae `rewardProgram`, se aplica en la misma
- * transacción: el programa está en unidades menores y tiene que ir con la moneda.
+ * transacción: el programa está en unidades menores y tiene que ir con la moneda. Con Square
+ * conectado (TASK-052) el programa no se toca: lo manda Square.
  *
  * Usa el cliente crudo (sin guard de tenant) como los demás scripts de operación,
  * pero filtra igual por `tenantId` en cada borrado.
@@ -158,21 +161,21 @@ export async function importMenu(
         await tx.tenant.update({ where: { id: tenantId }, data: { currency: menu.currency } });
       }
 
+      let rewardProgramUpdated = false;
       if (menu.rewardProgram) {
-        // TASK-048: con la configuración en Square (`configSource = square`), registro, puntos
-        // por $1 y QR los manda el sync; el import no los pisa. El UPDATE condicionado se
+        // TASK-052: con Square conectado (`configSource = square`, lo pone el sync) todo el
+        // programa lo manda Square: el import no toca ningún campo. El UPDATE condicionado se
         // reevalúa tras el lock de la fila: un sync que pasa a Square en paralelo también gana.
-        const { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints, ...rest } =
-          menu.rewardProgram;
         await tx.rewardProgram.upsert({
           where: { tenantId },
-          update: rest,
+          update: {},
           create: { tenantId, ...menu.rewardProgram },
         });
-        await tx.rewardProgram.updateMany({
+        const { count } = await tx.rewardProgram.updateMany({
           where: { tenantId, configSource: 'panel' },
-          data: { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints },
+          data: menu.rewardProgram,
         });
+        rewardProgramUpdated = count > 0;
       }
 
       const groupIds = new Map<string, string>();
@@ -238,7 +241,8 @@ export async function importMenu(
 
       return {
         currencyChanged,
-        rewardProgramUpdated: !!menu.rewardProgram,
+        rewardProgramUpdated,
+        rewardProgramSkipped: !!menu.rewardProgram && !rewardProgramUpdated,
         categories: menu.categories.length,
         items: itemCount,
         modifierGroups: menu.modifierGroups.length,

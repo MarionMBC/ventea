@@ -46,10 +46,11 @@ export interface SquareSyncResult {
   location: { created: boolean; updated: boolean; linked: boolean; othersClosed: number };
   images: { imported: number; failed: number; pending: number };
   /**
-   * Puntos de la app (TASK-048): `square` = el ítem de configuración existe y manda; `updated` =
-   * esta corrida cambió el programa de puntos.
+   * Puntos de la app (TASK-048, TASK-052): con Square conectado los manda solo el ítem de
+   * configuración. `enabled` = el ítem está (programa activo); `updated` = esta corrida cambió el
+   * programa de puntos.
    */
-  rewards: { source: 'panel' | 'square'; updated: boolean };
+  rewards: { enabled: boolean; updated: boolean };
   /** Total de cambios: 0 = Ventea ya reflejaba Square. */
   changes: number;
 }
@@ -246,7 +247,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         `${result.changes} cambios · categorías ${fmt(result.categories)} · ítems ${fmt(result.items)} · ` +
         `grupos ${fmt(result.modifierGroups)} · opciones ${fmt(result.modifierOptions)} · ` +
         `imágenes ${result.images.imported} (${result.images.failed} fallidas) · ` +
-        `puntos desde ${result.rewards.source}${result.rewards.updated ? ' (actualizados)' : ''}`,
+        `puntos ${result.rewards.enabled ? 'activos' : 'apagados (sin ítem en Square)'}${result.rewards.updated ? ' (actualizados)' : ''}`,
     );
     return result;
   }
@@ -301,7 +302,7 @@ export class SquareSyncService implements BeforeApplicationShutdown {
         async (tx) => {
           const replaced = await this.apply(tx, tenant.id, menu, location, images, result);
           const applied = await applyRewardsConfig(tx, tenant.id, rewardsConfig);
-          result.rewards = { source: applied.source, updated: applied.updated };
+          result.rewards = { enabled: applied.enabled, updated: applied.updated };
           rewardChanges = applied.changes;
           result.changes =
             (result.rewards.updated ? 1 : 0) +
@@ -326,6 +327,11 @@ export class SquareSyncService implements BeforeApplicationShutdown {
       throw error;
     }
     // TASK-048: quien edita el catálogo de Square fija los puntos; cada cambio queda en el log.
+    for (const [field, reason] of Object.entries(rewardsConfig?.ignored ?? {})) {
+      this.logger.warn(
+        `Puntos de la marca ${tenant.id}: variación de «${this.settings.rewardsItemName}» para ${field} ignorada (${reason}); se conserva el valor`,
+      );
+    }
     if (rewardChanges.length > 0) {
       this.logger.log(
         `Puntos de la marca ${tenant.id} cambiados desde Square: ${rewardChanges.join(', ')}`,
@@ -838,7 +844,7 @@ function emptyResult(dryRun: boolean): SquareSyncResult {
     modifierOptions: counts(),
     location: { created: false, updated: false, linked: false, othersClosed: 0 },
     images: { imported: 0, failed: 0, pending: 0 },
-    rewards: { source: 'panel', updated: false },
+    rewards: { enabled: false, updated: false },
     changes: 0,
   };
 }

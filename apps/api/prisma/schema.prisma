@@ -921,8 +921,9 @@ model RewardProgram {
   signupBonusPoints     Int                 @default(0)
   /// Puntos por escanear el QR del mostrador, uno por cliente y día (TASK-048). 0 = apagado.
   qrScanPoints          Int                 @default(0)
-  /// TASK-048: `square` = registro, puntos por $1 y QR los manda el ítem de configuración del
-  /// catálogo de Square («App Rewards»; el sync los pisa y el panel los muestra en solo lectura).
+  /// TASK-048/052: `square` = con Square conectado, TODO el programa (activo incluido) lo manda el
+  /// ítem de configuración del catálogo de Square («App Rewards»; lo escribe el sync, el panel lo
+  /// muestra en solo lectura y el import de menú no lo toca).
   configSource          RewardsConfigSource @default(panel)
   updatedAt             DateTime            @updatedAt
 

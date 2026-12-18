@@ -39,6 +39,42 @@ export function squareSettings(values: Record<string, string>): SquareSettings {
   return new SquareSettings(config);
 }
 
+/** Nombre de cada variación del ítem «App Rewards» (TASK-048/052). */
+const REWARDS_VARIATIONS = {
+  signup: 'Sign up',
+  perDollar: 'Per $1',
+  qr: 'QR scan',
+  pointValue: 'Point value',
+  minRedeem: 'Min redeem',
+} as const;
+
+export type RewardsPrices = Partial<Record<keyof typeof REWARDS_VARIATIONS, number>>;
+
+/**
+ * Ítem de configuración de puntos «App Rewards» en todas las locations: precio de cada variación
+ * en centavos (precio = valor). Una clave ausente = sin esa variación.
+ */
+export function rewardsItem(prices: RewardsPrices, id = 'APP_REWARDS'): SquareItem {
+  return {
+    type: 'ITEM',
+    id,
+    present_at_all_locations: true,
+    item_data: {
+      name: 'App Rewards',
+      variations: Object.entries(prices).map(([key, cents]) => ({
+        type: 'ITEM_VARIATION',
+        id: `${id}_${key}`,
+        present_at_all_locations: true,
+        item_variation_data: {
+          name: REWARDS_VARIATIONS[key as keyof typeof REWARDS_VARIATIONS],
+          pricing_type: 'FIXED_PRICING',
+          price_money: { amount: cents, currency: 'USD' },
+        },
+      })),
+    },
+  } as SquareItem;
+}
+
 type FailingMethod =
   'calculateOrder' | 'createPaymentLink' | 'deletePaymentLink' | 'retrieveOrder' | 'listCatalog';
 

@@ -1,3 +1,5 @@
+import { REWARDS_MAX_POINTS } from '@ventea/shared';
+
 import type { CatalogObject } from '@/modules/square/square-catalog';
 import { isRewardsItem, readRewardsConfig, rewardsField } from '@/modules/square/square-rewards';
 
@@ -41,6 +43,10 @@ describe('ítem de configuración de puntos en Square (TASK-048)', () => {
     expect(rewardsField('Points per purchase')).toBe('pointsPerCurrencyUnit');
     expect(rewardsField('QR scan')).toBe('qrScanPoints');
     expect(rewardsField('Escaneo QR')).toBe('qrScanPoints');
+    expect(rewardsField('Point value')).toBe('redemptionValueCents');
+    expect(rewardsField('Valor del punto')).toBe('redemptionValueCents');
+    expect(rewardsField('Min redeem')).toBe('minPointsToRedeem');
+    expect(rewardsField('Mínimo para canjear')).toBe('minPointsToRedeem');
     expect(rewardsField('Regular')).toBeNull();
     expect(rewardsField(undefined)).toBeNull();
   });
@@ -67,7 +73,7 @@ describe('ítem de configuración de puntos en Square (TASK-048)', () => {
     });
   });
 
-  it('variación faltante, de precio variable, negativa o borrada no cambia ese valor; la primera gana', () => {
+  it('variación de precio variable o negativa queda en `ignored`; borrada = ausente; la primera gana', () => {
     const config = readRewardsConfig(
       [
         item('App Rewards', [
@@ -81,7 +87,74 @@ describe('ítem de configuración de puntos en Square (TASK-048)', () => {
       'App Rewards',
       LOC,
     );
-    expect(config).toEqual({ itemId: 'I_App Rewards', qrScanPoints: 20 });
+    expect(config).toEqual({
+      itemId: 'I_App Rewards',
+      qrScanPoints: 20,
+      ignored: {
+        signupBonusPoints: 'sin precio fijo válido',
+        pointsPerCurrencyUnit: 'sin precio fijo válido',
+      },
+    });
+  });
+
+  it('una variación inválida y después una válida del mismo parámetro: vale la válida (TASK-052)', () => {
+    const config = readRewardsConfig(
+      [item('App Rewards', [variation('Sign up'), variation('Registro', 1000)])],
+      'App Rewards',
+      LOC,
+    );
+    expect(config).toEqual({ itemId: 'I_App Rewards', signupBonusPoints: 10 });
+  });
+
+  it('«Point value» = centavos de 1 punto y «Min redeem» = puntos (TASK-052)', () => {
+    const config = readRewardsConfig(
+      [item('App Rewards', [variation('Point value', 5), variation('Min redeem', 12_550)])],
+      'App Rewards',
+      LOC,
+    );
+    expect(config).toEqual({
+      itemId: 'I_App Rewards',
+      redemptionValueCents: 5,
+      minPointsToRedeem: 125,
+    });
+    expect(
+      readRewardsConfig([item('App Rewards', [variation('Point value', 0)])], 'App Rewards', LOC)
+        ?.redemptionValueCents,
+    ).toBe(0);
+  });
+
+  it('topes de «Point value» ($1) y «Min redeem»: fuera de rango se ignora (TASK-052)', () => {
+    const ok = readRewardsConfig(
+      [
+        item('App Rewards', [
+          variation('Point value', 100),
+          variation('Min redeem', REWARDS_MAX_POINTS * 100),
+        ]),
+      ],
+      'App Rewards',
+      LOC,
+    );
+    expect(ok).toEqual({
+      itemId: 'I_App Rewards',
+      redemptionValueCents: 100,
+      minPointsToRedeem: REWARDS_MAX_POINTS,
+    });
+    const over = readRewardsConfig(
+      [
+        item('App Rewards', [
+          variation('Point value', 101),
+          variation('Min redeem', (REWARDS_MAX_POINTS + 1) * 100),
+        ]),
+      ],
+      'App Rewards',
+      LOC,
+    );
+    expect(over?.redemptionValueCents).toBeUndefined();
+    expect(over?.minPointsToRedeem).toBeUndefined();
+    expect(Object.keys(over?.ignored ?? {}).sort()).toEqual([
+      'minPointsToRedeem',
+      'redemptionValueCents',
+    ]);
   });
 
   it('topes: 1000 puntos por $1', () => {
@@ -93,7 +166,7 @@ describe('ítem de configuración de puntos en Square (TASK-048)', () => {
     expect(config?.pointsPerCurrencyUnit).toBe(1000);
   });
 
-  it('sin ítem o archivado → null (manda el panel)', () => {
+  it('sin ítem o archivado → null (programa apagado)', () => {
     expect(readRewardsConfig([item('Wings', [])], 'App Rewards', LOC)).toBeNull();
     expect(
       readRewardsConfig(
