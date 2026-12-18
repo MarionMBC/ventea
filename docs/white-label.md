@@ -405,7 +405,8 @@ desde Perfil.
 
 Cada ID token entra una sola vez: la app manda un `nonce` nuevo por intento (obligatorio), el token
 tiene que traerlo y la API guarda su SHA-256 (`social_nonces`) hasta que el token vence; repetirlo
-→ 401 `SOCIAL_TOKEN_INVALID`. Los vencidos se borran al registrar uno nuevo de la misma marca. Si
+→ 401 `SOCIAL_TOKEN_INVALID`. Los vencidos los borra cada hora el scheduler de ciclo de vida
+(`SocialNonceGc`, junto a la retención de invitados; `MAIL_SCHEDULER_ENABLED`). Si
 el JWKS del proveedor no responde, la API sigue con las claves que ya tenía hasta 7 días y no
 reintenta la descarga más de una vez por minuto.
 

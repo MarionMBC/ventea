@@ -142,7 +142,7 @@ export class SocialAuthService {
 
   /**
    * Guarda el hash del nonce hasta que el token vence; el índice único rechaza el segundo uso.
-   * De paso borra los vencidos de la marca (índice por `tenantId, expiresAt`): la tabla no crece.
+   * Los vencidos los borra `SocialNonceGc` desde el scheduler horario: la tabla no crece.
    */
   private async consumeNonce(
     tenantId: string,
@@ -150,9 +150,7 @@ export class SocialAuthService {
     nonce: string,
     claims: IdTokenClaims,
   ): Promise<void> {
-    const now = new Date();
-    const exp = typeof claims.exp === 'number' ? claims.exp * 1000 : now.getTime();
-    await this.prisma.socialNonce.deleteMany({ where: { tenantId, expiresAt: { lt: now } } });
+    const exp = typeof claims.exp === 'number' ? claims.exp * 1000 : Date.now();
     try {
       await this.prisma.socialNonce.create({
         data: {

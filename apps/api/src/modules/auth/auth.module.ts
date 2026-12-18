@@ -11,6 +11,7 @@ import { GuestRetention } from './guest-retention.service';
 import { httpJwksFetcher, IdTokenVerifier, JWKS_FETCHER } from './id-token.verifier';
 import { SocialAuthService } from './social-auth.service';
 import { SocialAuthSettings } from './social-auth.settings';
+import { SocialNonceGc } from './social-nonce-gc.service';
 import { assertJwtSecret, TokenService } from './token.service';
 
 /**
@@ -48,8 +49,9 @@ import { assertJwtSecret, TokenService } from './token.service';
     SocialAuthSettings,
     SocialAuthService,
     IdTokenVerifier,
+    SocialNonceGc,
     { provide: JWKS_FETCHER, useValue: httpJwksFetcher },
   ],
-  exports: [TokenService, AuthService, GuestRetention, SocialAuthService],
+  exports: [TokenService, AuthService, GuestRetention, SocialAuthService, SocialNonceGc],
 })
 export class AuthModule {}

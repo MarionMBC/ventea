@@ -7,6 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import { GuestRetention } from '@/modules/auth/guest-retention.service';
+import { SocialNonceGc } from '@/modules/auth/social-nonce-gc.service';
 import { MediaGc } from '@/modules/media/media-gc.service';
 
 import { LifecycleMailer } from './lifecycle-mailer.service';
@@ -33,7 +34,8 @@ export const LIFECYCLE_SHUTDOWN_WAIT_MS = 5_000;
  *
  * En la misma vuelta, después de los correos, corre el GC de medios huérfanos (`MediaGc`, con el
  * lock de medios de cada marca), y al final la retención de invitados sin pedidos
- * (`GuestRetention`, TASK-047). Un fallo de uno no frena a los demás.
+ * (`GuestRetention`, TASK-047) y la limpieza de nonces sociales vencidos (`SocialNonceGc`,
+ * TASK-050). Un fallo de uno no frena a los demás.
  */
 @Injectable()
 export class LifecycleScheduler implements OnApplicationBootstrap, BeforeApplicationShutdown {
@@ -47,6 +49,7 @@ export class LifecycleScheduler implements OnApplicationBootstrap, BeforeApplica
     private readonly mailer: LifecycleMailer,
     private readonly mediaGc: MediaGc,
     private readonly guestRetention: GuestRetention,
+    private readonly socialNonceGc: SocialNonceGc,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -109,6 +112,12 @@ export class LifecycleScheduler implements OnApplicationBootstrap, BeforeApplica
       await this.guestRetention.run();
     } catch (error) {
       this.logger.error(`Retención de invitados falló: ${errorText(error)}`);
+    }
+    if (this.stopping) return;
+    try {
+      await this.socialNonceGc.run();
+    } catch (error) {
+      this.logger.error(`Limpieza de nonces sociales falló: ${errorText(error)}`);
     }
   }
 }

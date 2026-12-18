@@ -10,6 +10,8 @@ import {
 } from '@ventea/shared';
 import request from 'supertest';
 
+import { SocialNonceGc } from '@/modules/auth/social-nonce-gc.service';
+
 import {
   APPLE_BUNDLE_ID,
   appleClaims,
@@ -258,29 +260,21 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
     expect(await prisma.socialNonce.count({ where: { nonceHash: body.nonce } })).toBe(0);
   });
 
-  it('los nonces vencidos de la marca se borran al usar uno nuevo', async () => {
-    const old = await prisma.socialNonce.create({
-      data: {
-        tenantId: tenant.id,
-        provider: 'google',
-        nonceHash: `vencido-${uniqueSub()}`,
-        expiresAt: new Date(Date.now() - 60_000),
-      },
-    });
-    const live = await prisma.socialNonce.create({
-      data: {
-        tenantId: otherTenant.id,
-        provider: 'google',
-        nonceHash: `vencido-${uniqueSub()}`,
-        expiresAt: new Date(Date.now() - 60_000),
-      },
-    });
-    await signIn(
-      'google',
-      google({ sub: uniqueSub(), email: `gc-${uniqueSub().slice(0, 8)}@example.com` }),
+  it('la vuelta del scheduler (SocialNonceGc) borra los nonces vencidos de todas las marcas', async () => {
+    const nonce = (tenantId: string, expiresAt: Date) =>
+      prisma.socialNonce.create({
+        data: { tenantId, provider: 'google', nonceHash: `gc-${uniqueSub()}`, expiresAt },
+      });
+    const past = new Date(Date.now() - 60_000);
+    const old = await nonce(tenant.id, past);
+    const otherOld = await nonce(otherTenant.id, past);
+    const live = await nonce(tenant.id, new Date(Date.now() + 60 * 60_000));
+
+    expect(await app.get(SocialNonceGc).run()).toBeGreaterThanOrEqual(2);
+    expect(await prisma.socialNonce.count({ where: { id: { in: [old.id, otherOld.id] } } })).toBe(
+      0,
     );
-    expect(await prisma.socialNonce.count({ where: { id: old.id } })).toBe(0);
-    // Solo los de la marca del pedido: la otra marca los limpia en su propio tráfico.
+    // El vigente se queda: sigue rechazando el segundo uso de su token.
     expect(await prisma.socialNonce.count({ where: { id: live.id } })).toBe(1);
   });
 
