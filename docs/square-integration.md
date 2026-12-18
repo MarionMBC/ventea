@@ -135,24 +135,59 @@ ofrece "Pay now".
   WHERE "tenantId" = '<tenantId>' AND id = '<locationId>';
   ```
 
-## Puntos configurados en Square (TASK-048)
+## Puntos configurados en Square (TASK-048, TASK-052)
 
 Square no tiene bono de registro ni «QR que da N puntos» (y Carolina no usa Square Loyalty): el
-saldo vive en Ventea y los parámetros se editan en un **ítem de configuración** del catálogo de
-Square, «App Rewards» por defecto (`SQUARE_REWARDS_ITEM_NAME`). El precio de cada variación son
-los puntos: «Sign up» (bono de registro), «Per $1» (puntos por dólar, hasta 2 decimales) y
-«QR scan» (puntos por el QR del mostrador, tope 1.000.000); también con nombres en español.
+saldo vive en Ventea y **todo el programa de puntos** se edita en un **ítem de configuración** del
+catálogo de Square, «App Rewards» por defecto (`SQUARE_REWARDS_ITEM_NAME`). Con Square conectado
+para la marca, Square es la **única** fuente (TASK-052): el panel `/rewards` lo muestra en solo
+lectura (también el interruptor, sin botón de guardar), su `PUT /api/staff/rewards/program` no
+escribe nada y el import de menú (`menu-import`) no toca el programa.
+
+### Guía para el dueño: las 5 variaciones
+
+En el Dashboard de Square: **Artículos → Crear artículo** «App Rewards», con estas variaciones de
+precio fijo. El **precio de cada variación es el valor** (no se cobra nunca: el ítem no entra al
+menú de la app). Los nombres también valen en español («Registro», «Por dólar», «Escaneo QR»,
+«Valor del punto», «Mínimo para canjear»).
+
+| Variación     | Qué fija                                        | Ejemplo de precio | Resultado                           |
+| ------------- | ----------------------------------------------- | ----------------- | ----------------------------------- |
+| `Sign up`     | Bono de puntos al crear la cuenta               | $50.00            | 50 puntos al registrarse            |
+| `Per $1`      | Puntos por cada $1 gastado (hasta 2 decimales)  | $1.50             | un pedido de $20 suma 30 puntos     |
+| `QR scan`     | Puntos por escanear el QR del mostrador (1/día) | $25.00            | 25 puntos; $0 apaga el QR           |
+| `Point value` | Valor de 1 punto al pagar con puntos (tope $1)  | $0.01             | 100 puntos = $1 de descuento        |
+| `Min redeem`  | Mínimo de puntos para pagar con puntos          | $100.00           | hace falta usar al menos 100 puntos |
+
+- **Activar / apagar**: el programa está activo mientras el ítem exista, no esté archivado y esté
+  disponible en la location de la app (`SQUARE_LOCATION_ID`). Archivarlo o borrarlo apaga el
+  programa en el próximo sync: los pedidos dejan de sumar y la app oculta los puntos. No vuelve
+  a mandar el panel.
+- **Variación que falta = 0** (en la location). Sin `Point value` el punto vale $0: los clientes
+  siguen sumando puntos y ven su saldo en Perfil, pero en el checkout **no aparece la sección de
+  puntos** (no hay con qué pagar) y la API rechaza cualquier canje
+  (`400 El programa de puntos no permite canjes`). Sin `Min redeem` no hay mínimo.
+- **Variación con un valor que no sirve** (precio variable o vacío, negativo, `Point value` > $1,
+  `Min redeem` > 10.000.000 puntos): se ignora, se conserva el último valor y el sync deja un aviso
+  en el log (`… variación de «App Rewards» para redemptionValueCents ignorada (…)`). `Sign up`,
+  `Per $1`y`QR scan` por encima de su tope se recortan al tope (10.000.000, 1000 y 1.000.000).
+- Los cambios llegan con el próximo sync del menú (automático cada `SQUARE_SYNC_INTERVAL_MIN`, o
+  «Sincronizar» en el panel).
+
+### Detalle técnico
 
 - **Qué ítem cuenta**: el primero con ese nombre (sin mayúsculas/acentos) que no esté archivado y
-  esté presente en la location configurada (`SQUARE_LOCATION_ID`). Precio de cada variación: el
-  override de esa location si lo tiene, si no el general. Variación ausente en la location, de
-  precio variable o sin precio = ese valor no cambia.
-- El sync lo lleva al programa (`configSource = square`) y nunca lo importa al menú. Sin el ítem,
-  manda el panel otra vez, con los últimos valores. El panel muestra esos tres valores en solo
-  lectura; su `PUT` y el import de menú (`menu-import`) no los pisan (update condicionado a
-  `configSource = 'panel'`, sin carrera con un sync en paralelo).
+  esté presente en la location configurada. Precio de cada variación: el override de esa location
+  si lo tiene, si no el general. La primera variación válida de cada parámetro gana.
+- El sync (`applyRewardsConfig`, en la transacción del sync) escribe `configSource = square`,
+  `isEnabled` = ítem presente y los 5 valores; sin cambios no escribe. Sin el ítem solo apaga
+  (`isEnabled = false`), los valores quedan.
+- **Quién manda**: `SquareSettings.enabledFor(slug)` (token + location + marca). El panel lo usa
+  para la solo lectura (antes del primer sync también). El import de menú usa la marca guardada
+  (`configSource = square`, la pone el sync; un `PUT` del panel sin Square la vuelve a `panel`).
 - **Quien edita el catálogo de Square fija los puntos.** Cada cambio queda en el log del sync
-  (`Puntos de la marca <tenantId> cambiados desde Square: qrScanPoints 30→40, …`).
+  (`Puntos de la marca <tenantId> cambiados desde Square: isEnabled true→false, qrScanPoints 30→40, …`).
+- Marcas sin Square: todo sigue en el panel, sin cambios.
 - **Pendiente del dueño**: la web de Carolina (otro repo) lee el mismo catálogo; hay que ocultar
   «App Rewards» de la venta online y del POS (en Square: sin canal online y fuera de los menús del
   punto de venta), o aparece como producto.

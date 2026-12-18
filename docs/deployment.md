@@ -198,10 +198,16 @@ invitados (TASK-047) no suman puntos: la API responde `403 QR_GUEST_NOT_ALLOWED`
 | `REWARDS_QR_WINDOW_SECONDS`        | `30`    | Segundos de cada QR (10 a 300; fuera de rango = default). Una foto vale 30-60 s con el default |
 | `REWARDS_QR_RATE_LIMIT_PER_MINUTE` | `10`    | Intentos de reclamo por cliente y minuto, válidos o no                                         |
 
-Con Square conectado y el ítem «App Rewards» en el catálogo, **quien puede editar el catálogo de
-Square fija los puntos** (registro, por $1 y por QR): dar ese permiso en Square solo a quien
+Con Square conectado, **todo el programa de puntos sale del ítem «App Rewards» del catálogo de
+Square** (TASK-052: activo, registro, por $1, QR, valor del punto y mínimo de canje) y **quien
+puede editar el catálogo de Square fija los puntos**: dar ese permiso en Square solo a quien
 corresponda. Cada cambio que trae el sync queda en el log (`Puntos de la marca … cambiados desde
-Square: campo antes→después`). Detalle en [square-integration.md](square-integration.md#puntos-configurados-en-square-task-048).
+Square: campo antes→después`). Detalle y guía para el dueño en
+[square-integration.md](square-integration.md#puntos-configurados-en-square-task-048-task-052).
+
+> **Antes de desplegar TASK-052** en una marca con Square: el ítem «App Rewards» tiene que estar
+> creado (con las 5 variaciones, al menos `Point value`). Si no está, el primer sync **apaga el
+> programa de puntos** (los pedidos dejan de sumar). Sin migración: solo cambia el código.
 
 ## Cobro de suscripciones
 
