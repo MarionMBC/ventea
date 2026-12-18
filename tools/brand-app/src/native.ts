@@ -235,10 +235,51 @@ const ownUrlTypeNames = (bundleId: string) =>
  * propia entrada (por `CFBundleURLName`): otros esquemas (Google Sign-In, etc.) quedan. Idempotente.
  */
 export function setIosUrlScheme(plist: string, bundleId: string): string {
-  const scheme = plistEscape(appUrlScheme(bundleId));
+  return upsertIosUrlType(plist, bundleId, appUrlScheme(bundleId), ownUrlTypeNames(bundleId));
+}
+
+/** `CFBundleURLName` de la entrada del esquema de Google Sign-In (TASK-050). */
+const GOOGLE_URL_TYPE_NAME = 'google-sign-in';
+const GOOGLE_IOS_CLIENT_ID = /^([0-9]+-[a-z0-9]+)\.apps\.googleusercontent\.com$/;
+
+/**
+ * Esquema que Google Sign-In usa para volver a la app: el client ID de iOS al revés
+ * (`123-abc.apps.googleusercontent.com` → `com.googleusercontent.apps.123-abc`).
+ */
+export function googleReversedClientId(iosClientId: string): string {
+  const match = GOOGLE_IOS_CLIENT_ID.exec(iosClientId.trim());
+  if (!match) throw new UsageError(`Client ID de iOS de Google inválido: "${iosClientId}"`);
+  return `com.googleusercontent.apps.${match[1]}`;
+}
+
+/**
+ * `ios/App/App/Info.plist`: entrada `google-sign-in` de `CFBundleURLTypes` con el client ID de iOS
+ * al revés (TASK-050). Sin ella, Google Sign-In abre la hoja y nunca vuelve a la app. Idempotente;
+ * un client ID nuevo reemplaza al anterior.
+ */
+export function setIosGoogleUrlScheme(plist: string, iosClientId: string): string {
+  return upsertIosUrlType(
+    plist,
+    GOOGLE_URL_TYPE_NAME,
+    googleReversedClientId(iosClientId),
+    new Set([GOOGLE_URL_TYPE_NAME]),
+  );
+}
+
+/**
+ * Agrega o reemplaza la entrada de `CFBundleURLTypes` cuyo `CFBundleURLName` está en `names`.
+ * Crea la lista si el plist no la tiene.
+ */
+function upsertIosUrlType(
+  plist: string,
+  name: string,
+  urlScheme: string,
+  names: ReadonlySet<string>,
+): string {
+  const scheme = plistEscape(urlScheme);
   const entry =
     '<dict>\n' +
-    `\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>${plistEscape(bundleId)}</string>\n` +
+    `\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>${plistEscape(name)}</string>\n` +
     '\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n' +
     `\t\t\t\t<string>${scheme}</string>\n` +
     '\t\t\t</array>\n\t\t</dict>';
@@ -253,7 +294,6 @@ export function setIosUrlScheme(plist: string, bundleId: string): string {
     );
   }
   /* Las entradas son <dict> sin dicts adentro; la lista termina en el primer </array> suelto. */
-  const names = ownUrlTypeNames(bundleId);
   let pos = open.index + open[0].length;
   for (;;) {
     const rest = plist.slice(pos);
@@ -269,12 +309,29 @@ export function setIosUrlScheme(plist: string, bundleId: string): string {
     const end = plist.indexOf('</dict>', start);
     if (end < 0) throw new TemplateDriftError('Info.plist', 'CFBundleURLTypes cerrado');
     const dict = plist.slice(start, end + '</dict>'.length);
-    const name = /<key>CFBundleURLName<\/key>\s*<string>([^<]*)<\/string>/.exec(dict)?.[1];
-    if (name !== undefined && names.has(name.replace(/&amp;/g, '&'))) {
+    const found = /<key>CFBundleURLName<\/key>\s*<string>([^<]*)<\/string>/.exec(dict)?.[1];
+    if (found !== undefined && names.has(found.replace(/&amp;/g, '&'))) {
       return `${plist.slice(0, start)}${entry}${plist.slice(end + '</dict>'.length)}`;
     }
     pos = end + '</dict>'.length;
   }
+}
+
+const APPLE_SIGN_IN_KEY = '<key>com.apple.developer.applesignin</key>';
+
+/**
+ * `ios/App/App/App.entitlements`: capability Sign in with Apple (TASK-050). Solo para marcas que la
+ * habilitan: el App ID de la marca tiene que tenerla en Apple Developer, si no la firma falla.
+ * Idempotente.
+ */
+export function addAppleSignInEntitlement(entitlements: string): string {
+  if (entitlements.includes(APPLE_SIGN_IN_KEY)) return entitlements;
+  const close = entitlements.lastIndexOf('</dict>');
+  if (close < 0) throw new TemplateDriftError('App.entitlements', '<dict> raíz');
+  return (
+    `${entitlements.slice(0, close)}\t${APPLE_SIGN_IN_KEY}\n` +
+    `\t<array>\n\t\t<string>Default</string>\n\t</array>\n${entitlements.slice(close)}`
+  );
 }
 
 const GOOGLE_PLIST_FILE_REF = 'FB0C0DE72FEB00010072D4E8';

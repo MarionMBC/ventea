@@ -37,6 +37,7 @@ import { gitCommit } from './git';
 import { ensureOwnKeystore, externalKeystore, signingEnv, type Signing } from './keystore';
 import { log } from './log';
 import {
+  addAppleSignInEntitlement,
   addGoogleServiceInfoPlist,
   assertFirebaseConfigFor,
   ensureAndroidUrlScheme,
@@ -45,6 +46,7 @@ import {
   setApplicationId,
   setGradleVersions,
   setInfoPlistDisplayName,
+  setIosGoogleUrlScheme,
   setIosUrlScheme,
   setLauncherBackground,
   setPbxproj,
@@ -106,10 +108,13 @@ async function resolveConfig(args: AppArgs): Promise<Resolved> {
     const buildConfig = await api.buildConfig(args.tenant);
     assertSameTenant(buildConfig, args.tenant);
     const local = optionalBrandFile(path.join(MOBILE_DIR, 'brands'), args.tenant);
-    const brand = withLegacyPrefix(
+    const fromApi = withLegacyPrefix(
       brandFromBuildConfig(buildConfig, { appApiUrl: args.appApiUrl, pushEnabled }),
       args.legacyStoragePrefix,
     );
+    // Google / Apple (TASK-050): los client IDs viven en el archivo de marca, no en la plataforma.
+    const socialLogin = local?.brand.socialLogin;
+    const brand = socialLogin ? { ...fromApi, socialLogin } : fromApi;
     return {
       brand,
       buildConfig,
@@ -197,6 +202,16 @@ async function brandNative(args: AppArgs, resolved: Resolved, paths: BrandPaths)
     editFile(path.join(app, 'App', 'Info.plist'), (plist) =>
       setIosUrlScheme(setInfoPlistDisplayName(plist, brand.appName), brand.bundleId),
     );
+    // Google / Apple (TASK-050): solo marcas que los configuran en su archivo de marca.
+    const iosGoogleClientId = brand.socialLogin?.google?.iosClientId;
+    if (iosGoogleClientId) {
+      editFile(path.join(app, 'App', 'Info.plist'), (plist) =>
+        setIosGoogleUrlScheme(plist, iosGoogleClientId),
+      );
+    }
+    if (brand.socialLogin?.apple) {
+      editFile(path.join(app, 'App', 'App.entitlements'), addAppleSignInEntitlement);
+    }
     if (resolved.pushEnabled) {
       copyFirebaseConfig('ios', brand, path.join(app, 'App', 'GoogleService-Info.plist'));
       editFile(path.join(app, 'App.xcodeproj', 'project.pbxproj'), addGoogleServiceInfoPlist);
