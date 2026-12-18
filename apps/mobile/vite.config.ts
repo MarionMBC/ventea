@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
@@ -89,6 +89,10 @@ const categoryImageFiles = Object.entries(brand.categoryImages ?? {}).map(([key,
   const absolute = path.resolve(brandAssetsDir, file);
   if (!absolute.startsWith(brandAssetsDir + path.sep) || !existsSync(absolute)) {
     throw new Error(`brand config: category image "${key}" not found: ${absolute}`);
+  }
+  /* A symlink inside the brand folder must not pull in a file from elsewhere. */
+  if (!realpathSync(absolute).startsWith(realpathSync(brandAssetsDir) + path.sep)) {
+    throw new Error(`brand config: category image "${key}" points outside the brand folder`);
   }
   return [key, normalizePath(absolute)] as const;
 });
