@@ -43,6 +43,8 @@ export const en = {
     'Your account did not share a confirmed email. Sign up with your email instead.',
   'error.api.socialAccountExists':
     'There is already an account with this email. Sign in with your password.',
+  'error.api.socialAccountOtherProvider':
+    'This account was created with another provider. Sign in with it.',
   'error.api.sessionInvalid': 'Your session has expired. Please sign in again.',
   'error.api.forbidden': 'You are not allowed to do this.',
   'error.api.invalidData': 'Check the details and try again.',

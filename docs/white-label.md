@@ -389,14 +389,22 @@ el proveedor que ya es de una cuenta de la marca se vincula a esa cuenta (sin bo
 
 - la cuenta no tiene contraseña o ya tiene el email verificado (`emailVerifiedAt`). Una cuenta con
   contraseña y email sin verificar responde 409 `SOCIAL_ACCOUNT_EXISTS` («Ya hay una cuenta con
-  este email. Inicia sesión con tu contraseña.») y no se vincula: quien la registró pudo ser un
+  este email. Inicia sesión con tu contraseña.», la cuenta tiene contraseña) y no se vincula: quien la registró pudo ser un
   atacante esperando a que la víctima entre con Google (pre-hijack). Hoy el registro con
   contraseña no verifica el email, así que en la práctica esas cuentas siguen entrando con su
   contraseña;
 - y, con Google, el email es `@gmail.com`/`@googlemail.com` o el token trae `hd` igual al dominio
   (Workspace gestionado). Una cuenta de Google de consumidor con email de otro dominio no prueba
   que el email siga siendo de esa persona: mismo 409 (no se puede crear otra cuenta con el mismo
-  email en la marca). Apple solo da emails que verificó.
+  email en la marca);
+- y, con Apple, el token trae `is_private_email` (relay «Hide My Email», que es de Apple) o el
+  email es de iCloud (`icloud.com`, `me.com`, `mac.com`). Un Apple ID con email de otro dominio
+  y sin relay es un email ajeno que se verificó una vez: mismo 409 si la cuenta existe; si no
+  existe, se crea una cuenta nueva (igual que Google sin `hd`).
+
+Si la cuenta existente es solo-social (sin contraseña) y el proveedor no puede abrirla, el 409 es
+`SOCIAL_ACCOUNT_OTHER_PROVIDER` («Esta cuenta se creó con otro proveedor. Entra con él.»): no tiene
+contraseña con la que entrar.
 
 Al vincular, la cuenta queda con el email verificado. Si no hay cuenta con ese email: cuenta nueva
 sin contraseña con el bono de registro. Sin email verificado → 400, no se crea nada. Los invitados

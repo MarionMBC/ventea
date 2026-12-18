@@ -670,7 +670,7 @@ model CustomerIdentity {
 
 /// Nonce ya usado en un inicio de sesión con Google / Apple (TASK-050): cada ID token entra una sola
 /// vez. Se guarda el SHA-256 del nonce, no el nonce. Vence con el token (`exp` + tolerancia de
-/// reloj); los vencidos se borran al insertar.
+/// reloj); los vencidos los borra `SocialNonceGc` desde el `LifecycleScheduler` (cada hora).
 model SocialNonce {
   id        String         @id @default(uuid())
   tenantId  String

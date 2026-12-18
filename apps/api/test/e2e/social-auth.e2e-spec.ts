@@ -246,6 +246,70 @@ describe('Inicio de sesión con Google / Apple (TASK-050)', () => {
     expect(body.customer.id).toBe(registered.customer.id);
   });
 
+  it('cuenta solo-social que el proveedor no puede abrir: 409 que manda al otro proveedor', async () => {
+    const email = `otro-prov-${uniqueSub().slice(0, 8)}@example.com`;
+    // Creada con Apple (relay o no, la cuenta nace sin contraseña).
+    const created = await signIn('apple', apple({ sub: `001.${uniqueSub()}.01`, email }));
+
+    // Google de consumidor con un email de otro dominio: no se vincula, y la respuesta no pide
+    // una contraseña que la cuenta no tiene.
+    const response = await social('google', google({ sub: uniqueSub(), email })).expect(409);
+    expect(response.body).toMatchObject({
+      code: 'SOCIAL_ACCOUNT_OTHER_PROVIDER',
+      message: 'Esta cuenta se creó con otro proveedor. Entra con él.',
+    });
+    expect(
+      await prisma.customerIdentity.count({ where: { customerId: created.customer.id } }),
+    ).toBe(1);
+  });
+
+  it('Apple vincula por email solo con relay privado o dominio de iCloud', async () => {
+    const tag = uniqueSub().slice(0, 8);
+    const appleId = () => `001.${uniqueSub()}.01`;
+    const verified = async (email: string) => {
+      const registered = await registerCustomer(app, tenant.slug, { email });
+      await prisma.customer.update({
+        where: { id: registered.customer.id },
+        data: { emailVerifiedAt: new Date() },
+      });
+      return registered.customer.id;
+    };
+
+    // Apple ID con email de otro dominio y sin relay: Apple no responde por ese email.
+    const otherEmail = `apple-otro-${tag}@example.com`;
+    const otherId = await verified(otherEmail);
+    const rejected = await social(
+      'apple',
+      apple({ sub: appleId(), email: otherEmail, is_private_email: 'false' }),
+    ).expect(409);
+    expect(rejected.body).toMatchObject({ code: 'SOCIAL_ACCOUNT_EXISTS' });
+    expect(await prisma.customerIdentity.count({ where: { customerId: otherId } })).toBe(0);
+
+    // Dominio de iCloud: se vincula aunque no sea relay.
+    const icloudEmail = `apple-icloud-${tag}@icloud.com`;
+    const icloudId = await verified(icloudEmail);
+    const linked = await signIn(
+      'apple',
+      apple({ sub: appleId(), email: icloudEmail, is_private_email: 'false' }),
+    );
+    expect(linked.customer.id).toBe(icloudId);
+
+    // Relay privado: el email es de Apple.
+    const relayEmail = `${tag}relay@privaterelay.appleid.com`;
+    const relayId = await verified(relayEmail);
+    const viaRelay = await signIn('apple', apple({ sub: appleId(), email: relayEmail }));
+    expect(viaRelay.customer.id).toBe(relayId);
+
+    // Sin cuenta con ese email, Apple con email ajeno crea una cuenta nueva (como Google sin hd).
+    const freshEmail = `apple-nuevo-${tag}@example.com`;
+    const fresh = await signIn(
+      'apple',
+      apple({ sub: appleId(), email: freshEmail, is_private_email: 'false' }),
+    );
+    expect(fresh.customer.email).toBe(freshEmail);
+    expect(await bonusPoints(fresh.customer.id)).toBe(50);
+  });
+
   it('nonce de un solo uso: el mismo token otra vez → 401; sin nonce → 400', async () => {
     const sub = uniqueSub();
     const email = `replay-${sub.slice(0, 8)}@gmail.com`;

@@ -36,6 +36,7 @@ export const es: Record<MessageKey, string> = {
   'error.api.socialEmailUnverified': 'El proveedor no confirmó tu email',
   'error.api.socialAccountExists':
     'Ya hay una cuenta con este email. Inicia sesión con tu contraseña.',
+  'error.api.socialAccountOtherProvider': 'Esta cuenta se creó con otro proveedor. Entra con él.',
   'error.api.sessionInvalid': 'Sesión inválida o expirada',
   'error.api.forbidden': 'Tu rol no permite esta acción',
   'error.api.invalidData': 'Datos inválidos',

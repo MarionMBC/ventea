@@ -30,9 +30,12 @@ const UNAVAILABLE = 'Inicio de sesión con este proveedor no disponible';
 const TOKEN_INVALID = 'No se pudo verificar la cuenta del proveedor';
 const EMAIL_UNVERIFIED = 'El proveedor no confirmó tu email';
 const ACCOUNT_EXISTS = 'Ya hay una cuenta con este email. Inicia sesión con tu contraseña.';
+const ACCOUNT_OTHER_PROVIDER = 'Esta cuenta se creó con otro proveedor. Entra con él.';
 
 /** Dominios donde Google es el dueño del email (cuentas de consumidor). */
 const GOOGLE_CONSUMER_DOMAINS = new Set(['gmail.com', 'googlemail.com']);
+/** Dominios donde Apple es el dueño del email (iCloud). */
+const APPLE_OWN_DOMAINS = new Set(['icloud.com', 'me.com', 'mac.com']);
 /** Mismo margen de reloj que el verificador: el nonce vive lo que el token puede ser aceptado. */
 const NONCE_SKEW_MS = 60_000;
 
@@ -52,17 +55,19 @@ function isTrue(value: unknown): boolean {
 
 /**
  * ¿El proveedor responde por ese email lo bastante como para abrir una cuenta que ya existe?
- * Apple solo da emails que verificó. Google marca `email_verified` también en cuentas de Google
- * creadas con un email ajeno (otro dominio) que se verificó una vez y puede haber cambiado de dueño:
- * fuera de gmail.com/googlemail.com solo vale si el dominio es un Workspace gestionado (`hd`).
+ * Apple vale solo con su relay privado (`is_private_email`: el email es de Apple y la persona lo
+ * controla) o con un email de iCloud (icloud.com, me.com, mac.com); un Apple ID con email de otro
+ * dominio es un email ajeno verificado una vez, que puede haber cambiado de dueño. Google marca
+ * `email_verified` igual en cuentas con email ajeno: fuera de gmail.com/googlemail.com solo vale si
+ * el dominio es un Workspace gestionado (`hd`).
  */
-function providerOwnsEmail(
+export function providerOwnsEmail(
   provider: SocialProvider,
   email: string,
   claims: IdTokenClaims,
 ): boolean {
-  if (provider === 'apple') return true;
   const domain = email.slice(email.lastIndexOf('@') + 1);
+  if (provider === 'apple') return isTrue(claims.is_private_email) || APPLE_OWN_DOMAINS.has(domain);
   if (GOOGLE_CONSUMER_DOMAINS.has(domain)) return true;
   return typeof claims.hd === 'string' && claims.hd.toLowerCase() === domain;
 }
@@ -75,8 +80,9 @@ function providerOwnsEmail(
  *    repetir email: el `sub` es lo único estable.
  * 2. Email verificado por el proveedor que ya es de una cuenta de la marca → se vincula, solo si esa
  *    cuenta no tiene contraseña o ya tiene el email verificado, y el proveedor responde por el email
- *    ({@link providerOwnsEmail}). Si no → 409 `SOCIAL_ACCOUNT_EXISTS`: quien registró la cuenta con
- *    contraseña sin probar el email podría ser un atacante esperando a la víctima (pre-hijack).
+ *    ({@link providerOwnsEmail}). Si no → 409: quien registró la cuenta con contraseña sin probar el
+ *    email podría ser un atacante esperando a la víctima (pre-hijack). `SOCIAL_ACCOUNT_EXISTS` si la
+ *    cuenta tiene contraseña (entra con ella); `SOCIAL_ACCOUNT_OTHER_PROVIDER` si es solo-social.
  *    Los invitados (TASK-047) tienen un email interno: nunca coinciden, nunca se convierten.
  * 3. Si no, cuenta nueva sin contraseña, con el bono de registro como `/auth/register`.
  *
@@ -197,7 +203,14 @@ export class SocialAuthService {
             (existing.passwordHash === null || existing.emailVerifiedAt !== null) &&
             providerOwnsEmail(provider, email, claims);
           if (!canLink) {
-            throw new ConflictException({ message: ACCOUNT_EXISTS, code: 'SOCIAL_ACCOUNT_EXISTS' });
+            // Sin contraseña no hay con qué «iniciar sesión con tu contraseña»: se entra con el
+            // proveedor con el que se creó.
+            throw existing.passwordHash === null
+              ? new ConflictException({
+                  message: ACCOUNT_OTHER_PROVIDER,
+                  code: 'SOCIAL_ACCOUNT_OTHER_PROVIDER',
+                })
+              : new ConflictException({ message: ACCOUNT_EXISTS, code: 'SOCIAL_ACCOUNT_EXISTS' });
           }
           if (existing.emailVerifiedAt === null) {
             // El proveedor acaba de probar el email: queda verificado.

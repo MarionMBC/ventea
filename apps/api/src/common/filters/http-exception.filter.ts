@@ -21,6 +21,7 @@ const PLAIN_ERROR_CODES: readonly ApiErrorCode[] = [
   'SOCIAL_TOKEN_INVALID',
   'SOCIAL_EMAIL_UNVERIFIED',
   'SOCIAL_ACCOUNT_EXISTS',
+  'SOCIAL_ACCOUNT_OTHER_PROVIDER',
 ];
 import type { Response } from 'express';
 
