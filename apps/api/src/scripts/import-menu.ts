@@ -59,11 +59,22 @@ async function main(): Promise<void> {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   try {
     // Misma regla que el panel: con Square conectado para la marca (env de la instalación), el
-    // programa de puntos lo manda Square.
+    // programa de puntos lo manda Square. Además, si la marca ya fue tomada por Square
+    // (`configSource = square` guardado) el import tampoco lo toca, aunque falte el env aquí.
     const square = new SquareSettings(new ConfigService());
+    if (values.tenant === square.tenantSlug && !square.accessToken) {
+      fail(
+        `"${values.tenant}" es la marca de Square de esta instalación pero falta SQUARE_ACCESS_TOKEN: ` +
+          'sin él el import pisaría los puntos que manda Square. Definir las variables de Square y repetir.',
+      );
+    }
+    const stored = await prisma.rewardProgram.findFirst({
+      where: { tenant: { slug: values.tenant } },
+      select: { configSource: true },
+    });
     const result = await importMenu(prisma, values.tenant, data, {
       forceCurrency: values['force-currency'],
-      squareConnected: square.enabledFor(values.tenant),
+      squareConnected: square.enabledFor(values.tenant) || stored?.configSource === 'square',
     });
     /* eslint-disable no-console -- salida del script de operación */
     console.log(`✓ menú de ${values.tenant} reemplazado`);

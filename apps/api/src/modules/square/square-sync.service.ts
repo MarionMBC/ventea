@@ -115,6 +115,8 @@ export function syncLockKey(tenantId: string): string {
 @Injectable()
 export class SquareSyncService implements BeforeApplicationShutdown {
   private readonly logger = new Logger(SquareSyncService.name);
+  /** El aviso de «ítem de puntos no existe» sale una vez por proceso; después, nivel debug. */
+  private rewardsPendingWarned = false;
 
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
@@ -333,9 +335,10 @@ export class SquareSyncService implements BeforeApplicationShutdown {
     }
     // TASK-052: sin el ítem todavía, el programa sigue como estaba (no se apaga a nadie).
     if (result.rewards.pending) {
-      this.logger.warn(
-        `Puntos de la marca ${tenant.id}: «${this.settings.rewardsItemName}» no existe en Square: el programa conserva su configuración actual`,
-      );
+      const message = `Puntos de la marca ${tenant.id}: «${this.settings.rewardsItemName}» no existe en Square: el programa conserva su configuración actual`;
+      if (this.rewardsPendingWarned) this.logger.debug(message);
+      else this.logger.warn(message);
+      this.rewardsPendingWarned = true;
     }
     // TASK-048: quien edita el catálogo de Square fija los puntos; cada cambio queda en el log.
     for (const [field, reason] of Object.entries(rewardsConfig?.ignored ?? {})) {
