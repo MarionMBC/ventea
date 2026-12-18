@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { AuthValue } from '../auth/authContext';
 import { AuthContext } from '../auth/authContext';
 import { ApiError } from '../../api/client';
@@ -27,6 +27,7 @@ const renderProfile = (
     isAuthenticated: true,
     signIn: vi.fn(),
     signUp: vi.fn(),
+    continueAsGuest: vi.fn(),
     signOut,
     deleteAccount,
     updateCustomer: vi.fn(),
@@ -89,5 +90,88 @@ describe('ProfileScreen account deletion', () => {
     });
     expect(screen.getByText(/you have an order in progress/i)).toBeInTheDocument();
     expect(onAccountDeleted).not.toHaveBeenCalled();
+  });
+});
+
+describe('ProfileScreen of a guest (TASK-047)', () => {
+  const guest = {
+    id: 'g-1',
+    email: 'leo@example.test',
+    firstName: 'Leo',
+    lastName: null,
+    phone: null,
+    isGuest: true,
+  };
+
+  test('says it is a guest, offers «Create account», keeps sign out and delete, no points', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const path = new URL(String(input), 'http://localhost').pathname;
+        calls.push(path);
+        const json = (body: unknown) =>
+          new Response(JSON.stringify(body), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        if (path === '/api/me') return json(guest);
+        if (path === '/api/tenant') {
+          return json({
+            slug: 'demo',
+            name: 'Demo',
+            currency: 'USD',
+            branding: { primaryColor: '#000', secondaryColor: '#fff', logoUrl: null },
+            rewardProgram: {
+              isEnabled: true,
+              pointsPerCurrencyUnit: 1,
+              redemptionValueCents: 1,
+              minPointsToRedeem: 100,
+              signupBonusPoints: 0,
+            },
+            rewards: [
+              {
+                id: 'r-1',
+                name: 'Free drink',
+                pointsCost: 100,
+                kind: 'item',
+                menuItemId: null,
+                discountCents: null,
+              },
+            ],
+          });
+        }
+        return new Promise<Response>(() => undefined);
+      }),
+    );
+    const onCreateAccount = vi.fn();
+    const auth: AuthValue = {
+      customer: guest,
+      isAuthenticated: true,
+      signIn: vi.fn(),
+      signUp: vi.fn(),
+      continueAsGuest: vi.fn(),
+      signOut: vi.fn(),
+      deleteAccount: vi.fn(),
+      updateCustomer: vi.fn(),
+    };
+    render(
+      <AuthContext.Provider value={auth}>
+        <ProfileScreen onCreateAccount={onCreateAccount} />
+      </AuthContext.Provider>,
+    );
+
+    expect(screen.getByText('You are ordering as a guest')).toBeInTheDocument();
+    expect(screen.getByText('leo@example.test')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(onCreateAccount).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: /sign out/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^delete account$/i })).toBeInTheDocument();
+
+    await waitFor(() => expect(calls).toContain('/api/tenant'));
+    await act(async () => undefined);
+    expect(screen.queryByText('Free drink')).toBeNull();
+    expect(screen.queryByText('Points activity')).toBeNull();
+    expect(calls.filter((path) => path.startsWith('/api/rewards'))).toEqual([]);
   });
 });

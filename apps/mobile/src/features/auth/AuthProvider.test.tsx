@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ApiError } from '../../api/client';
-import { deleteMe } from '../../api/endpoints';
+import { deleteMe, guestCheckout } from '../../api/endpoints';
 import type * as Endpoints from '../../api/endpoints';
 import { sessionStore } from '../../api/session';
 import { push } from '../../native/push';
@@ -28,6 +28,18 @@ vi.mock('../../native/push', () => ({
 vi.mock('../../api/endpoints', async (importOriginal) => ({
   ...(await importOriginal<typeof Endpoints>()),
   deleteMe: vi.fn(async () => undefined),
+  guestCheckout: vi.fn(async () => ({
+    accessToken: 'ga',
+    refreshToken: 'gr',
+    customer: {
+      id: 'g-1',
+      email: 'leo@example.test',
+      firstName: 'Leo',
+      lastName: null,
+      phone: null,
+      isGuest: true,
+    },
+  })),
 }));
 
 const wrapper = ({ children }: { children: ReactNode }) => <AuthProvider>{children}</AuthProvider>;
@@ -98,5 +110,18 @@ describe('delete account', () => {
       await expect(result.current.deleteAccount()).rejects.toMatchObject({ status: 409 });
     });
     expect(sessionStore.get()).not.toBeNull();
+  });
+});
+
+describe('guest checkout (TASK-047)', () => {
+  test('sends a normalised email and keeps the guest session like a sign-in', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await act(() =>
+      result.current.continueAsGuest({ firstName: 'Leo', email: '  Leo@Example.TEST ' }),
+    );
+    expect(guestCheckout).toHaveBeenCalledWith({ firstName: 'Leo', email: 'leo@example.test' });
+    expect(sessionStore.get()).toMatchObject({ accessToken: 'ga', customer: { isGuest: true } });
+    expect(result.current.isAuthenticated).toBe(true);
+    expect(push.afterSignIn).toHaveBeenCalled();
   });
 });
