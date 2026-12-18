@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import type { ConfigService } from '@nestjs/config';
 
+import type { GuestRetention } from '@/modules/auth/guest-retention.service';
 import type { MediaGc } from '@/modules/media/media-gc.service';
 import type { LifecycleMailer } from '@/modules/notifications/lifecycle-mailer.service';
 import {
@@ -14,11 +15,17 @@ function schedulerWith(
   runLifecycle: () => Promise<unknown>,
   runGc = jest.fn<MediaGc['run']>(),
   env: Record<string, string> = {},
+  runRetention = jest.fn<GuestRetention['run']>(() => Promise.resolve(0)),
 ) {
   const config = { get: (key: string) => env[key] } as unknown as ConfigService;
   const mailer = { runLifecycle } as unknown as LifecycleMailer;
   const gc = { run: runGc } as unknown as MediaGc;
-  return { scheduler: new LifecycleScheduler(config, mailer, gc), runGc };
+  const retention = { run: runRetention } as unknown as GuestRetention;
+  return {
+    scheduler: new LifecycleScheduler(config, mailer, gc, retention),
+    runGc,
+    runRetention,
+  };
 }
 
 describe('LifecycleScheduler', () => {
@@ -72,6 +79,34 @@ describe('LifecycleScheduler', () => {
     await jest.advanceTimersByTimeAsync(FIRST_RUN_DELAY_MS);
     expect(runLifecycle).not.toHaveBeenCalled();
     expect(runGc).toHaveBeenCalledTimes(1);
+    await scheduler.beforeApplicationShutdown();
+  });
+
+  it('corre la retención de invitados (TASK-047) después del GC, aunque el GC falle', async () => {
+    const runRetention = jest.fn<GuestRetention['run']>(() => Promise.resolve(2));
+    const { scheduler, runGc } = schedulerWith(
+      () => Promise.resolve({ locked: true, enqueued: 0 }),
+      undefined,
+      {},
+      runRetention,
+    );
+    runGc.mockRejectedValue(new Error('disco lleno'));
+    scheduler.onApplicationBootstrap();
+    await jest.advanceTimersByTimeAsync(FIRST_RUN_DELAY_MS);
+    expect(runGc).toHaveBeenCalledTimes(1);
+    expect(runRetention).toHaveBeenCalledTimes(1);
+    await scheduler.beforeApplicationShutdown();
+  });
+
+  it('MAIL_SCHEDULER_ENABLED=false (tests) tampoco corre la retención', async () => {
+    const { scheduler, runRetention } = schedulerWith(
+      () => Promise.resolve({ locked: true, enqueued: 0 }),
+      undefined,
+      { MAIL_SCHEDULER_ENABLED: 'false' },
+    );
+    scheduler.onApplicationBootstrap();
+    await jest.advanceTimersByTimeAsync(FIRST_RUN_DELAY_MS * 2);
+    expect(runRetention).not.toHaveBeenCalled();
     await scheduler.beforeApplicationShutdown();
   });
 });
