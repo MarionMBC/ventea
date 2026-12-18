@@ -1,6 +1,6 @@
 import { createPublicKey, verify as verifySignature, type KeyObject } from 'node:crypto';
 
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 /**
  * Verificación de ID tokens OIDC de Google y Apple (TASK-050) con `node:crypto`, sin dependencias:
@@ -58,7 +58,7 @@ export interface IdTokenExpectations {
   issuers: readonly string[];
   /** Client IDs propios: el `aud` tiene que ser uno de estos. */
   audiences: readonly string[];
-  /** Si se da, el claim `nonce` tiene que ser exactamente este. */
+  /** Si se da, el claim `nonce` tiene que ser exactamente este (la API de clientes siempre lo da). */
   nonce?: string;
 }
 
@@ -69,9 +69,21 @@ const CLOCK_SKEW_S = 60;
 /** Sin `max-age`, el JWKS se guarda una hora (Google y Apple rotan claves con días de margen). */
 const DEFAULT_JWKS_TTL_S = 3600;
 const MAX_JWKS_TTL_S = 24 * 3600;
-/** Un `kid` desconocido vuelve a descargar el JWKS, como mucho una vez por minuto. */
+/**
+ * Entre dos descargas del JWKS (bien o mal) pasa al menos un minuto: un `kid` desconocido o un
+ * proveedor caído no martillan al proveedor con una descarga por pedido.
+ */
 const REFETCH_COOLDOWN_MS = 60_000;
+/**
+ * Si la caché venció y la descarga falla, se siguen usando las claves viejas hasta 7 días desde la
+ * última descarga buena: Google y Apple publican las claves nuevas con días de anticipación y las
+ * retiradas siguen sin firmar tokens nuevos. Pasado el tope, sin JWKS no se acepta nada.
+ */
+const MAX_STALE_MS = 7 * 24 * 3600 * 1000;
 const MIN_RSA_BITS = 2048;
+
+/** Un valor del token para el log: acotado, nunca un claim entero. */
+const brief = (value: unknown): string => String(JSON.stringify(value)).slice(0, 40);
 
 interface CachedJwks {
   keys: Map<string, KeyObject>;
@@ -107,8 +119,11 @@ function toPublicKey(jwk: Jwk): KeyObject | null {
 
 @Injectable()
 export class IdTokenVerifier {
+  private readonly logger = new Logger(IdTokenVerifier.name);
   private readonly cache = new Map<string, CachedJwks>();
   private readonly inflight = new Map<string, Promise<CachedJwks>>();
+  /** Última descarga intentada por URL, haya salido bien o mal (enfriamiento). */
+  private readonly attempts = new Map<string, number>();
 
   constructor(@Inject(JWKS_FETCHER) private readonly fetchJwks: JwksFetcher) {}
 
@@ -124,7 +139,7 @@ export class IdTokenVerifier {
 
     const header = decodeSegment(rawHeader, 'header');
     // Algoritmo fijo: nunca `none` ni HS256 con la clave pública como secreto.
-    if (header.alg !== 'RS256') throw new IdTokenError(`alg no permitido: ${String(header.alg)}`);
+    if (header.alg !== 'RS256') throw new IdTokenError(`alg no permitido: ${brief(header.alg)}`);
     if (typeof header.kid !== 'string' || !header.kid) throw new IdTokenError('sin kid');
     if (header.crit !== undefined) throw new IdTokenError('header crit no soportado');
 
@@ -150,7 +165,7 @@ export class IdTokenVerifier {
   ): void {
     const now = Math.floor(nowMs / 1000);
     if (typeof claims.iss !== 'string' || !expect.issuers.includes(claims.iss)) {
-      throw new IdTokenError(`iss inesperado: ${String(claims.iss)}`);
+      throw new IdTokenError(`iss inesperado: ${brief(claims.iss)}`);
     }
 
     const aud = claims.aud;
@@ -191,21 +206,50 @@ export class IdTokenVerifier {
   private async key(url: string, kid: string, nowMs: number): Promise<KeyObject> {
     let entry = this.cache.get(url);
     if (!entry || entry.expiresAt <= nowMs) {
-      entry = await this.load(url, nowMs);
+      entry = await this.refresh(url, entry, nowMs);
     }
     let key = entry.keys.get(kid);
     // Rotación: un kid nuevo baja otra vez el JWKS, con enfriamiento para no martillar al proveedor.
-    if (!key && nowMs - entry.fetchedAt >= REFETCH_COOLDOWN_MS) {
-      entry = await this.load(url, nowMs);
+    if (!key && this.canFetch(url, nowMs)) {
+      entry = await this.refresh(url, entry, nowMs);
       key = entry.keys.get(kid);
     }
     if (!key) throw new IdTokenError('kid desconocido');
     return key;
   }
 
+  private canFetch(url: string, nowMs: number): boolean {
+    const last = this.attempts.get(url);
+    return last === undefined || nowMs - last >= REFETCH_COOLDOWN_MS;
+  }
+
+  /**
+   * JWKS fresco si se puede bajar; si la descarga falla (o está en enfriamiento tras una falla),
+   * las claves que ya había mientras no pasen {@link MAX_STALE_MS}. Sin nada usable, la falla.
+   */
+  private async refresh(
+    url: string,
+    current: CachedJwks | undefined,
+    nowMs: number,
+  ): Promise<CachedJwks> {
+    const usable = current && nowMs - current.fetchedAt <= MAX_STALE_MS ? current : undefined;
+    const pending =
+      this.inflight.get(url) ?? (this.canFetch(url, nowMs) ? this.load(url, nowMs) : undefined);
+    if (!pending) {
+      if (usable) return usable;
+      throw new IdTokenError('JWKS no disponible (enfriamiento tras una falla)');
+    }
+    try {
+      return await pending;
+    } catch (error) {
+      if (!usable) throw error;
+      this.logger.warn(`JWKS ${url} no se pudo renovar; se usan las claves anteriores`);
+      return usable;
+    }
+  }
+
   private load(url: string, nowMs: number): Promise<CachedJwks> {
-    const pending = this.inflight.get(url);
-    if (pending) return pending;
+    this.attempts.set(url, nowMs);
     const promise = (async () => {
       const { keys, maxAgeSeconds } = await this.fetchJwks(url);
       const map = new Map<string, KeyObject>();
