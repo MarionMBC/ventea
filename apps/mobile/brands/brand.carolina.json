@@ -33,9 +33,9 @@
     "desserts": "categories/desserts.webp"
   },
   "socialLogin": {
-    "google": { "webClientId": "", "iosClientId": "" },
+    "google": { "webClientId": "935883523103-pbih31pm8po7e2hd9vsoe3sv5bdvdm5h.apps.googleusercontent.com", "iosClientId": "935883523103-f26q1ovh2shcpdrh7727l5s85q2kpfqk.apps.googleusercontent.com" },
     "apple": { "enabled": false }
   },
   "version": "1.5.0",
-  "buildNumber": 18
+  "buildNumber": 19
 }
