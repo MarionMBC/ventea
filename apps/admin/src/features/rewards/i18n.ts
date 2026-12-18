@@ -326,7 +326,7 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
     'Define «Puntos por escanear el QR del mostrador» en Puntos (con el programa activo).',
   'rewards.qr.offStaff': 'Pídele al dueño que lo active en Puntos.',
   'rewards.qr.offSquareOwner':
-    'Los puntos del QR vienen de Square: pon el precio de la variación «QR scan» del ítem «{item}» en tu Dashboard de Square La página Puntos lista las 5 variaciones de ese ítem. Llega con el próximo sync del menú.',
+    'Los puntos del QR vienen de Square: pon el precio de la variación «QR scan» del ítem «{item}» en tu Dashboard de Square. La página Puntos lista las 5 variaciones de ese ítem. Llega con el próximo sync del menú.',
   'rewards.qr.offSquareStaff':
     'Pídele al dueño que defina los puntos del QR en Square (ítem «{item}»).',
   'rewards.qr.goRewards': 'Ir a Puntos',

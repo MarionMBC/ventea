@@ -117,9 +117,9 @@ function valueOf(field: RewardsField, cents: number): number | string {
  * Lee el ítem de configuración del catálogo: el primero con ese nombre que no esté archivado y
  * esté presente en la location configurada (`SQUARE_LOCATION_ID`). `null` = no hay: con Square
  * conectado, el programa queda apagado. Precio de cada variación: el override de esa location si
- * tiene, si no el general. Variación ausente en la location = ausente (conserva el valor actual;
- * $0 es el modo de poner 0); de precio variable, sin precio, negativa o fuera de tope = `ignored` (conserva el valor). La primera
- * variación válida de cada parámetro gana.
+ * tiene, si no el general. Variación ausente en la location = ausente (conserva el valor
+ * actual; $0 es el modo de poner 0); de precio variable, sin precio, negativa o fuera de tope =
+ * `ignored` (también conserva el valor). La primera variación válida de cada parámetro gana.
  */
 export function readRewardsConfig(
   objects: CatalogObject[],
