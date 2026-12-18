@@ -46,6 +46,14 @@ export const REWARD_LEDGER_REASON = [
 ] as const;
 export type RewardLedgerReason = (typeof REWARD_LEDGER_REASON)[number];
 
+/**
+ * De dónde salen bono de registro, puntos por $1 y puntos por QR (TASK-048): `panel` = los edita
+ * el dueño en Puntos; `square` = los manda el ítem de configuración del catálogo de Square
+ * («App Rewards», precio de cada variación = puntos) y el panel los muestra en solo lectura.
+ */
+export const REWARDS_CONFIG_SOURCE = ['panel', 'square'] as const;
+export type RewardsConfigSource = (typeof REWARDS_CONFIG_SOURCE)[number];
+
 /** Recompensa del catálogo (TASK-023): un producto del menú o un descuento fijo. */
 export const REWARD_CATALOG_KIND = ['item', 'discount'] as const;
 export type RewardCatalogKind = (typeof REWARD_CATALOG_KIND)[number];

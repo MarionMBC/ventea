@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { REWARD_CATALOG_KIND, REWARD_LEDGER_REASON } from '../domain/enums.js';
+import {
+  REWARD_CATALOG_KIND,
+  REWARD_LEDGER_REASON,
+  REWARDS_CONFIG_SOURCE,
+} from '../domain/enums.js';
 import { REWARDS_QR_WINDOW_SECONDS, rewardProgramSchema } from './rewards.js';
 
 /**
@@ -22,7 +26,8 @@ const pointsPerUnitSchema = z
 
 /**
  * `PUT /api/staff/rewards/program`: reemplaza las reglas completas. `qrScanPoints` (TASK-048) es
- * opcional: un panel anterior no lo manda y se conserva el valor guardado.
+ * opcional: un panel anterior no lo manda y se conserva el valor guardado. Con la configuración en
+ * Square (`configSource: 'square'`), registro, puntos por $1 y QR se ignoran: los manda Square.
  */
 export const updateRewardProgramSchema = z.strictObject({
   isEnabled: z.boolean(),
@@ -75,6 +80,14 @@ export const rewardCatalogItemSchema = publicRewardSchema.extend({
 export const staffRewardsSchema = z.object({
   currency: z.string().length(3),
   program: rewardProgramSchema,
+  /**
+   * TASK-048: `square` = registro, puntos por $1 y QR los manda el ítem `squareItemName` del
+   * catálogo de Square (solo lectura en el panel). `squareItemName` viene con Square conectado
+   * (también en `panel`, para explicar cómo pasarlos a Square). Con default: una API anterior no
+   * lo manda.
+   */
+  configSource: z.enum(REWARDS_CONFIG_SOURCE).default('panel'),
+  squareItemName: z.string().nullable().default(null),
   catalog: z.array(rewardCatalogItemSchema),
 });
 
