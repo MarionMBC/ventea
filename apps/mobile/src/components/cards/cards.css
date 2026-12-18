@@ -241,7 +241,9 @@
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: var(--vt-radius-xl);
+  /* Matches the corner of the frame drawn in the artwork (≈16% of the side), so the clip follows
+     the frame at any tile size (112px rail, grid columns). */
+  border-radius: 16%;
   background: var(--vt-surface-muted);
 }
 
