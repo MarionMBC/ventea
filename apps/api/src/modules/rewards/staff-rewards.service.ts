@@ -22,6 +22,7 @@ import {
   type UpdateRewardProgramInput,
 } from '@ventea/shared';
 
+import { SquareSettings } from '@/modules/square/square.settings';
 import type { PrismaClientExtended, PrismaDb } from '@/prisma/prisma.client';
 import { isUniqueViolation } from '@/prisma/prisma-errors';
 import { PRISMA } from '@/prisma/prisma.module';
@@ -127,6 +128,7 @@ export class StaffRewardsService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClientExtended,
     private readonly rewards: RewardsService,
+    private readonly square: SquareSettings,
   ) {}
 
   /** Recompensas activas que la app muestra (`GET /api/tenant`). Vacío con el programa apagado. */
@@ -154,14 +156,30 @@ export class StaffRewardsService {
       this.catalog(tenantId),
     ]);
     if (!tenant) throw new NotFoundException('Tenant no encontrado');
-    return { currency: tenant.currency, program: toProgram(program), catalog };
+    return {
+      currency: tenant.currency,
+      program: toProgram(program),
+      configSource: program?.configSource ?? 'panel',
+      squareItemName: this.square.enabled ? this.square.rewardsItemName : null,
+      catalog,
+    };
   }
 
   async updateProgram(tenantId: string, input: UpdateRewardProgramInput): Promise<StaffRewards> {
+    const current = await this.prisma.rewardProgram.findFirst({
+      where: { tenantId },
+      select: { configSource: true },
+    });
+    // TASK-048: con la configuración en Square, esos tres valores los manda el sync.
+    const { signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints, ...rest } = input;
+    const data =
+      current?.configSource === 'square'
+        ? rest
+        : { ...rest, signupBonusPoints, pointsPerCurrencyUnit, qrScanPoints };
     await this.prisma.rewardProgram.upsert({
       where: { tenantId },
       create: { tenantId, ...input },
-      update: input,
+      update: data,
     });
     return this.overview(tenantId);
   }

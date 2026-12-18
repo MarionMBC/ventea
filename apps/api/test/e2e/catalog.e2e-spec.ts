@@ -121,7 +121,11 @@ describe('Catálogo público (AC3)', () => {
       .get('/api/tenant')
       .set('X-Tenant-Slug', carolina.slug)
       .expect(200);
-    expect(publicTenantSchema.parse(response.body).rewardProgram).toEqual(file.rewardProgram);
+    // El archivo no trae `qrScanPoints` (TASK-048): queda el de la marca (0).
+    expect(publicTenantSchema.parse(response.body).rewardProgram).toEqual({
+      ...file.rewardProgram,
+      qrScanPoints: 0,
+    });
     expect(file.rewardProgram).toMatchObject({
       pointsPerCurrencyUnit: 1,
       redemptionValueCents: 1,

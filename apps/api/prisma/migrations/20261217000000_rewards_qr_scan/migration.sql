@@ -1,11 +1,15 @@
--- TASK-048: puntos por escanear el QR del mostrador. Solo agrega (valor de enum, columna con
--- default y tabla nueva): la versión anterior de la API sigue funcionando sobre este esquema.
+-- TASK-048: puntos por escanear el QR del mostrador y parámetros leídos de Square. Solo agrega
+-- (enum y valor de enum, columnas con default y tabla nueva): la versión anterior de la API sigue funcionando sobre este esquema.
+
+-- CreateEnum
+CREATE TYPE "RewardsConfigSource" AS ENUM ('panel', 'square');
 
 -- AlterEnum
 ALTER TYPE "RewardLedgerReason" ADD VALUE 'qr_scan';
 
 -- AlterTable
-ALTER TABLE "reward_programs" ADD COLUMN     "qrScanPoints" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "reward_programs" ADD COLUMN     "configSource" "RewardsConfigSource" NOT NULL DEFAULT 'panel',
+ADD COLUMN     "qrScanPoints" INTEGER NOT NULL DEFAULT 0;
 
 -- CreateTable
 CREATE TABLE "reward_qr_claims" (

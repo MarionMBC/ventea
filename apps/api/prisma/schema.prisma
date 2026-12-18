@@ -859,21 +859,29 @@ model OrderLineOption {
 
 /// Reglas del programa de puntos: cada marca configura el suyo.
 model RewardProgram {
-  tenantId              String   @id
-  isEnabled             Boolean  @default(false)
+  tenantId              String              @id
+  isEnabled             Boolean             @default(false)
   /// Puntos otorgados por unidad monetaria gastada (ej. 1.0 = 1 punto por peso).
-  pointsPerCurrencyUnit Float    @default(1)
+  pointsPerCurrencyUnit Float               @default(1)
   /// Valor en centavos de 1 punto al canjear.
-  redemptionValueCents  Int      @default(1)
-  minPointsToRedeem     Int      @default(0)
-  signupBonusPoints     Int      @default(0)
+  redemptionValueCents  Int                 @default(1)
+  minPointsToRedeem     Int                 @default(0)
+  signupBonusPoints     Int                 @default(0)
   /// Puntos por escanear el QR del mostrador, uno por cliente y día (TASK-048). 0 = apagado.
-  qrScanPoints          Int      @default(0)
-  updatedAt             DateTime @updatedAt
+  qrScanPoints          Int                 @default(0)
+  /// TASK-048: `square` = registro, puntos por $1 y QR los manda el ítem de configuración del
+  /// catálogo de Square («App Rewards»; el sync los pisa y el panel los muestra en solo lectura).
+  configSource          RewardsConfigSource @default(panel)
+  updatedAt             DateTime            @updatedAt
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@map("reward_programs")
+}
+
+enum RewardsConfigSource {
+  panel
+  square
 }
 
 /// Reclamo del QR del mostrador (TASK-048): uno por cliente y día calendario de la marca. El
