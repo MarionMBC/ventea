@@ -74,9 +74,6 @@ export const es: Record<MessageKey, string> = {
   'home.deals': 'Ofertas',
   'home.fromMenu': 'Del menú',
   'home.seeMenu': 'Ver menú',
-  'delivery.title': 'Delivery',
-  'delivery.caption': '¿Lo quieres a domicilio? Pídelo con nuestros socios de delivery.',
-  'delivery.open': '{name} (se abre en tu navegador)',
   'menu.searchLabel': 'Buscar en el menú',
   'menu.searchPlaceholder': 'Buscar en el menú',
   'menu.all': 'Todo',
@@ -112,7 +109,8 @@ export const es: Record<MessageKey, string> = {
   'cart.itemsOne': '{count} producto',
   'cart.itemsOther': '{count} productos',
   'cart.qty': 'Cant. {count}',
-  'cart.pickupNote': 'Por ahora solo retiro en local. Puedes usar tus puntos al confirmar.',
+  'cart.pickupNote':
+    'Los pedidos son para retirar en el local. Puedes usar tus puntos al confirmar.',
 
   'checkout.title': 'Confirmar pedido',
   'checkout.signIn': 'Inicia sesión para hacer tu pedido y ganar puntos.',
