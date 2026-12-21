@@ -1,0 +1,2 @@
+Ledger TASK-053: rama agentic/TASK-053-2026-12-21-carolina-app-subt-tulo-y-descripci-n-de- @ 73b72d0 · main antes del merge: 69945ec
+revertir: git revert -m 1 0bb0323 · re-aplicar tras revertir: git revert <hash-del-revert>
