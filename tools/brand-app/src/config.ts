@@ -79,6 +79,15 @@ export interface StoreTexts {
   websiteUrl: string | null;
 }
 
+const isHttpsUrl = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.hostname.includes('.');
+  } catch {
+    return false;
+  }
+};
+
 const STORE_LIMITS = { subtitle: 30, shortDescription: 80, description: 4000 } as const;
 
 export function parseStoreTexts(value: unknown, file: string): StoreTexts | null {
@@ -98,10 +107,7 @@ export function parseStoreTexts(value: unknown, file: string): StoreTexts | null
     return v;
   };
   const site = raw.websiteUrl;
-  if (
-    site !== undefined &&
-    (typeof site !== 'string' || !/^https:\/\/[^\s/]+\.[^\s]+$/.test(site))
-  ) {
+  if (site !== undefined && (typeof site !== 'string' || site.length > 2048 || !isHttpsUrl(site))) {
     throw new Error(`${file}: "store.websiteUrl" debe ser una URL https`);
   }
   return {

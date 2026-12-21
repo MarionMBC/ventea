@@ -200,6 +200,12 @@ describe('archivos de marca', () => {
     expect(() => parseStoreTexts({ description: '   ' }, 'f')).toThrow('store.description');
     expect(() => parseStoreTexts({ description: 1 }, 'f')).toThrow('store.description');
     expect(() => parseStoreTexts({ websiteUrl: 'http://x.com' }, 'f')).toThrow('store.websiteUrl');
+    expect(() => parseStoreTexts({ websiteUrl: 'https://a.b<x>' }, 'f')).toThrow(
+      'store.websiteUrl',
+    );
+    expect(() => parseStoreTexts({ websiteUrl: `https://x.com/${'a'.repeat(2048)}` }, 'f')).toThrow(
+      'store.websiteUrl',
+    );
     expect(() => parseStoreTexts({ websiteUrl: 'javascript:alert(1)' }, 'f')).toThrow(
       'store.websiteUrl',
     );

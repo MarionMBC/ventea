@@ -102,7 +102,7 @@ export function storeListing(
     `- **Cuenta que publica:** ${account}`,
     `- **Bundle id / applicationId:** \`${brand.bundleId}\``,
     `- **Nombre (≤ 30):** ${name.slice(0, 30)}`,
-    `- **Subtítulo App Store (≤ 30):** ${extras.subtitle?.slice(0, 30) ?? TODO}`,
+    `- **Subtítulo App Store (≤ 30):** ${extras.subtitle ?? TODO}`,
     `- **Descripción corta (≤ 80):** ${short}`,
     '- **Categoría:** Comida y bebida (Food & Drink)',
     `- **Email de soporte:** ${extras.supportEmail ?? TODO}`,
