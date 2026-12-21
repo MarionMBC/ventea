@@ -25,6 +25,7 @@ import {
   resolveBuildNumber,
   resolveVersion,
   type BrandConfig,
+  type StoreTexts,
 } from './config';
 import {
   androidSplashFiles,
@@ -88,6 +89,8 @@ interface Resolved {
   pushEnabled: boolean;
   /** Única API de la que se acepta descargar el ícono. */
   iconOrigin: string;
+  /** Textos de tienda del archivo de marca (TASK-053), en ambos modos. */
+  store: StoreTexts | null;
 }
 
 function withLegacyPrefix(brand: BrandConfig, prefix: string | null): BrandConfig {
@@ -121,6 +124,7 @@ async function resolveConfig(args: AppArgs): Promise<Resolved> {
       api,
       pushEnabled,
       iconOrigin: apiOrigin(buildConfig.apiBaseUrl),
+      store: local?.store ?? null,
       version: resolveVersion({
         flag: args.version,
         platform: buildConfig.app.version ?? local?.version ?? null,
@@ -151,6 +155,7 @@ async function resolveConfig(args: AppArgs): Promise<Resolved> {
     api: null,
     pushEnabled,
     iconOrigin: read.brand.apiUrl,
+    store: read.store,
     version: resolveVersion({
       flag: args.version,
       platform: read.version,
@@ -320,7 +325,12 @@ async function main(): Promise<void> {
   log.step(`cap sync ${args.platform}`);
   await capSync(paths, args.platform);
 
-  const listing = storeListing(brand, listingExtras(buildConfig, brand), version, buildNumber);
+  const listing = storeListing(
+    brand,
+    listingExtras(buildConfig, brand, resolved.store),
+    version,
+    buildNumber,
+  );
   if (args.prepareOnly || args.platform === 'ios') {
     writeFileSync(path.join(paths.work, 'store-listing.md'), listing);
     log.step('Listo para compilar');

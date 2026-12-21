@@ -1,6 +1,6 @@
 import type { BuildConfig } from '@ventea/shared';
 
-import type { BrandConfig } from './config';
+import type { BrandConfig, StoreTexts } from './config';
 
 /**
  * Borrador de los textos de tienda (Play Console y App Store Connect) desde el branding. Es
@@ -9,6 +9,10 @@ import type { BrandConfig } from './config';
 
 export interface ListingExtras {
   storeShortDescription: string | null;
+  /** Subtítulo de App Store (archivo de marca, TASK-053). */
+  subtitle: string | null;
+  /** Descripción larga propia; sin ella, la plantilla. */
+  description: string | null;
   supportEmail: string | null;
   websiteUrl: string | null;
   publisher: 'ventea' | 'client' | null;
@@ -18,11 +22,18 @@ export interface ListingExtras {
  * Campos de tienda que no están en la marca. El email de soporte cae al `contactEmail` de la
  * marca cuando la plataforma no trae uno (siempre en modo file, sin `buildConfig`).
  */
-export function listingExtras(buildConfig: BuildConfig | null, brand: BrandConfig): ListingExtras {
+export function listingExtras(
+  buildConfig: BuildConfig | null,
+  brand: BrandConfig,
+  store: StoreTexts | null = null,
+): ListingExtras {
   return {
-    storeShortDescription: buildConfig?.branding.storeShortDescription ?? null,
+    storeShortDescription:
+      buildConfig?.branding.storeShortDescription ?? store?.shortDescription ?? null,
+    subtitle: store?.subtitle ?? null,
+    description: store?.description ?? null,
     supportEmail: buildConfig?.branding.supportEmail ?? brand.contactEmail ?? null,
-    websiteUrl: buildConfig?.branding.websiteUrl ?? null,
+    websiteUrl: buildConfig?.branding.websiteUrl ?? store?.websiteUrl ?? null,
     publisher: buildConfig?.app.publisher ?? null,
   };
 }
@@ -91,6 +102,7 @@ export function storeListing(
     `- **Cuenta que publica:** ${account}`,
     `- **Bundle id / applicationId:** \`${brand.bundleId}\``,
     `- **Nombre (≤ 30):** ${name.slice(0, 30)}`,
+    `- **Subtítulo App Store (≤ 30):** ${extras.subtitle ?? TODO}`,
     `- **Descripción corta (≤ 80):** ${short}`,
     '- **Categoría:** Comida y bebida (Food & Drink)',
     `- **Email de soporte:** ${extras.supportEmail ?? TODO}`,
@@ -103,7 +115,7 @@ export function storeListing(
     '',
     '## Descripción larga',
     '',
-    t.full(name),
+    extras.description ?? t.full(name),
     '',
     '## Nota para la revisión (App Store, guía 4.2.6)',
     '',
