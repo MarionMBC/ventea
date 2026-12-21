@@ -278,6 +278,8 @@ describe('textos de tienda', () => {
       brand,
       {
         storeShortDescription: null,
+        subtitle: null,
+        description: null,
         supportEmail: 'hola@demo.test',
         websiteUrl: null,
         publisher: 'ventea',
@@ -294,6 +296,8 @@ describe('textos de tienda', () => {
       { ...brand, defaultLanguage: 'en' },
       {
         storeShortDescription: 'x'.repeat(100),
+        subtitle: null,
+        description: null,
         supportEmail: null,
         websiteUrl: null,
         publisher: null,
@@ -303,6 +307,31 @@ describe('textos de tienda', () => {
     );
     expect(en).toContain('The official Demo Burgers app.');
     expect(en).toContain(`**Descripción corta (≤ 80):** ${'x'.repeat(80)}\n`);
+    expect(en).toContain('**Subtítulo App Store (≤ 30):** ‹completar›');
+  });
+
+  test('con textos propios de la marca: subtítulo, descripción larga y sitio web (TASK-053)', () => {
+    const store = {
+      subtitle: 'Not just hot. Carolina hot.',
+      shortDescription: 'Carolina Flavor. Serious Heat. Real Rewards.',
+      description: 'Carolina Flavor. Serious Heat.\nReal Rewards.',
+      websiteUrl: 'https://www.carolinahotchicken.com',
+    };
+    const text = storeListing(
+      { ...brand, defaultLanguage: 'en' },
+      listingExtras(null, brand, store),
+      '1.5.0',
+      20,
+    );
+    expect(text).toContain('**Subtítulo App Store (≤ 30):** Not just hot. Carolina hot.\n');
+    expect(text).toContain(
+      '**Descripción corta (≤ 80):** Carolina Flavor. Serious Heat. Real Rewards.\n',
+    );
+    expect(text).toContain(
+      '## Descripción larga\n\nCarolina Flavor. Serious Heat.\nReal Rewards.\n',
+    );
+    expect(text).not.toContain('The official Demo Burgers app.');
+    expect(text).toContain('**Sitio web:** https://www.carolinahotchicken.com\n');
   });
 });
 
@@ -311,5 +340,31 @@ describe('extras de la ficha de tienda', () => {
     const withContact = { ...brand, contactEmail: 'Info@carolinahotchicken.com' };
     expect(listingExtras(null, withContact).supportEmail).toBe('Info@carolinahotchicken.com');
     expect(listingExtras(null, brand).supportEmail).toBeNull();
+  });
+
+  test('la plataforma manda sobre el archivo en descripción corta y sitio web', () => {
+    const store = {
+      subtitle: 'Sub',
+      shortDescription: 'del archivo',
+      description: null,
+      websiteUrl: 'https://archivo.test',
+    };
+    const platform = {
+      branding: {
+        storeShortDescription: 'del panel',
+        supportEmail: null,
+        websiteUrl: 'https://panel.test',
+      },
+      app: { publisher: null },
+    } as unknown as Parameters<typeof listingExtras>[0];
+    expect(listingExtras(platform, brand, store)).toMatchObject({
+      storeShortDescription: 'del panel',
+      websiteUrl: 'https://panel.test',
+      subtitle: 'Sub',
+    });
+    expect(listingExtras(null, brand, store)).toMatchObject({
+      storeShortDescription: 'del archivo',
+      websiteUrl: 'https://archivo.test',
+    });
   });
 });

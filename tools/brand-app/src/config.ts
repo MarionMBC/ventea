@@ -64,8 +64,57 @@ export function brandFromBuildConfig(
   });
 }
 
+/**
+ * Textos de la ficha de tienda propios de la marca (TASK-053). Solo los usa el generador de
+ * `store-listing.md`; la app los ignora. Límites de App Store Connect / Play Console.
+ */
+export interface StoreTexts {
+  /** Subtítulo de App Store (≤ 30). */
+  subtitle: string | null;
+  /** Descripción corta de Play (≤ 80). La de la plataforma, si existe, manda. */
+  shortDescription: string | null;
+  /** Descripción larga (≤ 4000). Reemplaza la plantilla genérica. */
+  description: string | null;
+  /** Sitio web (https). El de la plataforma, si existe, manda. */
+  websiteUrl: string | null;
+}
+
+const STORE_LIMITS = { subtitle: 30, shortDescription: 80, description: 4000 } as const;
+
+export function parseStoreTexts(value: unknown, file: string): StoreTexts | null {
+  if (value === undefined) return null;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`${file}: "store" debe ser un objeto`);
+  }
+  const raw = value as Record<string, unknown>;
+  const text = (key: keyof typeof STORE_LIMITS): string | null => {
+    const v = raw[key];
+    if (v === undefined) return null;
+    if (typeof v !== 'string' || v.trim() === '' || v.length > STORE_LIMITS[key]) {
+      throw new Error(
+        `${file}: "store.${key}" debe ser texto de 1 a ${STORE_LIMITS[key]} caracteres`,
+      );
+    }
+    return v;
+  };
+  const site = raw.websiteUrl;
+  if (
+    site !== undefined &&
+    (typeof site !== 'string' || !/^https:\/\/[^\s/]+\.[^\s]+$/.test(site))
+  ) {
+    throw new Error(`${file}: "store.websiteUrl" debe ser una URL https`);
+  }
+  return {
+    subtitle: text('subtitle'),
+    shortDescription: text('shortDescription'),
+    description: text('description'),
+    websiteUrl: (site as string | undefined) ?? null,
+  };
+}
+
 export interface BrandFile {
   brand: BrandConfig;
+  store: StoreTexts | null;
   /**
    * Identidad de una app ya publicada (p. ej. Carolina: 1.2.0, build ≥ 4): la versión y el
    * build number mínimos con los que sigue. Solo los usa el generador; la app los ignora.
@@ -82,7 +131,11 @@ export function readBrandFile(file: string): BrandFile {
     throw new Error(`No se pudo leer ${file}: ${(error as Error).message}`, { cause: error });
   }
   const brand = parseBrandConfig(raw);
-  const { version, buildNumber } = raw as { version?: unknown; buildNumber?: unknown };
+  const { version, buildNumber, store } = raw as {
+    version?: unknown;
+    buildNumber?: unknown;
+    store?: unknown;
+  };
   if (version !== undefined && (typeof version !== 'string' || !VERSION.test(version))) {
     throw new Error(`${file}: "version" debe ser X.Y.Z`);
   }
@@ -94,6 +147,7 @@ export function readBrandFile(file: string): BrandFile {
   }
   return {
     brand,
+    store: parseStoreTexts(store, file),
     version: (version as string | undefined) ?? null,
     buildNumber: (buildNumber as number | undefined) ?? null,
   };

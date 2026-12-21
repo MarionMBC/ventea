@@ -18,6 +18,12 @@
   },
   "legacyStoragePrefix": "chc.",
   "contactEmail": "Info@carolinahotchicken.com",
+  "store": {
+    "subtitle": "Not just hot. Carolina hot.",
+    "shortDescription": "Carolina Flavor. Serious Heat. Real Rewards.",
+    "description": "Carolina Flavor. Serious Heat.\nReal Rewards.",
+    "websiteUrl": "https://www.carolinahotchicken.com"
+  },
   "categoryImages": {
     "carolina-meals": "categories/carolina-meals.webp",
     "carolina-favorites": "categories/carolina-favorites.webp",

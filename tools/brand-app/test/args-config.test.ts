@@ -10,6 +10,7 @@ import {
   apiOrigin,
   assertSameTenant,
   optionalBrandFile,
+  parseStoreTexts,
   brandFromBuildConfig,
   findBrandFile,
   lastLocalBuildNumber,
@@ -146,7 +147,7 @@ describe('build-config → brand.config.json', () => {
   test('archivo de marca opcional en modo api', () => {
     expect(
       optionalBrandFile(path.join(MOBILE_DIR, 'brands'), 'carolina-hot-chicken'),
-    ).toMatchObject({ buildNumber: 17, version: '1.4.0' });
+    ).toMatchObject({ buildNumber: 19, version: '1.5.0' });
     expect(optionalBrandFile(path.join(MOBILE_DIR, 'brands'), 'sin-archivo')).toBeNull();
   });
 
@@ -167,7 +168,41 @@ describe('archivos de marca', () => {
     const read = readBrandFile(file);
     expect(read.brand.bundleId).toBe('com.carolinahotchicken.app');
     expect(read.brand.legacyStoragePrefix).toBe('chc.');
-    expect(read).toMatchObject({ version: '1.4.0', buildNumber: 17 });
+    expect(read).toMatchObject({ version: '1.5.0', buildNumber: 19 });
+  });
+
+  test('Carolina trae sus textos de tienda (TASK-053)', () => {
+    const read = readBrandFile(path.join(MOBILE_DIR, 'brands', 'brand.carolina.json'));
+    expect(read.store).toEqual({
+      subtitle: 'Not just hot. Carolina hot.',
+      shortDescription: 'Carolina Flavor. Serious Heat. Real Rewards.',
+      description: 'Carolina Flavor. Serious Heat.\nReal Rewards.',
+      websiteUrl: 'https://www.carolinahotchicken.com',
+    });
+    expect(
+      readBrandFile(path.join(MOBILE_DIR, 'brands', 'brand.demo-burgers.json')).store,
+    ).toBeNull();
+  });
+
+  test('store: textos opcionales con los límites de las tiendas', () => {
+    expect(parseStoreTexts(undefined, 'f')).toBeNull();
+    expect(parseStoreTexts({ subtitle: 'Hola' }, 'f')).toEqual({
+      subtitle: 'Hola',
+      shortDescription: null,
+      description: null,
+      websiteUrl: null,
+    });
+    expect(() => parseStoreTexts([], 'f')).toThrow('"store" debe ser un objeto');
+    expect(() => parseStoreTexts({ subtitle: 'x'.repeat(31) }, 'f')).toThrow('store.subtitle');
+    expect(() => parseStoreTexts({ shortDescription: 'x'.repeat(81) }, 'f')).toThrow(
+      'store.shortDescription',
+    );
+    expect(() => parseStoreTexts({ description: '   ' }, 'f')).toThrow('store.description');
+    expect(() => parseStoreTexts({ description: 1 }, 'f')).toThrow('store.description');
+    expect(() => parseStoreTexts({ websiteUrl: 'http://x.com' }, 'f')).toThrow('store.websiteUrl');
+    expect(() => parseStoreTexts({ websiteUrl: 'javascript:alert(1)' }, 'f')).toThrow(
+      'store.websiteUrl',
+    );
   });
 
   test('sin archivo para el slug', () => {
