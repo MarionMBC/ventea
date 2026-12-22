@@ -465,11 +465,15 @@ Los IDs se leen con `firebase apps:sdkconfig ANDROID|IOS <appId>`: `client_type 
 (`webClientId`), `2` = iOS (`iosClientId`), `1` = Android (no va en ningún archivo). Carolina:
 proyecto `carolina-hot-chicken-app`, web `935883523103-pbih31pm…`, iOS `935883523103-f26q1ovh…`
 (completos en `brand.carolina.json`); API desplegada con `GOOGLE_CLIENT_IDS=<web>,<ios>` y
-`SOCIAL_LOGIN_TENANT_SLUGS=carolina-hot-chicken` (`deploy-dokploy.py <sha> KEY=valor`). Apple
-sigue apagado hasta habilitar la capability: en iOS no se ve Google (4.8); en Android sí, desde
-la app 1.5.0 (19). Verificado en prod (deploy `decc9fd`, 2026-12-18): `GET /api/tenant` →
-`socialLogin: { google: true, apple: false }`; token inválido → 401. APK en App Distribution
-(release `322bf0985lqdg`). Rollback: redeploy `5fccb0e` sin `GOOGLE_CLIENT_IDS`.
+`SOCIAL_LOGIN_TENANT_SLUGS=carolina-hot-chicken` (`deploy-dokploy.py <sha> KEY=valor`). Google
+verificado en prod el 2026-12-18 (deploy `decc9fd`), APK 1.5.0 (19) en App Distribution (release
+`322bf0985lqdg`).
+
+Apple encendido en la API el 2026-12-22 con `APPLE_CLIENT_IDS=com.carolinahotchicken.app`, sin
+cambiar de versión (`decc9fd`): `GET /api/tenant` → `socialLogin: { google: true, apple: true }`;
+token inválido en `/api/auth/apple` → 401. En iOS los dos botones aparecen solo en un build con
+`apple.enabled: true` en la marca y la capability en el perfil; los builds anteriores no cambian.
+Rollback: redeploy `decc9fd` con `APPLE_CLIENT_IDS=` vacío.
 
 **Apple Developer** (Certificates, IDs & Profiles):
 
