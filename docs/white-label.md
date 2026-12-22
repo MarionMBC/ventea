@@ -304,7 +304,13 @@ salen sin push; para publicar con push, generar en una Mac con el archivo en su 
 
 ### iOS
 
-En una Mac (Xcode 26+, que pide Firebase 13 por SPM; Node 22):
+En una Mac (Xcode 26+; Node 22):
+
+La plantilla fija Firebase en 12.x (`upToNextMajor` desde 12.19.3), no en 13: Firebase 13 pide
+gtm-session-fetcher ≥ 4 y GoogleSignIn-iOS 9 (de `@capgo/capacitor-social-login` 8) pide 3.x, así
+que con los dos el paquete SPM no resuelve. El hook del plugin no puede quitar GoogleSignIn en iOS
+(sus regex esperan `),` y en su `Package.swift` esas líneas van sin coma), así que el SDK entra
+siempre. Subir a Firebase 13 recién cuando el plugin use GoogleSignIn 10+.
 
 ```bash
 npm ci
