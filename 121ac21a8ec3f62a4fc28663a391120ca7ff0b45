@@ -1,0 +1,2 @@
+Ledger TASK-054: rama agentic/TASK-054-2026-12-22-video-de-marca-ventea-un-n-cleo-cuatro-m @ 711d672 · main antes del merge: 237ea64
+revertir: git revert -m 1 121ac21 · re-aplicar tras revertir: git revert <hash-del-revert>
