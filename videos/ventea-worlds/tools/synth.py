@@ -1,9 +1,9 @@
 """Soundtrack for "One core, four worlds": one continuous electro track plus synthesized effects.
 
-The track (music/electro-120bpm.mp3, Eleven Music) is laid on the film's 120 BPM grid; every cue is a
+Two versions share the picture and the effects: "electro" and "tech" (music/*-120bpm.mp3, Eleven Music). The track is laid on the film's 120 BPM grid; every cue is a
 beat number shared with src/scene.js. The kick never stops between the first frame and the logo hit.
 
-Usage: python -I tools/synth.py assets/audio/mix.wav
+Usage: python -I tools/synth.py electro|tech out.wav
 """
 import subprocess
 import sys
@@ -15,6 +15,8 @@ from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
 
 SR, BEAT, DUR = 48000, 0.5, 36.0
 N = int(SR * DUR)
+VERSION = sys.argv[1]
+KEY = {"electro": 0, "tech": -4}[VERSION]  # tuned effects are written in A minor; the tech track is in F minor
 rng = np.random.default_rng(12)
 
 
@@ -27,7 +29,7 @@ def filt(x, f, kind, order=2):
 
 
 def hz(n):
-    return 440.0 * 2 ** ((n - 69) / 12)
+    return 440.0 * 2 ** ((n + KEY - 69) / 12)
 
 
 def fade(x, a=0.003, r=0.01):
@@ -103,19 +105,25 @@ def tiles(beats, n=26):
 
 
 # ---------------------------------------------------------------- music
-TRACK = Path(__file__).parent.parent / "music" / "electro-120bpm.mp3"
-LEAD = 0.022  # seconds before the first kick of the file
+TRACK = Path(__file__).parent.parent / "music" / f"{VERSION}-120bpm.mp3"
+LEAD = 0.022  # seconds before the first kick of either file
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(TRACK), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True)
 track = np.frombuffer(raw.stdout, np.float32).reshape(-1, 2).astype(float)
 
 
-def lay(b0, b1, src, gain=1.0):
-    """Film beats b0..b1 play the track from beat src, with a 12 ms crossfade that ends right on the beat."""
+def lay(b0, b1, src, gain=1.0, sub=False):
+    """Film beats b0..b1 play the track from beat src, with a 12 ms crossfade that ends right on the beat.
+
+    gain may be a (start, end) ramp; sub keeps only the kick and bass, to run under a riser.
+    """
     x = int(SR * 0.012)
     i, j = int(b0 * BEAT * SR), int(b1 * BEAT * SR)
     k = int((src * BEAT + LEAD) * SR)
     pre = min(x, i)
-    seg = track[k - pre : k + j - i].copy() * gain
+    seg = track[k - pre : k + j - i].copy()
+    if sub:
+        seg = sosfiltfilt(butter(2, 160, fs=SR, output="sos"), seg, axis=0)
+    seg *= np.linspace(*np.broadcast_to(gain, 2), len(seg))[:, None]
     if pre:
         seg[:pre] *= np.sin(np.linspace(0, np.pi / 2, pre))[:, None]
     if j < N:
@@ -123,15 +131,22 @@ def lay(b0, b1, src, gain=1.0):
     buses["music"][i - pre : i - pre + len(seg)] += seg
 
 
-lay(0, 10, 0)  # drums and hats from the first frame
-lay(10, 12, 30)  # riser into the drop
-lay(10, 12, 26, 0.8)  # ... with the kick still running under it
-lay(12, 32, 32)  # full groove, worlds one and two
-lay(32, 52, 36)  # same phrase 16 beats back, joined on the cut to world three
-lay(52, 60, 54)  # two beats back, joined on the cut to the grid
-lay(60, 62, 62)  # last riser
-lay(60, 62, 58, 0.8)
-lay(62, 72, 64)  # it rings out under the logo
+if VERSION == "electro":
+    lay(0, 10, 0)  # drums and hats from the first frame
+    lay(10, 12, 30)  # riser into the drop
+    lay(10, 12, 26, 0.8)  # ... with the kick still running under it
+    lay(12, 32, 32)  # full groove, worlds one and two
+    lay(32, 52, 36)  # same phrase 16 beats back, joined on the cut to world three
+    lay(52, 60, 54)  # two beats back, joined on the cut to the grid
+    lay(60, 62, 62)  # last riser
+    lay(60, 62, 58, 0.8)
+    lay(62, 72, 64)  # it rings out under the logo
+else:  # Fm Db Eb Cm, eight beats each
+    lay(0, 8, 20, (0.65, 0.95))  # chords and arpeggio from the first frame, rising
+    lay(8, 12, 28)  # riser into the drop
+    lay(8, 12, 24, 0.8, sub=True)  # ... with the kick still running under it
+    lay(12, 32, 32)  # drop, worlds one and two
+    lay(32, 72, 34)  # Eb falls back to Fm on the cut to world three; untouched from here to the end
 tail = np.arange(N - 31 * SR) / SR
 buses["music"][31 * SR :] *= 10 ** (np.clip(tail * 7, 0, 24) / 20)[:, None]  # hold the reverb under the still logo
 
@@ -208,4 +223,4 @@ mix = bed + effects
 mix = np.stack([filt(mix[:, c], 28, "high") for c in range(2)], 1)
 mix = np.tanh(mix / np.percentile(np.abs(mix), 99.7) * 0.85)
 mix *= (np.clip(t / 0.02, 0, 1) * np.clip((DUR - t) / 1.6, 0, 1))[:, None]
-wavfile.write(sys.argv[1], SR, (mix / np.abs(mix).max() * 0.8 * 32767).astype(np.int16))
+wavfile.write(sys.argv[2], SR, (mix / np.abs(mix).max() * 0.8 * 32767).astype(np.int16))

@@ -1,0 +1,122 @@
+{
+ "chunks": [
+  {
+   "text": "[Intro]\n{instrumental, arpeggio and chords already playing from the first second over a light kick, tension rising}",
+   "duration_ms": 6000,
+   "positive_styles": [
+    "futuristic tech anthem",
+    "future rave meets melodic tech house",
+    "exactly 120 BPM, strict 4/4 grid",
+    "F minor",
+    "soaring emotional synth lead melody, instantly memorable",
+    "fast sixteenth-note digital arpeggio",
+    "fat sidechained rolling bassline",
+    "punchy four-on-the-floor kick",
+    "euphoric chord progression that changes every bar",
+    "instrumental",
+    "polished festival-grade production",
+    "bright arpeggio and chords from the first second",
+    "anticipation"
+   ],
+   "negative_styles": [
+    "vocals",
+    "drums only",
+    "minimal",
+    "breakdown",
+    "silence",
+    "full stop",
+    "tempo change",
+    "half-time",
+    "laser zaps",
+    "lo-fi"
+   ],
+   "context_adherence": "high"
+  },
+  {
+   "text": "[Drop]\n{instrumental, euphoric drop on the first beat: lead melody, chords, arpeggio, bass and kick together, one continuous groove that keeps lifting}",
+   "duration_ms": 20000,
+   "positive_styles": [
+    "futuristic tech anthem",
+    "future rave meets melodic tech house",
+    "exactly 120 BPM, strict 4/4 grid",
+    "F minor",
+    "soaring emotional synth lead melody, instantly memorable",
+    "fast sixteenth-note digital arpeggio",
+    "fat sidechained rolling bassline",
+    "punchy four-on-the-floor kick",
+    "euphoric chord progression that changes every bar",
+    "instrumental",
+    "polished festival-grade production",
+    "euphoric drop",
+    "lead melody always playing",
+    "chords, bass and kick all together",
+    "one uninterrupted groove"
+   ],
+   "negative_styles": [
+    "vocals",
+    "drums only",
+    "minimal",
+    "breakdown",
+    "silence",
+    "full stop",
+    "tempo change",
+    "half-time",
+    "laser zaps",
+    "lo-fi"
+   ],
+   "context_adherence": "high"
+  },
+  {
+   "text": "[Peak]\n{instrumental, the same melody one octave higher, everything at maximum, goosebumps}",
+   "duration_ms": 5000,
+   "positive_styles": [
+    "futuristic tech anthem",
+    "future rave meets melodic tech house",
+    "exactly 120 BPM, strict 4/4 grid",
+    "F minor",
+    "soaring emotional synth lead melody, instantly memorable",
+    "fast sixteenth-note digital arpeggio",
+    "fat sidechained rolling bassline",
+    "punchy four-on-the-floor kick",
+    "euphoric chord progression that changes every bar",
+    "instrumental",
+    "polished festival-grade production",
+    "climax",
+    "melody an octave higher",
+    "biggest energy of the track"
+   ],
+   "negative_styles": [
+    "vocals",
+    "drums only",
+    "minimal",
+    "breakdown",
+    "silence",
+    "full stop",
+    "tempo change",
+    "half-time",
+    "laser zaps",
+    "lo-fi"
+   ],
+   "context_adherence": "high"
+  },
+  {
+   "text": "[Outro]\n{instrumental, huge final impact chord on the first beat, arpeggio echoes away, clean ending}",
+   "duration_ms": 8000,
+   "positive_styles": [
+    "future rave ending",
+    "huge final impact chord on the downbeat",
+    "F minor",
+    "arpeggio echo fading out",
+    "long reverb tail",
+    "120 BPM",
+    "instrumental"
+   ],
+   "negative_styles": [
+    "vocals",
+    "new section",
+    "tempo change"
+   ],
+   "context_adherence": "high"
+  }
+ ]
+}
