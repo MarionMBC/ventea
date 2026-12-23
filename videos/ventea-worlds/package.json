@@ -1,0 +1,12 @@
+{
+  "name": "ventea-worlds",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "audio": "bash tools/audio.sh",
+    "test": "node tools/test.mjs",
+    "check": "npx --yes hyperframes@0.8.169 check",
+    "render": "npx --yes hyperframes@0.8.169 render --fps 60 --quality delivery"
+  }
+}
