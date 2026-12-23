@@ -402,7 +402,7 @@
         onPlane(g, phi, th, zz + 40 * p, (q) => {
           if (top) { put(q, planV()); put(q, planT()); } else {
             q.fillStyle = C.white; q.fill(PV); q.fill(PT);
-            q.lineWidth = 6; q.strokeStyle = C.navy; q.stroke(PV); q.strokeStyle = C.teal; q.stroke(PT);
+            q.lineWidth = 6 * clamp(lift * 4); q.strokeStyle = C.navy; q.stroke(PV); q.strokeStyle = C.teal; q.stroke(PT);
           }
         });
       }
@@ -651,7 +651,7 @@
         g.restore();
       };
       slabSides(g, v, phi, th, 0, 30 * p, '#003a3c', '#02a0a1');
-      onPlane(g, phi, th, 30 * p, (q) => { put(q, pcbSub()); q.strokeStyle = C.white; q.lineWidth = 5; q.stroke(PV); });
+      onPlane(g, phi, th, 30 * p, (q) => { put(q, pcbSub()); q.strokeStyle = C.white; q.lineWidth = 5 * p; q.stroke(PV); });
       posts(30, zc + 30);
       onPlane(g, phi, th, zc + 30 * p, (q) => {
         q.fillStyle = `rgba(6,24,44,${0.55 * p})`;
@@ -1020,6 +1020,18 @@
         g.fill();
         g.restore();
       }
+      // the cards start inside the stroke; its outline opens up as they leave and closes as they return
+      const open = prog(p, 0, 0.3);
+      g.save();
+      if (open < 1) {
+        const m = g.getTransform(), e = 1 + 9 * open * open;
+        toMark(g);
+        g.translate(480, 680);
+        g.scale(e, e);
+        g.translate(-480, -680);
+        g.clip(PV);
+        g.setTransform(m);
+      }
       const seq = cards.map((c, i) => i).sort((p1, p2) => (cards[p1].px === undefined ? 1 : 0) - (cards[p2].px === undefined ? 1 : 0)).reverse();
       for (const i of seq) {
         const c = cards[i], d = hash(i, 9) * 0.5;
@@ -1036,6 +1048,15 @@
         g.scale(s, s);
         g.translate(-c.w / 2 + 3, -c.h / 2 + 3);
         widget(g, c.k, c.w - 6, c.h - 6, i, b);
+        g.restore();
+      }
+      g.restore();
+      if (open < 1) {
+        g.save();
+        toMark(g);
+        g.globalAlpha = 1 - open;
+        g.clip(PV);
+        rim(g, PV, C.navy);
         g.restore();
       }
       // the core flies into the app header, next to its white stroke
@@ -1294,15 +1315,14 @@
     g.rotate(lean);
     g.scale((1 + 0.022 * q) * (1 + 0.012 * q), (1 + 0.022 * q) * (1 - 0.012 * q));
   };
-  /** Mark only, no background: used by world() and by the silhouette test. */
   const mark = (g, i, t, b, core = true) => {
     WORLDS[i].bodyV(g, t, b);
     if (core) WORLDS[i].core(g, t, b);
   };
-  /** Draw one world centred on the origin of g, filling vw × vh. */
+  /** Draw one world centred on the origin of g, filling vw × vh. `bare` leaves the background out. */
   const world = (g, i, vw, vh, t, b, o = {}) => {
     const w = WORLDS[i], p = o.solo || !w.piece ? 0 : w.piece(b);
-    w.bg(g, vw, vh, t, b);
+    if (!o.bare) w.bg(g, vw, vh, t, b);
     g.save();
     pose(g, b, o.noCore ? 0 : 1 - p, o.lean);
     if (p >= 0.004) w.actor(g, vw, vh, t, b);
@@ -1687,5 +1707,5 @@
     else closing(g, W, H, t, b);
   };
 
-  window.VW = { draw, DUR, mark: (g, i, t) => { toMark(g); mark(g, i, t, t / BEAT); } };
+  window.VW = { draw, DUR, bare: (g, i, t, W, H) => world(g, i, W, H, t, t / BEAT, { bare: true }) };
 })();
