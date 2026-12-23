@@ -128,6 +128,15 @@
     }
     return a;
   });
+  /** Double edge drawn inside the clipped stroke: the silhouette never grows or shrinks. */
+  const rim = (g, path, edge) => {
+    g.strokeStyle = C.white;
+    g.lineWidth = 20;
+    g.stroke(path);
+    g.strokeStyle = edge;
+    g.lineWidth = 9;
+    g.stroke(path);
+  };
   const coreLabel = (g, s, color, font = SANS, weight = 800, size = 66) => {
     g.fillStyle = color;
     text(g, s, 868, 425, size, font, weight, 'center', font === SANS ? 6 : 0);
@@ -233,11 +242,7 @@
       }
     };
     split(200, 340, 560, 650, 7);
-    g.lineWidth = 16;
-    g.stroke(PV);
-    g.strokeStyle = C.navy;
-    g.lineWidth = 7;
-    g.stroke(PV);
+    rim(g, PV, C.navy);
   });
   const planT = () => tex('planT', PT, (g) => {
     g.fillStyle = C.teal;
@@ -248,9 +253,7 @@
     g.fillStyle = C.teal;
     g.fillRect(735, 385, 266, 80);
     coreLabel(g, 'CORE', C.white);
-    g.strokeStyle = C.white;
-    g.lineWidth = 12;
-    g.stroke(PT);
+    rim(g, PT, C.teal);
   });
 
   const paperBg = (vw, vh) => memo(`paper:${vw}x${vh}`, () => {
@@ -302,6 +305,7 @@
   };
 
   const W0 = {
+    piece: (b) => env(b, 13.6, 14.6, 18.2, 19.2),
     glow: '#ffffff',
     base: '#f3f8fa',
     bg(g, vw, vh, t, b) {
@@ -344,6 +348,7 @@
       circ(g, dx, dy, 19);
       g.fill();
       g.restore();
+      this.guides(g, vw, vh, 1 - this.piece(b));
     },
     guides(g, vw, vh, a) {
       if (a <= 0.01) return;
@@ -375,9 +380,7 @@
     bodyV(g) { put(g, planV()); },
     core(g) { put(g, planT()); },
     actor(g, vw, vh, t, b) {
-      const p = env(b, 13.6, 14.6, 18.2, 19.2);
-      this.guides(g, vw, vh, 1 - p);
-      if (p < 0.004) return false;
+      const p = this.piece(b);
       const th = p * 0.98, phi = -io(prog(b, 13.6, 19.2)) * TAU;
       const FL = 7, lift = out(prog(b, 14.2, 15.8)) * (1 - inn(prog(b, 17.8, 19.1)));
       const v = flatten(V_D, 90), c = flatten(T_D, 120);
@@ -404,7 +407,6 @@
         });
       }
       g.restore();
-      return true;
     },
   };
 
@@ -591,6 +593,7 @@
     g.globalAlpha = 1;
   };
   const W1 = {
+    piece: (b) => env(b, 23.6, 24.7, 28.2, 29.2),
     glow: '#7ff0ee',
     base: '#063748',
     bg(g, vw, vh, t, b) {
@@ -619,8 +622,7 @@
     },
     core(g) { put(g, pcbT()); },
     actor(g, vw, vh, t, b) {
-      const p = env(b, 23.6, 24.7, 28.2, 29.2);
-      if (p < 0.004) return false;
+      const p = this.piece(b);
       const th = p * 0.86, phi = p * (-0.5 + 0.32 * Math.sin((b - 24) * 0.55));
       const gap = (k) => back(prog(b, 24.2 + k * 0.28, 25.5 + k * 0.28)) * (1 - io(prog(b, 27.8, 28.9))) * 168 * k;
       const v = flatten(V_D, 90), c = flatten(T_D, 120);
@@ -669,7 +671,6 @@
       slabSides(g, c, phi, th, zk * 0.62, zk * 0.62 + 58 * p, C.tealD, '#19c4c5');
       onPlane(g, phi, th, zk * 0.62 + 58 * p, (q) => put(q, pcbT()));
       g.restore();
-      return true;
     },
   };
 
@@ -891,14 +892,8 @@
     gr.addColorStop(1, '#029193');
     g.fillStyle = gr;
     g.fillRect(BX, BY, BW, BH);
-    g.save();
-    g.filter = 'blur(9px)';
-    g.strokeStyle = 'rgba(255,255,255,.75)';
-    g.lineWidth = 16;
-    g.translate(5, 8);
-    g.stroke(PT);
-    g.restore();
     coreLabel(g, 'Core', C.white, SANS, 700, 74);
+    rim(g, PT, C.teal);
   });
   const appWindow = (g, w, h, k, b) => {
     g.save();
@@ -948,6 +943,7 @@
     return c;
   });
   const W2 = {
+    piece: (b) => env(b, 33.6, 34.9, 38.2, 39.2),
     glow: '#ffffff',
     base: '#dff3f3',
     bg(g, vw, vh, t, b) {
@@ -970,11 +966,7 @@
       g.shadowColor = 'rgba(11,30,58,.35)';
       g.shadowBlur = 60;
       g.shadowOffsetY = 30;
-      g.fillStyle = g.strokeStyle = C.white;
-      g.lineWidth = 34;
-      g.lineJoin = 'round';
-      g.stroke(path);
-      g.shadowColor = 'transparent';
+      g.fillStyle = C.white;
       g.fill(path);
       g.restore();
     },
@@ -988,6 +980,7 @@
         widget(g, c.k, c.w - 6, c.h - 6, i, b);
         g.restore();
       });
+      rim(g, PV, C.navy);
       g.restore();
     },
     core(g) {
@@ -995,8 +988,7 @@
       put(g, uiT());
     },
     actor(g, vw, vh, t, b) {
-      const p = env(b, 33.6, 34.9, 38.2, 39.2);
-      if (p < 0.004) return false;
+      const p = this.piece(b);
       const PC = 78, pw = 5 * PC + 44, ph = 930, wide = vw > vh, zs = wide ? 1 : 1.35;
       g.save();
       g.scale(lerp(1, zs, p), lerp(1, zs, p));
@@ -1063,7 +1055,6 @@
       put(g, uiT());
       g.restore();
       g.restore();
-      return true;
     },
   };
 
@@ -1092,6 +1083,9 @@
     g.fillStyle = '#04182b';
     g.fillRect(BX, BY, BW, BH);
     codeRows(g, 200, 358, 560, 28, 20, 23.5, 0, [C.white, '#7fe9e8', '#9fd6dc', '#4f9aa8']);
+    g.strokeStyle = C.aqua;
+    g.lineWidth = 14;
+    g.stroke(PV);
   });
   const codeT = () => tex('codeT', PT, (g) => {
     g.fillStyle = C.teal;
@@ -1123,6 +1117,7 @@
   const TERM = ['architecture', 'automation', 'web & mobile apps', 'custom software'];
   const CMD = 'ventea --all';
   const W3 = {
+    piece: (b) => env(b, 43.2, 45, 46.2, 48),
     glow: '#03adae',
     base: C.ink,
     bg(g, vw, vh, t, b) {
@@ -1216,9 +1211,6 @@
       g.fillStyle = gr;
       g.fillRect(190, y - 120, 600, 120);
       g.restore();
-      g.strokeStyle = C.aqua;
-      g.lineWidth = 7;
-      g.stroke(PV);
     },
     core(g) {
       g.save();
@@ -1231,12 +1223,11 @@
     },
     /** Zoom out: the mark is one cell of a mosaic that draws the mark again. */
     actor(g, vw, vh, t, b) {
-      const p = env(b, 43.2, 45, 46.2, 48);
-      if (p < 0.004) return false;
+      const p = this.piece(b);
       const PX = 905 + 60, PY = 670 + 60; // cell pitch, mark units
       const wide = vw > vh, zEnd = wide ? 0.031 : 0.029;
       const z = Math.exp(lerp(0, Math.log(zEnd), p)) * MS;
-      const K = 1 / (zEnd / 1.02); // size of the big mark, in mark units per unit
+      const K = 1 / zEnd; // size of the big mark, in mark units per unit
       const f = [505, 665]; // our cell sits here inside the big mark
       const pan = io(clamp(p * 1.05)) ;
       const ox = -(CX - f[0]) * K * pan * z, oy = -(CY - f[1]) * K * pan * z;
@@ -1269,7 +1260,6 @@
       this.bodyV(g, t, b);
       this.core(g);
       g.restore();
-      return true;
     },
   };
   const runPos = (vw, vh) => (vw > vh ? [vw / 2 - 210, vh / 2 - 59] : [vw / 2 - 150, vh / 2 - 68]);
@@ -1297,33 +1287,37 @@
   };
   const WORLDS = [W0, W1, W2, W3, WP];
 
+  /** The mark has one size and one position everywhere; only this shared beat moves it. */
+  const pose = (g, b, k = 1, lean = 0) => {
+    const q = pulse(b, 6) * k;
+    g.translate(0, -7 * Math.sin(b * Math.PI) * k);
+    g.rotate(lean);
+    g.scale((1 + 0.022 * q) * (1 + 0.012 * q), (1 + 0.022 * q) * (1 - 0.012 * q));
+  };
+  /** Mark only, no background: used by world() and by the silhouette test. */
+  const mark = (g, i, t, b, core = true) => {
+    WORLDS[i].bodyV(g, t, b);
+    if (core) WORLDS[i].core(g, t, b);
+  };
   /** Draw one world centred on the origin of g, filling vw × vh. */
   const world = (g, i, vw, vh, t, b, o = {}) => {
-    const w = WORLDS[i];
+    const w = WORLDS[i], p = o.solo || !w.piece ? 0 : w.piece(b);
     w.bg(g, vw, vh, t, b);
     g.save();
-    if (i === 3) g.translate(0, vw > vh ? -58 : -130);
-    if (vw > vh && i !== 3) g.translate(0, -10);
-    g.save();
-    if (o.solo || !(w.actor && w.actor(g, vw, vh, t, b))) {
-      const k = o.noCore ? 0 : pulse(b, 6), s = 1 + 0.022 * k + (o.zoom || 0);
-      if (!o.noCore) g.translate(0, -7 * Math.sin(b * Math.PI));
-      g.rotate(o.lean || 0);
-      g.scale(s * (1 + 0.012 * k), s * (1 - 0.012 * k));
+    pose(g, b, o.noCore ? 0 : 1 - p, o.lean);
+    if (p >= 0.004) w.actor(g, vw, vh, t, b);
+    else {
       toMark(g);
       if (i === 4) {
         g.save();
         g.globalAlpha = 0.1;
         g.translate(0, 2 * 1010);
         g.scale(1, -1);
-        w.bodyV(g, t, b);
-        w.core(g, t, b);
+        mark(g, i, t, b);
         g.restore();
       }
-      w.bodyV(g, t, b);
-      if (!o.noCore) w.core(g, t, b);
+      mark(g, i, t, b, !o.noCore);
     }
-    g.restore();
     g.restore();
   };
 
@@ -1498,11 +1492,10 @@
       const X = (u) => W * keys(u, q.k);
       return { ...q, X, e: edge(X, b, H, H * q.y), on: b > q.k[0][0] };
     });
-    const zoom = 0.05 * out(prog(b, 0, 4));
     const hop = Math.sin(clamp((b - 1.6) / 0.8) * Math.PI);
     g.save();
     g.translate(W / 2, H / 2 - hop * 34);
-    world(g, 4, W, H + 80, t, b, { zoom, lean: 0.03 * Math.sin(b * 1.57) });
+    world(g, 4, W, H + 80, t, b, { lean: 0.03 * Math.sin(b * 1.57) * (1 - prog(b, 1.6, 2.4)) });
     g.restore();
     // side: which half-plane the world of each edge covers. Outer worlds go on top.
     for (const [n, side] of [[1, -1], [2, 1], [0, -1], [3, 1]]) {
@@ -1561,9 +1554,8 @@
       const i = order[q], x = (q % 2) * cw, y = Math.floor(q / 2) * ch;
       if (dim > 0) {
         // the core stays lit, in its own material, and flies to the centre
-        const s = 0.5 * lerp(1, 1.22, dim) * (1 + 0.05 * pulse(b, 5) * dim) * lerp(1, 2 / 1.22, fly);
-        const off = i === 3 ? (W > H ? -29 : -65) : W > H ? -5 : 0;
-        const px = lerp(x + cw / 2, W / 2, fly), py = lerp(y + ch / 2 + off, H / 2, fly);
+        const s = 0.5 * lerp(1, 1.22, dim) * (1 + 0.05 * pulse(b, 5) * dim * (1 - fly)) * lerp(1, 2 / 1.22, fly);
+        const px = lerp(x + cw / 2, W / 2, fly), py = lerp(y + ch / 2, H / 2, fly);
         const turn = Math.sin(fly * Math.PI) * (q % 2 ? 0.5 : -0.5);
         g.save();
         g.translate(px, py);
@@ -1619,7 +1611,7 @@
     const m = io(prog(b, 64.2, 65.4));
     const ms1 = 0.21356 * LS;
     const mx1 = lx + (-268.19 + 0.21356 * CX) * LS, my1 = ly + (-196.22 + 0.21356 * CY) * LS;
-    const s = lerp(MS * (1 + 0.05 * pulse(b, 6) * (b < 64 ? 1 : 0)), ms1, m);
+    const s = lerp(MS * (1 + 0.022 * pulse(b, 6) * (b < 64 ? 1 : 0)), ms1, m);
     g.save();
     g.translate(lerp(cx, mx1, m), lerp(cy, my1, m));
     toMark(g, s);
@@ -1695,5 +1687,5 @@
     else closing(g, W, H, t, b);
   };
 
-  window.VW = { draw, DUR };
+  window.VW = { draw, DUR, mark: (g, i, t) => { toMark(g); mark(g, i, t, t / BEAT); } };
 })();

@@ -25,7 +25,19 @@ await Promise.all([false, true].map(async (vertical) => {
     };
     const a = ts.map(frame);
     const b = [...ts].reverse().map(frame).reverse(); // seek backwards: no state may leak
-    return { a, b, dur: VW.DUR, stroke: [g.globalAlpha, g.shadowBlur, g.filter] };
+    // Solid pixels of the bare mark in each world (halos and shadows are translucent).
+    const box = (i, t) => {
+      const o = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true });
+      o.translate(W / 2, H / 2);
+      VW.mark(o, i, t);
+      const d = o.getImageData(0, 0, W, H).data, r = [W, H, 0, 0];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 215) {
+        r[0] = Math.min(r[0], x); r[1] = Math.min(r[1], y); r[2] = Math.max(r[2], x); r[3] = Math.max(r[3], y);
+      }
+      return r;
+    };
+    const boxes = [0, 1, 2, 3, 4].flatMap((i) => [5.75, 10.75, 15.75, 20.75, 27.75].map((t) => ({ i, t, r: box(i, t) })));
+    return { a, b, boxes, dur: VW.DUR, stroke: [g.globalAlpha, g.shadowBlur, g.filter] };
   }, times);
   const name = vertical ? '9:16' : '16:9';
   assert.deepEqual(errors, [], name);
@@ -36,7 +48,9 @@ await Promise.all([false, true].map(async (vertical) => {
     assert.ok(f.tones > 4, `${name} t=${f.t}: blank frame`);
   });
   for (const t of [7.7, 12.9, 18.4, 25.4, 29.4, 35]) assert.ok(r.a.find((f) => f.t === t).teal > 0.003, `${name} t=${t}: teal core missing`);
+  const ref = r.boxes.find((x) => x.i === 4).r;
+  for (const { i, t, r: q } of r.boxes) q.forEach((v, k) => assert.ok(Math.abs(v - ref[k]) <= 2, `${name} world ${i} t=${t}: mark ${q} differs from plain ${ref}`));
   assert.deepEqual(r.stroke, [1, 0, 'none'], `${name}: canvas state leaked`);
-  console.log('ok', name, times.length * 2, 'frames');
+  console.log('ok', name, times.length * 2, 'frames, mark', ref.join(','));
   await browser.close();
 }));
