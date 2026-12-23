@@ -237,8 +237,8 @@ for b0, seq, voice, octave in ((12, ("Am", "F"), "marimba", 12), (22, ("F", "C")
         put("fx", click(), w, 0.6)
         put("fx", whoosh(0.9), w, 0.42, 0.4)
         put("fx", tiles(0.9), w, 0.7, 0.3)
-        put("fx", whoosh(1.2, True), w + 1.15, 0.34, -0.2)
-        put("fx", tiles(1.4, 34), w + 1.6, 0.7, -0.3)
+        put("fx", whoosh(1.2, True), w + 1.0, 0.36, -0.2)
+        put("fx", tiles(1.4, 34), w + 1.45, 0.7, -0.3)
         for q in range(4):
             put("drums", clap(), w + 1 + q / 4, 0.16 + 0.08 * q)
 
@@ -247,8 +247,8 @@ for f in range(7):  # storeys going up, then down
     put("fx", marimba(57 + [0, 3, 7, 10, 12, 15, 19][f]), 14.2 + f * 0.2, 0.34, -0.4 + f * 0.13, 0.4)
     put("fx", marimba(57 + [19, 15, 12, 10, 7, 3, 0][f]), 17.9 + f * 0.15, 0.24, 0.4 - f * 0.13, 0.4)
 for k in range(3):  # board layers separating
-    put("fx", key(), 24.5 + k * 0.28, 0.8, -0.3 + 0.3 * k, 0.4)
-    put("fx", whoosh(0.6), 24.2 + k * 0.28, 0.2, -0.3 + 0.3 * k)
+    put("fx", key(), 24.95 + k * 0.28, 0.8, -0.3 + 0.3 * k, 0.4)
+    put("fx", whoosh(0.6), 24.48 + k * 0.28, 0.2, -0.3 + 0.3 * k)
 for k in range(12):  # cards landing on the phone
     put("fx", click(1200 + 130 * (k % 5)), 34.5 + k * 0.085, 0.42, -0.5 + k / 12, 0.2)
 put("fx", whoosh(1.2), 33.6, 0.3)
@@ -256,7 +256,7 @@ put("fx", whoosh(1.0, False), 38, 0.3)
 put("fx", whoosh(1.8, False, 200, 3200), 43.2, 0.5)
 put("fx", whoosh(1.6, True, 200, 3200), 46.2, 0.42)
 for i in range(4):
-    put("fx", bell(81 + [0, 3, 7, 12][i]), 46.2 + i * 0.5, 0.16, 0.2, 0.4)
+    put("fx", bell(81 + [0, 3, 7, 12][i]), 47.9 + i * 0.12, 0.2, 0.2, 0.4)
 for i in range(12):  # typing "ventea --all"
     put("fx", key(), 48.4 + 2.2 * (i + 1) / 12, 0.62 + 0.15 * rng.random(), 0.15)
 put("music", pad(CH["F"][1], 2, cut=1600), 50, 0.27, 0, 0.5)

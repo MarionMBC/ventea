@@ -578,13 +578,13 @@
     text(g, 'AUTOMATION', wide ? x - 290 : 0, wide ? -y + 97 : y - 109, wide ? 58 : 76, SANS, 800, 'center', 4);
     return { c, top, routes };
   });
-  const comet = (g, p, u, r, col = '#ffffff') => {
+  const comet = (g, p, u, r) => {
     for (let k = 15; k >= 0; k--) {
       const v = u - k * 0.007;
       if (v < 0 || v > 1) continue;
       const [x, y] = along(p, v);
       g.globalAlpha = 1 - k / 16;
-      g.fillStyle = k > 4 ? '#5fdcdb' : col;
+      g.fillStyle = k > 4 ? '#5fdcdb' : C.white;
       circ(g, x, y, r * (1 - k * 0.045));
       g.fill();
     }
@@ -862,7 +862,7 @@
       const c = { k, x: X0 + x * CELL, y: Y0 + y * CELL, w: w * CELL, h: h * CELL, gw: w, gh: h };
       let hit = 0;
       for (let j = 0; j <= 6; j++) for (let i = 0; i <= 6; i++) if (inV(c.x + (c.w * i) / 6, c.y + (c.h * j) / 6)) hit++;
-      if (hit > 5) a.push({ ...c, hit });
+      if (hit > 5) a.push(c);
     }
     // phone layout: 5 columns; the first rows are kept for the mark
     const taken = new Set(), PCOL = 5, PROW = 9;
@@ -900,9 +900,8 @@
     g.restore();
     coreLabel(g, 'Core', C.white, SANS, 700, 74);
   });
-  const appWindow = (g, x, y, w, h, k, b) => {
+  const appWindow = (g, w, h, k, b) => {
     g.save();
-    g.translate(x, y);
     g.shadowColor = 'rgba(11,30,58,.20)';
     g.shadowBlur = 50;
     g.shadowOffsetY = 22;
@@ -961,7 +960,7 @@
         g.save();
         g.translate(a, c);
         g.rotate([-0.09, 0.08, -0.07, 0.1][i]);
-        appWindow(g, 0, 0, w, h, i, b);
+        appWindow(g, w, h, i, b);
         g.restore();
       });
     },
@@ -1157,12 +1156,12 @@
       g.fillRect(x, y, vw, 3);
       const n = Math.floor(clamp((b - 48.4) / 2.2) * CMD.length), blink = Math.floor(b * 2) % 2 === 0;
       const press = b > 51.2 && b < 51.9 ? 1 : 0;
-      const live = b >= 41;
+      const live = b >= 40;
       if (wide) {
         g.fillStyle = C.white;
         text(g, 'CUSTOM SOFTWARE', x + 50, y + 63, 40, SANS, 800, 'left', 2);
         for (let i = 0; i < 4; i++) {
-          const ok = !live || b > 46.2 + i * 0.5;
+          const ok = !live || b > 47.9 + i * 0.12;
           g.fillStyle = ok ? C.teal : '#24506a';
           text(g, ok ? '✓' : '·', x + 540 + (i % 2) * 290, y + 42 + Math.floor(i / 2) * 42, 25, MONO, 700);
           g.fillStyle = ok ? C.aqua : '#5b8297';
@@ -1176,7 +1175,7 @@
         g.fillStyle = C.white;
         text(g, 'CUSTOM SOFTWARE', 0, y + 62, 60, SANS, 800, 'center', 2);
         for (let i = 0; i < 4; i++) {
-          const ok = !live || b > 46.2 + i * 0.5;
+          const ok = !live || b > 47.9 + i * 0.12;
           g.fillStyle = ok ? C.teal : '#24506a';
           text(g, ok ? '✓' : '·', x + 70 + (i % 2) * 480, y + 128 + Math.floor(i / 2) * 50, 32, MONO, 700);
           g.fillStyle = ok ? C.aqua : '#5b8297';
@@ -1362,10 +1361,9 @@
     g.stroke();
     g.restore();
   };
-  const handle = (g, x, y, i, k = 1) => {
+  const handle = (g, x, y, i) => {
     g.save();
     g.translate(x, y);
-    g.scale(k, k);
     g.shadowColor = WORLDS[i].glow;
     g.shadowBlur = 50;
     g.fillStyle = C.teal;
@@ -1450,8 +1448,8 @@
   const wipe = (g, W, H, t, b, b0, A, B, side) => {
     const far = side > 0 ? 1.1 : -0.1, end = 1 - far;
     const X = (q) => W * keys(q, [
-      [b0, far], [b0 + 0.9, side > 0 ? 0.42 : 0.58], [b0 + 1.15, side > 0 ? 0.42 : 0.58, (x) => x],
-      [b0 + 1.8, side > 0 ? 0.7 : 0.3], [b0 + 3, end],
+      [b0, far], [b0 + 0.8, side > 0 ? 0.42 : 0.58], [b0 + 1, side > 0 ? 0.42 : 0.58, (x) => x],
+      [b0 + 1.5, side > 0 ? 0.7 : 0.3], [b0 + 2.25, end], // through the mark when the beat drops at b0 + 2
     ]);
     const yh = H * 0.85, e = edge(X, b, H, yh), v = Math.abs(X(b) - X(b - 0.12)) / W / 0.12;
     const lean = clamp((X(b) - X(b - 0.15)) / W, -0.1, 0.1) * 0.5;
@@ -1491,7 +1489,7 @@
   /** Beats 0–12: plain mark, then four handles compare every world at once. */
   const EDGES = [
     { w: 1, y: 0.14, k: [[6, -0.12], [6.7, 0.2], [7, 0.2], [7.5, 0.56], [8, 0.56], [8.5, 0.08], [9, 0.08], [9.5, 0.06], [10, 0.06], [10.5, 0.22], [11, 0.22], [11.7, 0.44]] },
-    { w: 0, y: 0.86, k: [[2.4, -0.12], [3.7, 0.4], [4.4, 0.34], [5, 0.34], [5.6, 0.3], [6, 0.3], [6.7, 0.4], [7, 0.4], [7.5, 0.66], [8, 0.66], [8.5, 0.16], [9, 0.16], [9.5, 0.62], [10, 0.62], [10.5, 0.36], [11, 0.36], [11.7, 0.48]] },
+    { w: 0, y: 0.86, k: [[2.4, 0.002], [3.7, 0.4], [4.4, 0.34], [5, 0.34], [5.6, 0.3], [6, 0.3], [6.7, 0.4], [7, 0.4], [7.5, 0.66], [8, 0.66], [8.5, 0.16], [9, 0.16], [9.5, 0.62], [10, 0.62], [10.5, 0.36], [11, 0.36], [11.7, 0.48]] },
     { w: 2, y: 0.14, k: [[4.4, 1.12], [5.4, 0.62], [6, 0.66], [6.7, 0.58], [7, 0.58], [7.5, 0.78], [8, 0.78], [8.5, 0.26], [9, 0.26], [9.5, 0.76], [10, 0.76], [10.5, 0.62], [11, 0.62], [11.7, 0.52]] },
     { w: 3, y: 0.86, k: [[6.2, 1.12], [6.9, 0.8], [7.5, 0.9], [8, 0.9], [8.5, 0.4], [9, 0.4], [9.5, 0.94], [10, 0.94], [10.5, 0.8], [11, 0.8], [11.7, 0.56]] },
   ];
@@ -1539,7 +1537,7 @@
   /** Beats 52–62: the four worlds side by side, then only the core is left. */
   const grid = (g, W, H, t, b) => {
     const cw = W / 2, ch = H / 2, k = Math.min(6, Math.floor(b - 52)), order = GRID[k];
-    const dim = io(prog(b, 57.4, 58.6)), fly = io(prog(b, 60.2, 61.6));
+    const dim = io(prog(b, 57.4, 58.6)), fly = io(prog(b, 60.2, 61.8));
     g.fillStyle = '#030d18';
     g.fillRect(0, 0, W, H);
     for (let q = 0; q < 4; q++) {
@@ -1592,7 +1590,7 @@
     if (b < 57) flash(g, W, H, 0.28 * Math.exp(-(b % 1) * 12));
   };
 
-  /** Beats 61.6–72: the white stroke comes back, the mark becomes the logo. */
+  /** Beats 62–72: the white stroke comes back, the mark becomes the logo. */
   const closing = (g, W, H, t, b) => {
     const wide = W > H;
     g.drawImage(voidBg(W, H), 0, 0, W, H);
@@ -1691,11 +1689,11 @@
     else if (b < 52) {
       full(g, 3, W, H, t, b);
       const [rx, ry] = runPos(W, H), p = io(prog(b, 49.6, 51)), dn = b > 51.2 && b < 51.7 ? 1 : 0;
-      if (b > 49.4) cursor(g, W / 2 + lerp(W * 0.42, rx + 20, p), H / 2 + lerp(-H * 0.1, ry + 4, p), 1.25, dn);
+      if (b > 49.4) cursor(g, W / 2 + lerp(W * 0.55, rx + 20, p), H / 2 + lerp(-H * 0.1, ry + 4, p), 1.25, dn);
       flash(g, W, H, inn(prog(b, 51.5, 52)) * 0.9);
-    } else if (b < 61.6) grid(g, W, H, t, b);
+    } else if (b < 62) grid(g, W, H, t, b);
     else closing(g, W, H, t, b);
   };
 
-  window.VW = { draw, DUR, BEAT };
+  window.VW = { draw, DUR };
 })();

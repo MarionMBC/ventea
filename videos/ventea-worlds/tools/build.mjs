@@ -1,10 +1,22 @@
 // Writes index.html (16:9) and vertical/index.html (9:16) from one template.
 // vertical/ carries its own copies because a HyperFrames project cannot read files above its root.
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// Unchanged files are left alone, so taking a still never disturbs a render in progress.
+const save = (file, data) => {
+  const next = Buffer.from(data);
+  if (existsSync(file) && readFileSync(file).equals(next)) return;
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, next);
+};
+const mirror = (dir) => {
+  for (const f of readdirSync(join(root, dir), { recursive: true, withFileTypes: true })) {
+    if (f.isFile()) save(join(root, 'vertical', relative(root, join(f.parentPath, f.name))), readFileSync(join(f.parentPath, f.name)));
+  }
+};
 const page = (w, h) => `<!doctype html>
 <html lang="en">
   <head>
@@ -46,10 +58,9 @@ const page = (w, h) => `<!doctype html>
 const meta = (id) => JSON.stringify({ id, name: id }, null, 2) + '\n';
 for (const [dir, w, h, id] of [['.', 1920, 1080, 'ventea-worlds'], ['vertical', 1080, 1920, 'ventea-worlds-vertical']]) {
   const d = join(root, dir);
-  mkdirSync(d, { recursive: true });
-  writeFileSync(join(d, 'index.html'), page(w, h));
-  writeFileSync(join(d, 'meta.json'), meta(id));
-  writeFileSync(join(d, 'hyperframes.json'), JSON.stringify({ paths: { blocks: 'compositions', components: 'compositions/components', assets: 'assets' }, authoringSkill: 'general-video' }, null, 2) + '\n');
+  save(join(d, 'index.html'), page(w, h));
+  save(join(d, 'meta.json'), meta(id));
+  save(join(d, 'hyperframes.json'), JSON.stringify({ paths: { blocks: 'compositions', components: 'compositions/components', assets: 'assets' }, authoringSkill: 'general-video' }, null, 2) + '\n');
 }
-cpSync(join(root, 'src'), join(root, 'vertical/src'), { recursive: true });
-cpSync(join(root, 'assets'), join(root, 'vertical/assets'), { recursive: true });
+mirror('src');
+mirror('assets');

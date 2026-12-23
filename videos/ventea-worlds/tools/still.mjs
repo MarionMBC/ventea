@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 const here = dirname(fileURLToPath(import.meta.url));
 const arg = (n, d) => (process.argv.includes('--' + n) ? process.argv[process.argv.indexOf('--' + n) + 1] : d);
 const load = () => {
-  for (const base of [here, 'C:/Users/Mario/Desktop/Ventea/', process.cwd() + '/']) {
+  for (const base of [here, process.cwd()]) {
     try { return createRequire(join(base, 'x.js'))('playwright-core'); } catch { /* next location */ }
   }
   throw new Error('playwright-core not found: run npm ci in the monorepo');
