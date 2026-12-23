@@ -67,8 +67,8 @@ await Promise.all([false, true].map(async (vertical) => {
     const step = s.slice(1).map((f, k) => ({ px: Math.max(...f.r.map((v, n) => Math.abs(v - s[k].r[n]))), area: Math.abs(f.area - s[k].area) }));
     step.slice(0, -1).forEach((d, k) => {
       const at = `${name} world ${i} beat ${b} frame ${k}`;
-      assert.ok(d.px <= 3 + 2 * step[k + 1].px, `${at}: mark jumps ${d.px}px`);
-      assert.ok(d.area <= 0.03 + 2 * step[k + 1].area, `${at}: area jumps ${(d.area * 100).toFixed(1)}%`);
+      assert.ok(d.px <= 2 + 2 * step[k + 1].px, `${at}: mark jumps ${d.px}px`);
+      assert.ok(d.area <= 0.01 + 2 * step[k + 1].area, `${at}: area jumps ${(d.area * 100).toFixed(1)}%`);
     });
   }
   assert.deepEqual(r.stroke, [1, 0, 'none'], `${name}: canvas state leaked`);
