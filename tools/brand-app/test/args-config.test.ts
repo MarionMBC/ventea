@@ -147,7 +147,7 @@ describe('build-config → brand.config.json', () => {
   test('archivo de marca opcional en modo api', () => {
     expect(
       optionalBrandFile(path.join(MOBILE_DIR, 'brands'), 'carolina-hot-chicken'),
-    ).toMatchObject({ buildNumber: 19, version: '1.5.0' });
+    ).toMatchObject({ buildNumber: 20, version: '1.5.1' });
     expect(optionalBrandFile(path.join(MOBILE_DIR, 'brands'), 'sin-archivo')).toBeNull();
   });
 
@@ -168,7 +168,7 @@ describe('archivos de marca', () => {
     const read = readBrandFile(file);
     expect(read.brand.bundleId).toBe('com.carolinahotchicken.app');
     expect(read.brand.legacyStoragePrefix).toBe('chc.');
-    expect(read).toMatchObject({ version: '1.5.0', buildNumber: 19 });
+    expect(read).toMatchObject({ version: '1.5.1', buildNumber: 20 });
   });
 
   test('Carolina trae sus textos de tienda (TASK-053)', () => {

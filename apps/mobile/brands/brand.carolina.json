@@ -45,6 +45,6 @@
     },
     "apple": { "enabled": true }
   },
-  "version": "1.5.0",
-  "buildNumber": 19
+  "version": "1.5.1",
+  "buildNumber": 20
 }
