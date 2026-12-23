@@ -1,6 +1,6 @@
-"""Soundtrack for "One core, four worlds": one continuous electro track plus synthesized effects.
+"""Soundtrack for "One core, four worlds": one continuous track (electro or tech) plus synthesized effects.
 
-Two versions share the picture and the effects: "electro" and "tech" (music/*-120bpm.mp3, Eleven Music). The track is laid on the film's 120 BPM grid; every cue is a
+The track (music/<version>-120bpm.mp3, Eleven Music) is laid on the film's 120 BPM grid; every cue is a
 beat number shared with src/scene.js. The kick never stops between the first frame and the logo hit.
 
 Usage: python -I tools/synth.py electro|tech out.wav
