@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter, fftconvolve, sosfilt
+from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
 
 SR, BEAT, DUR = 48000, 0.5, 36.0
 N = int(SR * DUR)
@@ -185,7 +185,26 @@ ir = np.stack([filt(rng.standard_normal(len(ir_t)), [250, 7000], "band") * np.ex
 ir /= np.sqrt((ir**2).sum(0))
 wet = np.stack([fftconvolve(buses["verb"][:, c], ir[:, c])[:N] for c in range(2)], 1)
 music = buses["music"] / np.sqrt((buses["music"] ** 2).mean()) * 0.42
-mix = music + buses["fx"] * 0.6 + wet * 0.35
+
+
+def follow(x, attack=0.004, release=0.12):
+    """Loudness envelope at 1 ms steps, fast up and slow down."""
+    k = SR // 1000
+    e, out, y = np.abs(x).max(1).reshape(-1, k).max(1), np.zeros(N // k), 0.0
+    for i, v in enumerate(e):
+        y += (v - y) * (1 - np.exp(-0.001 / (attack if v > y else release)))
+        out[i] = y
+    return np.interp(np.arange(N), np.arange(len(out)) * k, out)
+
+
+# Level the effects (quiet ones come up most), then let the track step aside for them above 300 Hz
+# only: kick and bass hold their level, so the music never seems to stop.
+effects = buses["fx"] + wet * 0.55
+effects *= ((np.maximum(follow(effects), 0.03) / 0.5) ** -0.55)[:, None] * 1.15
+low = np.stack([sosfiltfilt(butter(2, 300, fs=SR, output="sos"), music[:, c]) for c in range(2)], 1)
+room = 1 - 0.55 * np.clip(follow(effects) / 0.35, 0, 1)
+bed = low + (music - low) * room[:, None]
+mix = bed + effects
 mix = np.stack([filt(mix[:, c], 28, "high") for c in range(2)], 1)
 mix = np.tanh(mix / np.percentile(np.abs(mix), 99.7) * 0.85)
 mix *= (np.clip(t / 0.02, 0, 1) * np.clip((DUR - t) / 1.6, 0, 1))[:, None]
