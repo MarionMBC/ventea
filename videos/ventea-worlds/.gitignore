@@ -1,0 +1,10 @@
+renders/
+stills/
+assets/audio/
+vertical/
+index.html
+meta.json
+hyperframes.json
+hyperframes.lock.json
+snapshots/
+.hyperframes/
