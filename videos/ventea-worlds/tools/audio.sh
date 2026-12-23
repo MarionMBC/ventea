@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Score -> two-pass loudness (-14 LUFS, -1.5 dBTP) -> assets/audio/mix.wav
+# Track and effects -> two-pass loudness (-14 LUFS, -1.5 dBTP) -> assets/audio/mix.wav
 set -euo pipefail
 cd "$(dirname "$0")/.."
 raw=assets/audio/raw.wav; n="loudnorm=I=-14:TP=-1.5:LRA=11"

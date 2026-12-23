@@ -1,0 +1,113 @@
+{
+ "chunks": [
+  {
+   "text": "[Intro]\n{instrumental, the hook filtered, kick running from the first second, rising build}",
+   "duration_ms": 6000,
+   "positive_styles": [
+    "high-energy electro house",
+    "exactly 120 BPM, strict 4/4 grid",
+    "A minor",
+    "addictive catchy synth lead hook",
+    "punchy four-on-the-floor kick",
+    "fat sidechained rolling bassline",
+    "crisp claps and open hats",
+    "instrumental",
+    "polished festival-grade production",
+    "filtered intro that opens up quickly",
+    "driving energy from the first beat"
+   ],
+   "negative_styles": [
+    "vocals",
+    "breakdown",
+    "silence",
+    "full stop",
+    "tempo change",
+    "half-time",
+    "laser zaps",
+    "lo-fi",
+    "ambient"
+   ],
+   "context_adherence": "high"
+  },
+  {
+   "text": "[Drop]\n{instrumental, full drop on the first beat, one continuous groove, new layer every few bars}",
+   "duration_ms": 20000,
+   "positive_styles": [
+    "high-energy electro house",
+    "exactly 120 BPM, strict 4/4 grid",
+    "A minor",
+    "addictive catchy synth lead hook",
+    "punchy four-on-the-floor kick",
+    "fat sidechained rolling bassline",
+    "crisp claps and open hats",
+    "instrumental",
+    "polished festival-grade production",
+    "full drop",
+    "one uninterrupted groove",
+    "same hook evolving, layers keep adding",
+    "kick never stops"
+   ],
+   "negative_styles": [
+    "vocals",
+    "breakdown",
+    "silence",
+    "full stop",
+    "tempo change",
+    "half-time",
+    "laser zaps",
+    "lo-fi",
+    "ambient"
+   ],
+   "context_adherence": "high"
+  },
+  {
+   "text": "[Peak]\n{instrumental, maximum energy, all layers, final riser}",
+   "duration_ms": 5000,
+   "positive_styles": [
+    "high-energy electro house",
+    "exactly 120 BPM, strict 4/4 grid",
+    "A minor",
+    "addictive catchy synth lead hook",
+    "punchy four-on-the-floor kick",
+    "fat sidechained rolling bassline",
+    "crisp claps and open hats",
+    "instrumental",
+    "polished festival-grade production",
+    "climax, all layers together",
+    "biggest energy of the track",
+    "kick never stops"
+   ],
+   "negative_styles": [
+    "vocals",
+    "breakdown",
+    "silence",
+    "full stop",
+    "tempo change",
+    "half-time",
+    "laser zaps",
+    "lo-fi",
+    "ambient"
+   ],
+   "context_adherence": "high"
+  },
+  {
+   "text": "[Outro]\n{instrumental, huge final impact hit on the first beat, hook rings out, clean ending}",
+   "duration_ms": 8000,
+   "positive_styles": [
+    "electro house ending",
+    "huge final impact chord on the downbeat",
+    "A minor",
+    "hook echo ringing out",
+    "long reverb tail",
+    "120 BPM",
+    "instrumental"
+   ],
+   "negative_styles": [
+    "vocals",
+    "new section",
+    "tempo change"
+   ],
+   "context_adherence": "high"
+  }
+ ]
+}
