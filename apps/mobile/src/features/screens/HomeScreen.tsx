@@ -38,7 +38,7 @@ export const HomeScreen = ({ onOpenCart, onOpenMenu, onSelectProduct }: HomeScre
   const choice = useLocationChoice();
   const [picking, setPicking] = useState(false);
   const [switchTo, setSwitchTo] = useState<string | undefined>(undefined);
-  const canChoose = choice.locations.length > 1;
+  const canChoose = choice.locations.length + choice.upcoming.length > 1;
   /* Each branch has its own menu: with items in the cart, ask before emptying it. */
   const pickLocation = (id: string) => {
     if (id === choice.current?.id) return;
@@ -84,6 +84,10 @@ export const HomeScreen = ({ onOpenCart, onOpenMenu, onSelectProduct }: HomeScre
               : item.name,
             role: item.id === choice.current?.id ? 'selected' : undefined,
             handler: () => pickLocation(item.id),
+          })),
+          ...choice.upcoming.map((item) => ({
+            text: `${item.name} · ${t('home.comingSoon')}`,
+            disabled: true,
           })),
           { text: t('common.cancel'), role: 'cancel' },
         ]}

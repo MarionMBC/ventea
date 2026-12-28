@@ -135,6 +135,16 @@ ofrece "Pay now".
   WHERE "tenantId" = '<tenantId>' AND id = '<locationId>';
   ```
 
+### Sucursal anunciada («Coming soon», TASK-056)
+
+La API usa **una sola** location de Square (`SQUARE_LOCATION_ID`): menú, agotados, pedidos y cobros. Una segunda sucursal
+con `acceptsOrders=true` cobraría en la primera. Mientras no haya ruteo por sucursal, la nueva se anuncia así:
+
+- Fila activa (`isActive=true`), **sin pedidos** (`acceptsOrders=false`) y dirección `To be defined`. La app la lista en
+  «Pickup at» como «<nombre> · Coming soon», deshabilitada; `POST /api/orders` la rechaza con `400`.
+- Con dirección real y `acceptsOrders=false` se considera **en pausa** y no se lista: no cargar la dirección antes de abrir.
+- No activar «recibe pedidos» en el panel hasta que cada sucursal use su propia location de Square.
+
 ## Puntos configurados en Square (TASK-048, TASK-052)
 
 Square no tiene bono de registro ni «QR que da N puntos» (y Carolina no usa Square Loyalty): el
