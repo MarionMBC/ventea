@@ -167,7 +167,7 @@ export const en = {
   'checkout.tryLater': 'Please try again later.',
   'checkout.payAtPickup': 'Pay at pickup',
   'checkout.payAtPickupDescription': 'You pay at the counter when you collect your order.',
-  'checkout.pay': 'Pay {amount}',
+  'checkout.pay': 'Continue to payment',
   'checkout.paying': 'Opening the payment',
   'checkout.paymentInProgress': 'Finishing your payment',
   'checkout.paymentInProgressDescription':

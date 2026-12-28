@@ -53,7 +53,7 @@ const ITEM = 'item-1';
 const ORDER_ID = '0b6f4b0e-6a43-4c55-9d1f-3f1c2a9e7d10';
 const CHECKOUT_URL = 'https://square.link/u/abc';
 /** "Pay" and the estimated total, in the build brand's currency. */
-const PAY = /^Pay \$\d/;
+const PAY = 'Continue to payment';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -226,7 +226,7 @@ afterEach(() => {
 });
 
 describe('checkout with online payment (TASK-039)', () => {
-  test('"Pay $X" opens the payment link and checks the payment when the guest is back', async () => {
+  test('"Continue to payment" opens the payment link and checks the payment when the guest is back', async () => {
     const { calls } = mockApi({
       onlinePayment: 'square',
       created: order('pending_payment', {

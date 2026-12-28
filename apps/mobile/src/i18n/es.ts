@@ -151,7 +151,7 @@ export const es: Record<MessageKey, string> = {
   'checkout.tryLater': 'Inténtalo más tarde.',
   'checkout.payAtPickup': 'Pagas al retirar',
   'checkout.payAtPickupDescription': 'Pagas en el mostrador cuando retiras tu pedido.',
-  'checkout.pay': 'Pagar {amount}',
+  'checkout.pay': 'Continuar al pago',
   'checkout.paying': 'Abriendo el pago',
   'checkout.paymentInProgress': 'Terminando tu pago',
   'checkout.paymentInProgressDescription':
