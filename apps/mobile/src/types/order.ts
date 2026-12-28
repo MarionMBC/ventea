@@ -36,6 +36,7 @@ export interface Order {
   /** Amounts as charged by the API. */
   subtotal?: number;
   discount?: number;
+  tax?: number;
   pointsEarned?: number;
   pointsRedeemed?: number;
   /** Only a just-confirmed order can still be cancelled by the guest. */

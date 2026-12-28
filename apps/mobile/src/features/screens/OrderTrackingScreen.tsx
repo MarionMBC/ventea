@@ -159,6 +159,8 @@ export const OrderTrackingScreen = ({
     );
   }
 
+  const discount = order.discount ?? 0;
+  const tax = order.tax ?? 0;
   const awaitingPayment = order.status === 'awaitingPayment';
   const canCancel = awaitingPayment || canCancelNow(order, cancellation, clock);
   /* A picked-up order can be placed again in one tap. */
@@ -334,16 +336,24 @@ export const OrderTrackingScreen = ({
         </section>
 
         <div className="vt-totals">
-          {order.discount !== undefined && order.discount > 0 && (
+          {(discount > 0 || tax > 0) && (
             <>
               <div className="vt-totals__row">
                 <span>{t('totals.subtotal')}</span>
                 <span>{formatPrice(order.subtotal ?? order.total)}</span>
               </div>
-              <div className="vt-totals__row">
-                <span>{t('totals.points', { points: order.pointsRedeemed ?? 0 })}</span>
-                <span className="vt-text-brand">-{formatPrice(order.discount)}</span>
-              </div>
+              {discount > 0 && (
+                <div className="vt-totals__row">
+                  <span>{t('totals.points', { points: order.pointsRedeemed ?? 0 })}</span>
+                  <span className="vt-text-brand">-{formatPrice(discount)}</span>
+                </div>
+              )}
+              {tax > 0 && (
+                <div className="vt-totals__row">
+                  <span>{t('totals.tax')}</span>
+                  <span>{formatPrice(tax)}</span>
+                </div>
+              )}
               <hr className="vt-divider" />
             </>
           )}

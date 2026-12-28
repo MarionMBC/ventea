@@ -90,6 +90,11 @@ describe('SquareCheckoutService — Payment Link (TASK-047)', () => {
     });
   });
 
+  it('pide a Square los impuestos del catálogo (TASK-057)', async () => {
+    const body = await linkBodyFor(account);
+    expect(body.order).toMatchObject({ pricing_options: { auto_apply_taxes: true } });
+  });
+
   it('cuenta: el recipient lleva su email y el teléfono en E.164', async () => {
     const body = (await linkBodyFor(account)) as {
       order: { fulfillments: { pickup_details: { recipient: unknown } }[] };

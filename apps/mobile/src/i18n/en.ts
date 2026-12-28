@@ -167,7 +167,7 @@ export const en = {
   'checkout.tryLater': 'Please try again later.',
   'checkout.payAtPickup': 'Pay at pickup',
   'checkout.payAtPickupDescription': 'You pay at the counter when you collect your order.',
-  'checkout.pay': 'Pay {amount}',
+  'checkout.pay': 'Continue to payment',
   'checkout.paying': 'Opening the payment',
   'checkout.paymentInProgress': 'Finishing your payment',
   'checkout.paymentInProgressDescription':
@@ -189,8 +189,10 @@ export const en = {
   'checkout.notes': 'Notes for the kitchen',
   'checkout.notesPlaceholder': 'Allergies, sauce on the side…',
   'checkout.finalTotalNote': 'The restaurant confirms the final total with your order.',
+  'checkout.taxNote': 'Taxes are added on the payment page, before you pay.',
   'totals.subtotal': 'Subtotal',
   'totals.points': 'Points ({points})',
+  'totals.tax': 'Tax',
   'totals.estimated': 'Estimated total',
   'totals.total': 'Total',
 

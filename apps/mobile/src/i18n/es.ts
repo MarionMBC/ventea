@@ -151,7 +151,7 @@ export const es: Record<MessageKey, string> = {
   'checkout.tryLater': 'Inténtalo más tarde.',
   'checkout.payAtPickup': 'Pagas al retirar',
   'checkout.payAtPickupDescription': 'Pagas en el mostrador cuando retiras tu pedido.',
-  'checkout.pay': 'Pagar {amount}',
+  'checkout.pay': 'Continuar al pago',
   'checkout.paying': 'Abriendo el pago',
   'checkout.paymentInProgress': 'Terminando tu pago',
   'checkout.paymentInProgressDescription':
@@ -173,8 +173,10 @@ export const es: Record<MessageKey, string> = {
   'checkout.notes': 'Notas para la cocina',
   'checkout.notesPlaceholder': 'Alergias, salsa aparte…',
   'checkout.finalTotalNote': 'El restaurante confirma el total final con tu pedido.',
+  'checkout.taxNote': 'Los impuestos se suman en la página de pago, antes de pagar.',
   'totals.subtotal': 'Subtotal',
   'totals.points': 'Puntos ({points})',
+  'totals.tax': 'Impuesto',
   'totals.estimated': 'Total estimado',
   'totals.total': 'Total',
 

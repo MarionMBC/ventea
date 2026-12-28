@@ -95,6 +95,7 @@ export const mapOrder = (order: ApiOrder, findProduct?: FindProduct): Order => (
   mode: order.fulfillmentType === 'delivery' ? 'delivery' : 'pickup',
   subtotal: order.subtotalCents / 100,
   discount: order.discountCents / 100,
+  tax: order.taxCents / 100,
   pointsEarned: order.pointsEarned,
   pointsRedeemed: order.pointsRedeemed,
   cancellable: order.status === 'confirmed' && !isPaidOnline(order),

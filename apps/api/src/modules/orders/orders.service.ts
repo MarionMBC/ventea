@@ -207,7 +207,7 @@ export class OrdersService {
               fulfillmentType: input.fulfillmentType,
               subtotalCents: cart.subtotalCents,
               discountCents: redemption.discountCents,
-              taxCents: 0, // impuesto incluido en el precio (decisión 2026-10-08)
+              taxCents: 0, // con Square, `SquareCheckoutService` pone el impuesto del catálogo
               totalCents: cart.subtotalCents - redemption.discountCents,
               pointsRedeemed: redemption.pointsUsed,
               customerNotes: input.customerNotes ?? null,

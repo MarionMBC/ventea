@@ -86,7 +86,7 @@ type StartOver =
  *   confirmation. It survives leaving the screen and reloading the app.
  *
  * Online payment (TASK-039): with `tenant.onlinePayment` the button reads
- * "Pay $X". An order the API answers as `pending_payment` with a checkout URL
+ * "Continue to payment" (Square adds the taxes on its page). An order the API answers as `pending_payment` with a checkout URL
  * opens that page in the system browser; once the guest is back, the payment
  * is checked and the tracking opens. Whether to open it is decided by the
  * order the API returned, never by the tenant flag alone.
@@ -382,9 +382,7 @@ export const CheckoutScreen = ({
               trailingValue={onlinePayment ? undefined : formatPrice(fromCents(totalCents))}
               onClick={placeOrder}
             >
-              {onlinePayment
-                ? t('checkout.pay', { amount: formatPrice(fromCents(totalCents)) })
-                : t('checkout.placeOrder')}
+              {onlinePayment ? t('checkout.pay') : t('checkout.placeOrder')}
             </Button>
           )}
         </StickyActionArea>
@@ -576,7 +574,9 @@ export const CheckoutScreen = ({
             <span>{t('totals.estimated')}</span>
             <span className="vt-price vt-price--md">{formatPrice(fromCents(totalCents))}</span>
           </div>
-          <span className="vt-caption">{t('checkout.finalTotalNote')}</span>
+          <span className="vt-caption">
+            {t(onlinePayment ? 'checkout.taxNote' : 'checkout.finalTotalNote')}
+          </span>
         </div>
       </div>
     </ScreenShell>
