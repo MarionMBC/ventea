@@ -19,6 +19,10 @@ Solo si la instalación tiene `SQUARE_ACCESS_TOKEN` y el tenant es `SQUARE_TENAN
    email/teléfono del cliente en el `recipient` del PICKUP (con fulfillment Square rechaza `pre_populated_data.buyer_email`). El total cobrado es el que calcula Square (impuesto incluido: `taxCents` y
    `totalCents` de la orden pasan a ser los de Square); si el subtotal o el descuento de Square difieren de los de Ventea
    → 409 `MENU_CHANGED` (y se dispara resync). Reintento con la misma Idempotency-Key ⇒ mismo pedido y mismo link.
+   **Impuestos (TASK-057):** la orden lleva `pricing_options.auto_apply_taxes: true`. Sin esa opción Square NO cobra los
+   impuestos del catálogo en órdenes creadas por API, aunque el ítem los tenga asignados. Las tasas se editan solo en Square
+   (Dashboard → Taxes, asignadas a los ítems y a la location); Carolina: SC State Tax 8 % + Hospitality Tax 2,5 %, aditivos.
+   Los precios del menú son sin impuesto; la app lo avisa en el checkout y lo desglosa en el seguimiento del pedido.
 2. La app abre `checkoutUrl` en el navegador del sistema (SFSafariViewController / Custom Tabs, `@capacitor/browser`).
 3. Square redirige a `/api/payments/square/return` → página HTML mínima neutra ("Return to the app to see your payment status") con botón a
    `<bundleId>://orders/<id>` (esquema propio de la app) y cierre.

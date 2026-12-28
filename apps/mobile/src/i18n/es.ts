@@ -173,8 +173,10 @@ export const es: Record<MessageKey, string> = {
   'checkout.notes': 'Notas para la cocina',
   'checkout.notesPlaceholder': 'Alergias, salsa aparte…',
   'checkout.finalTotalNote': 'El restaurante confirma el total final con tu pedido.',
+  'checkout.taxNote': 'Los impuestos se suman en la página de pago, antes de pagar.',
   'totals.subtotal': 'Subtotal',
   'totals.points': 'Puntos ({points})',
+  'totals.tax': 'Impuesto',
   'totals.estimated': 'Total estimado',
   'totals.total': 'Total',
 

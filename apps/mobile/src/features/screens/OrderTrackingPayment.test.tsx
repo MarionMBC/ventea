@@ -171,6 +171,17 @@ describe('tracking an order waiting for its payment (TASK-039)', () => {
     expect(browser.open).not.toHaveBeenCalled();
   });
 
+  test('the tax Square added is itemised above the total (TASK-057)', async () => {
+    mockApi({
+      current: apiOrder('confirmed', { subtotalCents: 2600, taxCents: 300, totalCents: 2900 }),
+    });
+    renderTracking();
+    const tax = await screen.findByText('Tax');
+    expect(tax.parentElement).toHaveTextContent('$3');
+    expect(screen.getByText('Subtotal').parentElement).toHaveTextContent('$26');
+    expect(screen.getByText('Total').parentElement).toHaveTextContent('$29');
+  });
+
   test('a paid order shows no payment actions', async () => {
     mockApi({ current: apiOrder('confirmed') });
     renderTracking();

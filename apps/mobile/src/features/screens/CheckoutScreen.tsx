@@ -576,7 +576,9 @@ export const CheckoutScreen = ({
             <span>{t('totals.estimated')}</span>
             <span className="vt-price vt-price--md">{formatPrice(fromCents(totalCents))}</span>
           </div>
-          <span className="vt-caption">{t('checkout.finalTotalNote')}</span>
+          <span className="vt-caption">
+            {t(onlinePayment ? 'checkout.taxNote' : 'checkout.finalTotalNote')}
+          </span>
         </div>
       </div>
     </ScreenShell>

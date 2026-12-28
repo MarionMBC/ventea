@@ -243,6 +243,10 @@ describe('checkout with online payment (TASK-039)', () => {
     expect(await screen.findByText('Pay online with Square')).toBeInTheDocument();
     /* TASK-047: the wallets Square's page offers, next to the pay button. */
     expect(screen.getByText('Apple Pay, Google Pay or card')).toBeInTheDocument();
+    /* TASK-057: Square adds the catalog taxes on its page; the guest knows beforehand. */
+    expect(
+      screen.getByText('Taxes are added on the payment page, before you pay.'),
+    ).toBeInTheDocument();
     /* TASK-049: with Square the guest is never offered paying at the counter. */
     expect(screen.queryByText('Pay at pickup')).toBeNull();
     const pay = await screen.findByRole('button', { name: PAY });
@@ -313,6 +317,7 @@ describe('checkout with online payment (TASK-039)', () => {
 
     expect(await screen.findByText('Pay at pickup')).toBeInTheDocument();
     expect(screen.queryByText('Pay online with Square')).toBeNull();
+    expect(screen.queryByText('Taxes are added on the payment page, before you pay.')).toBeNull();
     fireEvent.click(await screen.findByRole('button', { name: /Place order/ }));
 
     await waitFor(() => expect(onPlaceOrder).toHaveBeenCalledWith(ORDER_ID));

@@ -146,6 +146,8 @@ export class SquareCheckoutService {
     const base = {
       location_id: this.settings.locationId,
       line_items: lineItems,
+      // Square solo aplica los impuestos del catálogo a una orden por API si se le pide.
+      pricing_options: { auto_apply_taxes: true },
       ...(discounts.length ? { discounts } : {}),
     };
 

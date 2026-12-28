@@ -80,7 +80,7 @@ type FailingMethod =
 
 /**
  * Square en memoria para los e2e (TASK-037/038). Calcula totales como Square (precio de la
- * variación + modificadores, por cantidad, − descuentos + impuesto aditivo `taxBps`), crea
+ * variación + modificadores, por cantidad, − descuentos + impuesto aditivo `taxBps` si la orden pide `auto_apply_taxes`), crea
  * órdenes y links idempotentes por `idempotency_key` y deja simular el pago con `pay()`.
  */
 export class FakeSquareClient implements SquareClient {
@@ -276,7 +276,10 @@ export class FakeSquareClient implements SquareClient {
     );
     const discounts = (order.discounts ?? []) as { amount_money?: { amount?: number } }[];
     const discount = discounts.reduce((sum, d) => sum + (d.amount_money?.amount ?? 0), 0);
-    const tax = Math.round(((subtotal - discount) * this.taxBps) / 10_000);
+    // Square real: sin `auto_apply_taxes` los impuestos del catálogo no se cobran (TASK-057).
+    const pricing = order.pricing_options as { auto_apply_taxes?: boolean } | undefined;
+    const taxBps = pricing?.auto_apply_taxes ? this.taxBps : 0;
+    const tax = Math.round(((subtotal - discount) * taxBps) / 10_000);
     return {
       line_items: priced,
       total_discount_money: { amount: discount },

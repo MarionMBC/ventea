@@ -84,6 +84,13 @@ describe('mapOrder', () => {
     });
   });
 
+  test('carries the tax the payment provider added', () => {
+    expect(mapOrder(order({ taxCents: 293, totalCents: 2993 }))).toMatchObject({
+      tax: 2.93,
+      total: 29.93,
+    });
+  });
+
   test('summarises the lines', () => {
     expect(mapOrder(order()).summary).toBe('2× Classic burger · 1× Lemonade');
   });
