@@ -9,6 +9,7 @@ import {
   resetLocationChoice,
   selectLocation,
   subscribeLocation,
+  upcomingLocations,
 } from './locationChoice';
 
 const place = (id: string, extra: Partial<Location> = {}): Location => ({
@@ -36,6 +37,14 @@ describe('location choice', () => {
   it('lists only the branches that take orders', () => {
     expect(orderableLocations([a, closed, b]).map((item) => item.id)).toEqual(['a', 'b']);
     expect(orderableLocations(undefined)).toEqual([]);
+  });
+
+  it('announces only closed branches without a real address, and never uses them', () => {
+    const soon = place('d', { acceptsOrders: false, address: 'To be defined' });
+    const unaddressed = place('e', { address: 'To be defined' });
+    expect(upcomingLocations([a, closed, soon, unaddressed]).map((item) => item.id)).toEqual(['d']);
+    expect(upcomingLocations(undefined)).toEqual([]);
+    expect(currentLocation([a, soon], 'd')?.id).toBe('a');
   });
 
   it('uses the picked branch, else the first one taking orders', () => {

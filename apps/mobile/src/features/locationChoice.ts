@@ -2,6 +2,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { getLocations } from '../api/endpoints';
 import type { Location } from '../api/types';
 import { storageKey } from '../brand/runtime';
+import { displayAddress } from './locationAddress';
 import { useResource } from './useResource';
 
 const KEY = storageKey('location');
@@ -48,6 +49,13 @@ export const orderableLocations = (locations: readonly Location[] | undefined): 
   (locations ?? []).filter((item) => item.acceptsOrders !== false);
 
 /**
+ * Announced branches: listed, not taking orders and still without a real address.
+ * One with an address that stopped taking orders is only paused, not "coming soon".
+ */
+export const upcomingLocations = (locations: readonly Location[] | undefined): Location[] =>
+  (locations ?? []).filter((item) => item.acceptsOrders === false && !displayAddress(item.address));
+
+/**
  * The branch in use: the picked one while it still takes orders, else the
  * first that does. `undefined` until the list arrives or when none takes orders.
  */
@@ -62,6 +70,8 @@ export const currentLocation = (
 export interface LocationChoice {
   /** Branches the customer can pick from. */
   locations: Location[];
+  /** Branches shown as "coming soon"; never selectable. */
+  upcoming: Location[];
   current: Location | undefined;
   select: (id: string) => void;
 }
@@ -72,6 +82,7 @@ export const useLocationChoice = (): LocationChoice => {
   const select = useCallback((id: string) => selectLocation(id), []);
   return {
     locations: orderableLocations(resource.data),
+    upcoming: upcomingLocations(resource.data),
     current: currentLocation(resource.data, selectedId),
     select,
   };

@@ -85,6 +85,7 @@ export const en = {
   // Home and menu
   'home.pickupAt': 'Pickup at',
   'home.chooseLocation': 'Choose a branch',
+  'home.comingSoon': 'Coming soon',
   'home.changeLocationTitle': 'Change branch?',
   'home.changeLocationMessage': 'Your cart will be emptied: each branch has its own menu.',
   'home.changeLocationConfirm': 'Change',

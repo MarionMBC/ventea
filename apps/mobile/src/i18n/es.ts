@@ -73,6 +73,7 @@ export const es: Record<MessageKey, string> = {
 
   'home.pickupAt': 'Retiro en',
   'home.chooseLocation': 'Elige un branch',
+  'home.comingSoon': 'Próximamente',
   'home.changeLocationTitle': '¿Cambiar de branch?',
   'home.changeLocationMessage': 'Se vaciará tu carrito: cada branch tiene su propio menú.',
   'home.changeLocationConfirm': 'Cambiar',
