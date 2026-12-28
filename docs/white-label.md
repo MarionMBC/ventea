@@ -341,7 +341,7 @@ permanente.**
 
 #### Carolina Hot Chicken (iOS = la Android publicada)
 
-La Android en Firebase App Distribution es **1.4.0 (17)** (commit `7f46ad1`, 2026-12-15: Delivery con DoorDash/Uber Eats y contacto Info@), servidor
+La Android en Firebase App Distribution es **1.5.2 (21)** (commit `9d02a4c`, 2026-12-28: sucursal nueva como «Coming soon»), servidor
 `https://api.carolinahotchicken.com`, config `apps/mobile/brands/brand.carolina.json`. Para el
 mismo iOS, siempre desde `main` actualizado (abrir `apps/mobile/ios` directo da la plantilla
 genérica `app.ventea.template` 0.2.0; un clon viejo da el build 12 con el servidor anterior):
@@ -349,12 +349,12 @@ genérica `app.ventea.template` 0.2.0; un clon viejo da el build 12 con el servi
 ```bash
 git checkout main && git pull
 npm ci
-npm run brand:app -- --tenant carolina-hot-chicken --platform ios --config-from file --build-number 17
+npm run brand:app -- --tenant carolina-hot-chicken --platform ios --config-from file --build-number 21
 open dist-apps/.work/carolina-hot-chicken/ios/App/App.xcodeproj
 # Signing & Capabilities: Team de la cuenta que publica · Product → Archive → Distribute
 ```
 
-Si ya se subió un 17 a App Store Connect, usar `--build-number 18`. Android: JDK 21 en `JAVA_HOME` (con Java 11 gradle falla: "Android Gradle plugin requires Java 17"). Verificado sin firmar en el
+Si ya se subió un 21 a App Store Connect, usar `--build-number 22`. Android: JDK 21 en `JAVA_HOME` (con Java 11 gradle falla: "Android Gradle plugin requires Java 17"). Verificado sin firmar en el
 workflow (corrida 44554027505, 2026-11-19): compila y sale con la misma config que la Android.
 Push en iOS sigue apagado (ver [Push en el build](#push-en-el-build)).
 

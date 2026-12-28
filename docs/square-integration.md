@@ -145,6 +145,11 @@ con `acceptsOrders=true` cobraría en la primera. Mientras no haya ruteo por suc
 - Con dirección real y `acceptsOrders=false` se considera **en pausa** y no se lista: no cargar la dirección antes de abrir.
 - No activar «recibe pedidos» en el panel hasta que cada sucursal use su propia location de Square.
 
+**Estado en Carolina (2026-12-28)**: «New location» (`24851ebe-23f1-475c-8423-28e09fda3418`) creada en producción sin
+pedidos; deploy `ef14150` (rollback `decc9fd`), Android 1.5.2 (21) en App Distribution (release `4kq8t0vl43cvo`).
+Pendiente del dueño: nombre, dirección, teléfono, horario y Location ID de Square. Para quitarla:
+`DELETE FROM locations WHERE id = '24851ebe-23f1-475c-8423-28e09fda3418';` (no tiene pedidos).
+
 ## Puntos configurados en Square (TASK-048, TASK-052)
 
 Square no tiene bono de registro ni «QR que da N puntos» (y Carolina no usa Square Loyalty): el
