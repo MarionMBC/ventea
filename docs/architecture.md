@@ -48,7 +48,7 @@
 4. **Guard de rol** para rutas de staff (`owner` / `manager` / `staff` / `rewards_viewer`).
    `rewards_viewer` (TASK-058) solo lee `GET /api/staff/rewards`, `…/customers` y `…/customers/:id`;
    en cualquier otra ruta recibe `403`, también en las que admiten «cualquier staff». El panel no le muestra los puntos por QR.
-   En producción (Carolina) desde 2026-12-28: deploy `b3098b8`, rollback `fd7d15e`. Antes de volver atrás, pasar a
+   En producción (Carolina) desde 2026-12-28: deploy `b3098b8` (rollback `fd7d15e`); sin los puntos por QR desde `0da2b7c` (rollback `b3098b8`, sin pasos previos). Antes de volver a `fd7d15e`, pasar a
    `staff` inactivo a los miembros y revocar las invitaciones con ese rol: el código anterior no conoce el valor.
 5. **Controlador** valida el body con el schema zod de `packages/shared`.
 6. **Servicio** consulta con `tenantId` explícito en el `where`.
