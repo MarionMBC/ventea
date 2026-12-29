@@ -116,18 +116,52 @@ describe('Puntos desde el panel (TASK-023)', () => {
       .expect(403);
   });
 
-  it('rewards_viewer (TASK-058): lee puntos y toda otra ruta de staff le responde 403', async () => {
-    const viewer = await loginStaffAs(
+  it('rewards_manager (TASK-059): gestiona puntos y toda otra ruta de staff le responde 403', async () => {
+    const rewardsManager = await loginStaffAs(
       app,
       tenant,
-      await createStaffMember(prisma, tenant, 'rewards_viewer'),
+      await createStaffMember(prisma, tenant, 'rewards_manager'),
     );
+    // Cliente propio: los saldos de las demás pruebas no cambian.
+    const managedId = (
+      await registerCustomer(app, tenant.slug, { email: 'gestion.puntos@example.com' })
+    ).customer.id;
     const readable = [
       '/api/staff/rewards',
       '/api/staff/rewards/customers',
       '/api/staff/rewards/customers/:id',
+      '/api/staff/menu',
     ];
-    for (const path of readable) await as(viewer).get(path.replace(':id', customerId)).expect(200);
+    for (const path of readable)
+      await as(rewardsManager).get(path.replace(':id', customerId)).expect(200);
+
+    const reward = (
+      await as(rewardsManager)
+        .post('/api/staff/rewards/catalog', {
+          name: 'Café',
+          pointsCost: 10,
+          kind: 'item',
+          menuItemId: itemId,
+        })
+        .expect(201)
+    ).body as RewardCatalogItem;
+    const catalogItem = `/api/staff/rewards/catalog/${reward.id}`;
+    await as(rewardsManager)
+      .put(catalogItem, { name: 'Café', pointsCost: 5, kind: 'item', menuItemId: itemId })
+      .expect(200);
+    const account = `/api/staff/rewards/customers/${managedId}`;
+    await as(rewardsManager)
+      .post(`${account}/adjustments`, { points: 5, reason: 'Cortesía' })
+      .expect(201);
+    await as(rewardsManager).post(`${account}/redemptions`, { rewardId: reward.id }).expect(201);
+    await as(rewardsManager).delete(catalogItem).expect(204);
+    const writable = [
+      'post /api/staff/rewards/catalog',
+      'put /api/staff/rewards/catalog/:id',
+      'delete /api/staff/rewards/catalog/:id',
+      'post /api/staff/rewards/customers/:id/adjustments',
+      'post /api/staff/rewards/customers/:id/redemptions',
+    ];
 
     // Todas las rutas registradas, no una lista a mano: una ruta nueva también queda cubierta.
     const express = app.getHttpAdapter().getInstance() as {
@@ -141,19 +175,22 @@ describe('Puntos desde el panel (TASK-023)', () => {
         path.startsWith('/api/staff/') &&
         !path.includes('*') && // middleware, no una ruta
         !path.startsWith('/api/staff/auth/') &&
-        !(method === 'get' && readable.includes(path)),
+        !(method === 'get' && readable.includes(path)) &&
+        !writable.includes(`${method} ${path}`),
     );
     expect(denied.length).toBeGreaterThan(40);
+    expect(denied).toContainEqual({ method: 'put', path: '/api/staff/rewards/program' });
     const open: string[] = [];
     for (const { method, path } of denied) {
       const url = path.replace(/:\w+/g, customerId);
       const response = await request(app.getHttpServer())
         [method as 'get'](url)
         .set('X-Tenant-Slug', tenant.slug)
-        .set('Authorization', `Bearer ${viewer}`);
+        .set('Authorization', `Bearer ${rewardsManager}`);
       if (response.status !== 403) open.push(`${method} ${path}: ${response.status}`);
     }
     expect(open).toEqual([]);
+    await prisma.customer.delete({ where: { id: managedId } });
   });
 
   it('el programa se guarda y la app lo ve en GET /api/tenant', async () => {

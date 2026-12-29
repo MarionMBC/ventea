@@ -160,7 +160,7 @@ export function AppShell() {
   const name = brandName(tenant);
   const role = current?.staff.role;
   const items =
-    role === 'rewards_viewer'
+    role === 'rewards_manager'
       ? [REWARDS_NAV]
       : [
           ...NAV,

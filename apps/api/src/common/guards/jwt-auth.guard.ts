@@ -91,11 +91,11 @@ export class JwtAuthGuard implements CanActivate {
 }
 
 /**
- * Sin roles en la ruta entra cualquier staff, salvo `rewards_viewer` (TASK-058): ese rol solo pasa
+ * Sin roles en la ruta entra cualquier staff, salvo `rewards_manager` (TASK-059): ese rol solo pasa
  * donde se lo nombra, así una ruta nueva con `@StaffAuth()` nace cerrada para él.
  */
 export function roleAllowed(role: TenantRole, roles: readonly TenantRole[] | undefined): boolean {
-  if (!roles || roles.length === 0) return role !== 'rewards_viewer';
+  if (!roles || roles.length === 0) return role !== 'rewards_manager';
   return roles.includes(role);
 }
 

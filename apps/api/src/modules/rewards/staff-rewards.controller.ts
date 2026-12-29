@@ -53,8 +53,8 @@ function respond(
 }
 
 /**
- * Programa de puntos desde el panel (TASK-023). Solo el dueño: decide cuánto regala la marca
- * y mueve saldos de clientes. `rewards_viewer` (TASK-058) solo lee.
+ * Programa de puntos desde el panel (TASK-023). El dueño decide cuánto regala la marca;
+ * `rewards_manager` (TASK-059) lo ve, y gestiona catálogo, ajustes y canjes.
  */
 @ApiTags('staff-rewards')
 @StaffAuth('owner')
@@ -63,7 +63,7 @@ export class StaffRewardsController {
   constructor(private readonly rewards: StaffRewardsService) {}
 
   @Get()
-  @Roles('owner', 'rewards_viewer')
+  @Roles('owner', 'rewards_manager')
   overview(@CurrentStaff() staff: StaffPrincipal): Promise<StaffRewards> {
     return this.rewards.overview(staff.tenantId);
   }
@@ -77,6 +77,7 @@ export class StaffRewardsController {
   }
 
   @Post('catalog')
+  @Roles('owner', 'rewards_manager')
   createReward(
     @CurrentStaff() staff: StaffPrincipal,
     @Body(new ZodValidationPipe(rewardCatalogInputSchema)) input: RewardCatalogInput,
@@ -85,6 +86,7 @@ export class StaffRewardsController {
   }
 
   @Put('catalog/:id')
+  @Roles('owner', 'rewards_manager')
   updateReward(
     @CurrentStaff() staff: StaffPrincipal,
     @Param('id', ID) id: string,
@@ -94,13 +96,14 @@ export class StaffRewardsController {
   }
 
   @Delete('catalog/:id')
+  @Roles('owner', 'rewards_manager')
   @HttpCode(HttpStatus.NO_CONTENT)
   deleteReward(@CurrentStaff() staff: StaffPrincipal, @Param('id', ID) id: string): Promise<void> {
     return this.rewards.deleteReward(staff.tenantId, id);
   }
 
   @Get('customers')
-  @Roles('owner', 'rewards_viewer')
+  @Roles('owner', 'rewards_manager')
   customers(
     @CurrentStaff() staff: StaffPrincipal,
     @Query(new ZodValidationPipe(rewardCustomersQuerySchema)) query: RewardCustomersQuery,
@@ -109,7 +112,7 @@ export class StaffRewardsController {
   }
 
   @Get('customers/:id')
-  @Roles('owner', 'rewards_viewer')
+  @Roles('owner', 'rewards_manager')
   customer(
     @CurrentStaff() staff: StaffPrincipal,
     @Param('id', ID) id: string,
@@ -118,6 +121,7 @@ export class StaffRewardsController {
   }
 
   @Post('customers/:id/adjustments')
+  @Roles('owner', 'rewards_manager')
   async adjust(
     @CurrentStaff() staff: StaffPrincipal,
     @Param('id', ID) id: string,
@@ -131,6 +135,7 @@ export class StaffRewardsController {
   }
 
   @Post('customers/:id/redemptions')
+  @Roles('owner', 'rewards_manager')
   async redeem(
     @CurrentStaff() staff: StaffPrincipal,
     @Param('id', ID) id: string,

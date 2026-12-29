@@ -322,7 +322,7 @@ expone) pero `POST /api/orders` responde `400`; `GET /api/menu` sin `locationId`
 
 ## Equipo (`/api/staff/team`, TASK-022)
 
-Solo el dueño. Roles asignables `manager` · `staff` · `rewards_viewer`. Cupo del plan (`plans.maxStaff`: Básico 3, Pro 10,
+Solo el dueño. Roles asignables `manager` · `staff` · `rewards_manager`. Cupo del plan (`plans.maxStaff`: Básico 3, Pro 10,
 Cadena sin límite) = miembros activos + invitaciones pendientes.
 
 | Método | Ruta                                         | Notas                                                                                                        |

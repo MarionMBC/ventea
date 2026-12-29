@@ -13,7 +13,7 @@ export function RequireStaff() {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
   // TASK-058: este rol solo tiene la pantalla de puntos (la API le niega el resto).
-  if (session.staff.role === 'rewards_viewer' && location.pathname !== '/rewards') {
+  if (session.staff.role === 'rewards_manager' && location.pathname !== '/rewards') {
     return <Navigate to="/rewards" replace />;
   }
   return <Outlet />;

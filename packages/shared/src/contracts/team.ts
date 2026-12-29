@@ -11,7 +11,7 @@ import { planUsageSchema } from './locations-admin.js';
  */
 
 /** Roles que el dueño asigna. Ser dueño no se regala desde el panel. */
-export const ASSIGNABLE_ROLE = ['manager', 'staff', 'rewards_viewer'] as const;
+export const ASSIGNABLE_ROLE = ['manager', 'staff', 'rewards_manager'] as const;
 export type AssignableRole = (typeof ASSIGNABLE_ROLE)[number];
 
 /** Vigencia de los enlaces de invitación y de nueva contraseña. */
