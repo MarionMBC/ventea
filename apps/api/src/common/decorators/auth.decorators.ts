@@ -21,7 +21,7 @@ import {
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { PlatformAuthGuard } from '@/common/guards/platform-auth.guard';
 
-/** Roles de staff admitidos en la ruta. Sin roles: cualquier staff del tenant. */
+/** Roles de staff admitidos en la ruta. Sin roles: cualquier staff salvo `rewards_viewer`. */
 export const Roles = (...roles: TenantRole[]) => SetMetadata(AUTH_ROLES_KEY, roles);
 
 /** La ruta exige sesión de cliente (app) del tenant del request. */

@@ -36,7 +36,7 @@ export type SocialProvider = (typeof SOCIAL_PROVIDER)[number];
  * Roles dentro de un tenant. `platform_admin` es el único rol que cruza tenants
  * (nosotros, los que vendemos el SaaS) y vive fuera de la membresía a un tenant.
  */
-export const TENANT_ROLE = ['owner', 'manager', 'staff'] as const;
+export const TENANT_ROLE = ['owner', 'manager', 'staff', 'rewards_viewer'] as const;
 export type TenantRole = (typeof TENANT_ROLE)[number];
 
 export const REWARD_LEDGER_REASON = [

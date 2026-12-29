@@ -1,4 +1,4 @@
-import { neutralizeLinks, type BrandLanguage, type EmailKind } from '@ventea/shared';
+import { neutralizeLinks, TENANT_ROLE, type BrandLanguage, type EmailKind } from '@ventea/shared';
 import { z } from 'zod';
 
 import { headerText, inlineText } from './mail-address';
@@ -87,7 +87,7 @@ const TEMPLATE_DATA = {
     tenantName: nameSchema,
     /** Dueño que invita (nombre que eligió: se neutraliza como el de la marca). */
     inviterName: nameSchema,
-    role: z.enum(['owner', 'manager', 'staff']),
+    role: z.enum(TENANT_ROLE),
     /** `https://<slug>.<dominio>/admin/join#<token>`: lleva un secreto (ver `SECRET_LINK_KINDS`). */
     inviteUrl: urlSchema,
     expiresAt: z.iso.datetime(),
@@ -111,8 +111,13 @@ export const SECRET_LINK_KINDS: Readonly<Partial<Record<EmailKind, string>>> = {
 };
 
 const ROLE_LABEL = {
-  es: { owner: 'dueño', manager: 'encargado', staff: 'staff' },
-  en: { owner: 'owner', manager: 'manager', staff: 'staff' },
+  es: {
+    owner: 'dueño',
+    manager: 'encargado',
+    staff: 'staff',
+    rewards_viewer: 'consulta de puntos',
+  },
+  en: { owner: 'owner', manager: 'manager', staff: 'staff', rewards_viewer: 'rewards viewer' },
 } as const;
 
 export type EmailTemplateData = { [K in EmailKind]: z.input<(typeof TEMPLATE_DATA)[K]> };

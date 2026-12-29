@@ -74,7 +74,7 @@ export class JwtAuthGuard implements CanActivate {
         AUTH_ROLES_KEY,
         targets,
       );
-      if (roles && roles.length > 0 && !roles.includes(role)) {
+      if (!roleAllowed(role, roles)) {
         throw new ForbiddenException('Tu rol no permite esta acción');
       }
     }
@@ -88,6 +88,15 @@ export class JwtAuthGuard implements CanActivate {
     request[AUTH_REQUEST_KEY] = principal;
     return true;
   }
+}
+
+/**
+ * Sin roles en la ruta entra cualquier staff, salvo `rewards_viewer` (TASK-058): ese rol solo pasa
+ * donde se lo nombra, así una ruta nueva con `@StaffAuth()` nace cerrada para él.
+ */
+export function roleAllowed(role: TenantRole, roles: readonly TenantRole[] | undefined): boolean {
+  if (!roles || roles.length === 0) return role !== 'rewards_viewer';
+  return roles.includes(role);
 }
 
 /** Token del header `Authorization: Bearer <token>`, si viene bien formado. */

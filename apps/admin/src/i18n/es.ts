@@ -32,6 +32,7 @@ export const es: Messages = {
   'role.owner': 'Dueño',
   'role.manager': 'Encargado',
   'role.staff': 'Staff',
+  'role.rewards_viewer': 'Consulta de puntos',
 
   'login.pageTitle': 'Iniciar sesión · {brand}',
   'login.title': 'Panel del local',
