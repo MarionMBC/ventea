@@ -107,7 +107,7 @@ export function ProgramCard({
   squareItemName?: string | null;
   squareItemPending?: boolean;
   squareLastSyncAt?: Date | null;
-  /** Quien mira no edita ni ve las instrucciones de Square (TASK-058). */
+  /** Quien mira no edita ni ve las instrucciones de Square ni los puntos por QR (TASK-058). */
   readOnly?: boolean;
 }) {
   const fromSquare = configSource === 'square';
@@ -294,15 +294,17 @@ export function ProgramCard({
             'numeric',
           )}
         </div>
-        <div className="form-row">
-          {field(
-            'qrScanPoints',
-            t('rewards.qrPoints'),
-            t('rewards.qrPointsHint'),
-            t('rewards.wholeInvalid'),
-            'numeric',
-          )}
-        </div>
+        {!readOnly && (
+          <div className="form-row">
+            {field(
+              'qrScanPoints',
+              t('rewards.qrPoints'),
+              t('rewards.qrPointsHint'),
+              t('rewards.wholeInvalid'),
+              'numeric',
+            )}
+          </div>
+        )}
         {rate !== null && (
           <p className="muted" aria-live="polite">
             {t('rewards.example', {
