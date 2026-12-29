@@ -28,11 +28,14 @@ export function CustomerDrawer({
   customer,
   rewards,
   programEnabled,
+  readOnly,
   onClose,
 }: {
   customer: RewardCustomer;
   rewards: readonly RewardCatalogItem[];
   programEnabled: boolean;
+  /** Solo saldo e historial (TASK-058). */
+  readOnly: boolean;
   onClose: () => void;
 }) {
   const i18n = useI18n();
@@ -131,150 +134,158 @@ export function CustomerDrawer({
           </p>
         )}
 
-        <form
-          className="rw-section form-grid"
-          onSubmit={onAdjust}
-          noValidate
-          aria-labelledby={`${id}-adjust`}
-        >
-          <h3 id={`${id}-adjust`} className="rw-section__title">
-            {t('rewards.adjust')}
-          </h3>
-          <fieldset className="rw-kind" disabled={busy}>
-            <legend className="sr-only">{t('rewards.adjustDirection')}</legend>
-            <div className="segmented rw-kind__options">
-              {(['add', 'remove'] as const).map((value) => (
-                <label
-                  key={value}
-                  className={`segmented__item rw-kind__option${direction === value ? ' active' : ''}`}
-                >
-                  <input
-                    type="radio"
-                    className="sr-only"
-                    name={`${id}-direction`}
-                    value={value}
-                    checked={direction === value}
-                    onChange={() => setDirection(value)}
-                  />
-                  {value === 'add' ? t('rewards.adjustAdd') : t('rewards.adjustRemove')}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <div className="field">
-            <label className="field__label" htmlFor={`${id}-points`}>
-              {t('rewards.adjustPoints')}
-            </label>
-            <input
-              id={`${id}-points`}
-              className="field__input"
-              inputMode="numeric"
-              autoComplete="off"
-              value={points}
-              disabled={busy}
-              aria-invalid={!!errors.points}
-              aria-describedby={errors.points ? `${id}-points-error` : undefined}
-              onChange={(event) => {
-                setPoints(event.target.value);
-                setErrors((e) => ({ ...e, points: undefined }));
-              }}
-            />
-            {errors.points && (
-              <p id={`${id}-points-error`} className="field__error">
-                {errors.points}
-              </p>
-            )}
-          </div>
-          <div className="field">
-            <label className="field__label" htmlFor={`${id}-reason`}>
-              {t('rewards.adjustReason')}
-            </label>
-            <input
-              id={`${id}-reason`}
-              className="field__input"
-              maxLength={200}
-              value={reason}
-              disabled={busy}
-              aria-invalid={!!errors.reason}
-              aria-describedby={[`${id}-reason-hint`, errors.reason ? `${id}-reason-error` : '']
-                .filter(Boolean)
-                .join(' ')}
-              onChange={(event) => {
-                setReason(event.target.value);
-                setErrors((e) => ({ ...e, reason: undefined }));
-              }}
-            />
-            <p id={`${id}-reason-hint`} className="field__hint">
-              {t('rewards.adjustReasonHint')}
-            </p>
-            {errors.reason && (
-              <p id={`${id}-reason-error`} className="field__error">
-                {errors.reason}
-              </p>
-            )}
-          </div>
-          {adjust.error && (
-            <p className="form-error" role="alert">
-              {describeError(adjust.error, i18n)}
-            </p>
-          )}
-          <button type="submit" className="btn btn--primary" disabled={busy}>
-            {adjust.isPending ? t('common.saving') : t('rewards.adjustSubmit')}
-          </button>
-        </form>
-
-        <form className="rw-section form-grid" onSubmit={onRedeem} aria-labelledby={`${id}-redeem`}>
-          <h3 id={`${id}-redeem`} className="rw-section__title">
-            {t('rewards.redeem')}
-          </h3>
-          {!programEnabled ? (
-            <p className="muted">{t('rewards.programOff')}</p>
-          ) : redeemable.length === 0 ? (
-            <p className="muted">{t('rewards.noRewards')}</p>
-          ) : (
-            <>
-              <div className="field">
-                <label className="field__label" htmlFor={`${id}-reward`}>
-                  {t('rewards.chooseReward')}
-                </label>
-                <select
-                  id={`${id}-reward`}
-                  className="field__input"
-                  value={rewardId}
-                  disabled={busy}
-                  aria-describedby={`${id}-reward-hint`}
-                  onChange={(event) => setRewardId(event.target.value)}
-                >
-                  <option value="">—</option>
-                  {redeemable.map((reward) => (
-                    <option
-                      key={reward.id}
-                      value={reward.id}
-                      disabled={reward.pointsCost > current.balance}
+        {!readOnly && (
+          <>
+            <form
+              className="rw-section form-grid"
+              onSubmit={onAdjust}
+              noValidate
+              aria-labelledby={`${id}-adjust`}
+            >
+              <h3 id={`${id}-adjust`} className="rw-section__title">
+                {t('rewards.adjust')}
+              </h3>
+              <fieldset className="rw-kind" disabled={busy}>
+                <legend className="sr-only">{t('rewards.adjustDirection')}</legend>
+                <div className="segmented rw-kind__options">
+                  {(['add', 'remove'] as const).map((value) => (
+                    <label
+                      key={value}
+                      className={`segmented__item rw-kind__option${direction === value ? ' active' : ''}`}
                     >
-                      {rewardLabel(reward)}
-                    </option>
+                      <input
+                        type="radio"
+                        className="sr-only"
+                        name={`${id}-direction`}
+                        value={value}
+                        checked={direction === value}
+                        onChange={() => setDirection(value)}
+                      />
+                      {value === 'add' ? t('rewards.adjustAdd') : t('rewards.adjustRemove')}
+                    </label>
                   ))}
-                </select>
-                <p id={`${id}-reward-hint`} className="field__hint">
-                  {t('rewards.redeemHint')}
-                </p>
+                </div>
+              </fieldset>
+              <div className="field">
+                <label className="field__label" htmlFor={`${id}-points`}>
+                  {t('rewards.adjustPoints')}
+                </label>
+                <input
+                  id={`${id}-points`}
+                  className="field__input"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={points}
+                  disabled={busy}
+                  aria-invalid={!!errors.points}
+                  aria-describedby={errors.points ? `${id}-points-error` : undefined}
+                  onChange={(event) => {
+                    setPoints(event.target.value);
+                    setErrors((e) => ({ ...e, points: undefined }));
+                  }}
+                />
+                {errors.points && (
+                  <p id={`${id}-points-error`} className="field__error">
+                    {errors.points}
+                  </p>
+                )}
               </div>
-              {redeem.error && (
+              <div className="field">
+                <label className="field__label" htmlFor={`${id}-reason`}>
+                  {t('rewards.adjustReason')}
+                </label>
+                <input
+                  id={`${id}-reason`}
+                  className="field__input"
+                  maxLength={200}
+                  value={reason}
+                  disabled={busy}
+                  aria-invalid={!!errors.reason}
+                  aria-describedby={[`${id}-reason-hint`, errors.reason ? `${id}-reason-error` : '']
+                    .filter(Boolean)
+                    .join(' ')}
+                  onChange={(event) => {
+                    setReason(event.target.value);
+                    setErrors((e) => ({ ...e, reason: undefined }));
+                  }}
+                />
+                <p id={`${id}-reason-hint`} className="field__hint">
+                  {t('rewards.adjustReasonHint')}
+                </p>
+                {errors.reason && (
+                  <p id={`${id}-reason-error`} className="field__error">
+                    {errors.reason}
+                  </p>
+                )}
+              </div>
+              {adjust.error && (
                 <p className="form-error" role="alert">
-                  {describeError(redeem.error, i18n)}
+                  {describeError(adjust.error, i18n)}
                 </p>
               )}
-              <button
-                type="submit"
-                className="btn btn--ghost"
-                disabled={busy || !selected || selected.pointsCost > current.balance}
-              >
-                {redeem.isPending ? t('common.saving') : t('rewards.redeemSubmit')}
+              <button type="submit" className="btn btn--primary" disabled={busy}>
+                {adjust.isPending ? t('common.saving') : t('rewards.adjustSubmit')}
               </button>
-            </>
-          )}
-        </form>
+            </form>
+
+            <form
+              className="rw-section form-grid"
+              onSubmit={onRedeem}
+              aria-labelledby={`${id}-redeem`}
+            >
+              <h3 id={`${id}-redeem`} className="rw-section__title">
+                {t('rewards.redeem')}
+              </h3>
+              {!programEnabled ? (
+                <p className="muted">{t('rewards.programOff')}</p>
+              ) : redeemable.length === 0 ? (
+                <p className="muted">{t('rewards.noRewards')}</p>
+              ) : (
+                <>
+                  <div className="field">
+                    <label className="field__label" htmlFor={`${id}-reward`}>
+                      {t('rewards.chooseReward')}
+                    </label>
+                    <select
+                      id={`${id}-reward`}
+                      className="field__input"
+                      value={rewardId}
+                      disabled={busy}
+                      aria-describedby={`${id}-reward-hint`}
+                      onChange={(event) => setRewardId(event.target.value)}
+                    >
+                      <option value="">—</option>
+                      {redeemable.map((reward) => (
+                        <option
+                          key={reward.id}
+                          value={reward.id}
+                          disabled={reward.pointsCost > current.balance}
+                        >
+                          {rewardLabel(reward)}
+                        </option>
+                      ))}
+                    </select>
+                    <p id={`${id}-reward-hint`} className="field__hint">
+                      {t('rewards.redeemHint')}
+                    </p>
+                  </div>
+                  {redeem.error && (
+                    <p className="form-error" role="alert">
+                      {describeError(redeem.error, i18n)}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    className="btn btn--ghost"
+                    disabled={busy || !selected || selected.pointsCost > current.balance}
+                  >
+                    {redeem.isPending ? t('common.saving') : t('rewards.redeemSubmit')}
+                  </button>
+                </>
+              )}
+            </form>
+          </>
+        )}
 
         <section className="rw-section" aria-labelledby={`${id}-history`}>
           <h3 id={`${id}-history`} className="rw-section__title">

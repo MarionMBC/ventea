@@ -45,7 +45,9 @@
    `GET /api/orders[/:id]` y `GET /api/me` (el cliente ve sus pedidos en curso).
 3. **Guard de autenticación** valida el JWT. El token incluye el `tenantId`: si no
    coincide con el tenant resuelto, se rechaza. Un token robado de otra marca no sirve.
-4. **Guard de rol** para rutas de staff (`owner` / `manager` / `staff`).
+4. **Guard de rol** para rutas de staff (`owner` / `manager` / `staff` / `rewards_viewer`).
+   `rewards_viewer` (TASK-058) solo lee `GET /api/staff/rewards`, `…/customers` y `…/customers/:id`;
+   en cualquier otra ruta recibe `403`, también en las que admiten «cualquier staff».
 5. **Controlador** valida el body con el schema zod de `packages/shared`.
 6. **Servicio** consulta con `tenantId` explícito en el `where`.
 7. La **extensión del cliente Prisma** verifica que ese filtro exista.

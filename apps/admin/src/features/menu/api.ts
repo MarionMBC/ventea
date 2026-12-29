@@ -19,10 +19,11 @@ import { reorderBody, sortByIds } from './reorder';
 export const MENU_QUERY_KEY = ['staff-menu'] as const;
 
 /** Árbol completo del menú para el panel (`GET /api/staff/menu`), con inactivos y agotados. */
-export function useStaffMenu() {
+export function useStaffMenu(enabled = true) {
   const client = useApi();
   return useQuery({
     queryKey: MENU_QUERY_KEY,
+    enabled,
     queryFn: ({ signal }) =>
       client.request<StaffMenu>('/staff/menu', { schema: staffMenuSchema, signal }),
   });

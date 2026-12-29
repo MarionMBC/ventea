@@ -48,9 +48,11 @@ const NAV: readonly NavItem[] = [
 /** Dueño y gerente ven los reportes (TASK-023). */
 const MANAGER_NAV: readonly NavItem[] = [{ to: '/reports', label: 'nav.reports', icon: IconChart }];
 
-/** Solo el dueño ve Puntos, Mi marca, el equipo y la facturación (la API responde 403 al resto). */
+const REWARDS_NAV: NavItem = { to: '/rewards', label: 'nav.rewards', icon: IconStar, end: true };
+
+/** Solo el dueño ve Mi marca, el equipo y la facturación (la API responde 403 al resto). */
 const OWNER_NAV: readonly NavItem[] = [
-  { to: '/rewards', label: 'nav.rewards', icon: IconStar, end: true },
+  REWARDS_NAV,
   { to: '/brand', label: 'nav.brand', icon: IconPalette },
   { to: '/team', label: 'nav.staff', icon: IconUsers },
   { to: '/facturacion', label: 'nav.billing', icon: IconBilling },
@@ -157,11 +159,14 @@ export function AppShell() {
 
   const name = brandName(tenant);
   const role = current?.staff.role;
-  const items = [
-    ...NAV,
-    ...(role === 'owner' || role === 'manager' ? MANAGER_NAV : []),
-    ...(role === 'owner' ? OWNER_NAV : []),
-  ];
+  const items =
+    role === 'rewards_viewer'
+      ? [REWARDS_NAV]
+      : [
+          ...NAV,
+          ...(role === 'owner' || role === 'manager' ? MANAGER_NAV : []),
+          ...(role === 'owner' ? OWNER_NAV : []),
+        ];
 
   return (
     <div

@@ -116,6 +116,46 @@ describe('Puntos desde el panel (TASK-023)', () => {
       .expect(403);
   });
 
+  it('rewards_viewer (TASK-058): lee puntos y toda otra ruta de staff le responde 403', async () => {
+    const viewer = await loginStaffAs(
+      app,
+      tenant,
+      await createStaffMember(prisma, tenant, 'rewards_viewer'),
+    );
+    const readable = [
+      '/api/staff/rewards',
+      '/api/staff/rewards/customers',
+      '/api/staff/rewards/customers/:id',
+    ];
+    for (const path of readable) await as(viewer).get(path.replace(':id', customerId)).expect(200);
+
+    // Todas las rutas registradas, no una lista a mano: una ruta nueva también queda cubierta.
+    const express = app.getHttpAdapter().getInstance() as {
+      router: { stack: { route?: { path: string; methods: Record<string, boolean> } }[] };
+    };
+    const routes = express.router.stack.flatMap(({ route }) =>
+      route ? Object.keys(route.methods).map((method) => ({ method, path: route.path })) : [],
+    );
+    const denied = routes.filter(
+      ({ method, path }) =>
+        path.startsWith('/api/staff/') &&
+        !path.includes('*') && // middleware, no una ruta
+        !path.startsWith('/api/staff/auth/') &&
+        !(method === 'get' && readable.includes(path)),
+    );
+    expect(denied.length).toBeGreaterThan(40);
+    const open: string[] = [];
+    for (const { method, path } of denied) {
+      const url = path.replace(/:\w+/g, customerId);
+      const response = await request(app.getHttpServer())
+        [method as 'get'](url)
+        .set('X-Tenant-Slug', tenant.slug)
+        .set('Authorization', `Bearer ${viewer}`);
+      if (response.status !== 403) open.push(`${method} ${path}: ${response.status}`);
+    }
+    expect(open).toEqual([]);
+  });
+
   it('el programa se guarda y la app lo ve en GET /api/tenant', async () => {
     await as(owner)
       .put('/api/staff/rewards/program', { ...PROGRAM, pointsPerCurrencyUnit: 1.234 })

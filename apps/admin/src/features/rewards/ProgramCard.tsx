@@ -99,6 +99,7 @@ export function ProgramCard({
   squareItemName = null,
   squareItemPending = false,
   squareLastSyncAt = null,
+  readOnly = false,
 }: {
   program: RewardProgram;
   currency: string;
@@ -106,8 +107,11 @@ export function ProgramCard({
   squareItemName?: string | null;
   squareItemPending?: boolean;
   squareLastSyncAt?: Date | null;
+  /** Quien mira no edita ni ve las instrucciones de Square (TASK-058). */
+  readOnly?: boolean;
 }) {
   const fromSquare = configSource === 'square';
+  const locked = fromSquare || readOnly;
   const i18n = useI18n();
   const { t, money, dateTime } = i18n;
   const id = useId();
@@ -133,7 +137,7 @@ export function ProgramCard({
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (fromSquare || !dirty || update.isPending) return;
+    if (locked || !dirty || update.isPending) return;
     const parsed = programInput(current);
     if ('errors' in parsed) {
       setErrors(parsed.errors);
@@ -180,7 +184,7 @@ export function ProgramCard({
             .filter(Boolean)
             .join(' ') || undefined
         }
-        readOnly={fromSquare}
+        readOnly={locked}
         onChange={(event) => set(key, event.target.value)}
       />
       {hint && (
@@ -214,7 +218,7 @@ export function ProgramCard({
           aria-checked={current.isEnabled}
           aria-label={t('rewards.programAria')}
           className="switch rw-program__switch"
-          disabled={update.isPending || fromSquare}
+          disabled={update.isPending || locked}
           onClick={() => set('isEnabled', !current.isEnabled)}
         >
           <span className="switch__track" aria-hidden="true">
@@ -232,7 +236,7 @@ export function ProgramCard({
         </p>
       )}
       {!current.isEnabled && <p className="banner banner--warn">{t('rewards.offHint')}</p>}
-      {fromSquare && squareItemName && (
+      {fromSquare && squareItemName && !readOnly && (
         <div className="banner rw-program__square">
           {squareItemPending ? (
             <p>{t('rewards.squarePending', { item: squareItemName })}</p>
@@ -315,7 +319,7 @@ export function ProgramCard({
         </p>
       )}
 
-      {!fromSquare && (
+      {!locked && (
         <div className={`savebar rw-program__savebar${dirty ? ' is-dirty' : ''}`}>
           <span className="savebar__text" role="status">
             {dirty ? t('rewards.unsaved') : t('rewards.allSaved')}

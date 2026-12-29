@@ -4,6 +4,7 @@ import type {
   RewardCustomerDetail,
   RewardCustomersPage,
   StaffRewards,
+  TenantRole,
 } from '@ventea/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -67,7 +68,7 @@ function renderRewards({
 }: {
   /** Pisa campos de `GET /api/staff/rewards` (TASK-048: configuración en Square). */
   rewards?: Partial<StaffRewards>;
-  role?: 'owner' | 'manager' | 'staff';
+  role?: TenantRole;
   failAdjustments?: number;
   /** El POST del ajuste responde recién cuando se resuelve (envío en vuelo). */
   adjustmentGate?: Promise<void>;
@@ -495,6 +496,37 @@ describe('Puntos', () => {
     expect(await within(second).findByText('Adjustment saved.')).toBeTruthy();
     expect(keys()).toHaveLength(2);
     expect(keys()[1]).not.toBe(keys()[0]);
+  });
+
+  it('rewards_viewer: solo Puntos, sin ninguna acción, y no pide nada más a la API', async () => {
+    const { api } = renderRewards({ role: 'rewards_viewer' });
+    fireEvent.click(await screen.findByRole('button', { name: 'View points of Ana Pérez' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Ana Pérez' });
+    expect(await within(dialog).findByText('+50')).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: 'Save adjustment' })).toBeNull();
+    expect(within(dialog).queryByRole('textbox')).toBeNull();
+    expect(within(dialog).queryByRole('combobox')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: /Edit|Delete|Add reward|Save|Discard/ }),
+    ).toBeNull();
+    expect((screen.getByRole('switch') as HTMLButtonElement).disabled).toBe(true);
+    const nav = document.querySelector('.sidebar__nav')!;
+    expect([...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/admin/rewards',
+    ]);
+    const others = api.calls.filter(
+      (c) => c.path !== '/api/tenant' && !c.path.startsWith('/api/staff/rewards'),
+    );
+    expect(others).toEqual([]);
+
+    for (const path of ['/admin/orders', '/admin/menu', '/admin/team', '/admin/rewards/qr']) {
+      act(() => {
+        window.history.pushState({}, '', path);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+      await waitFor(() => expect(window.location.pathname).toBe('/admin/rewards'));
+    }
+    expect(api.calls.every((c) => c.method === 'GET')).toBe(true);
   });
 
   it('búsqueda sin resultados', async () => {

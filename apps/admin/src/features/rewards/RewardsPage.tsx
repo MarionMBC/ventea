@@ -23,21 +23,22 @@ import { ProgramCard } from './ProgramCard';
 import { RewardDrawer } from './RewardDrawer';
 
 /**
- * Puntos (`/admin/rewards`, solo el dueño): reglas del programa, catálogo de recompensas y
- * clientes con su saldo, con ajustes y canjes auditados.
+ * Puntos (`/admin/rewards`): reglas del programa, catálogo de recompensas y clientes con su
+ * saldo. El dueño edita, ajusta y canjea; `rewards_viewer` (TASK-058) solo consulta.
  */
 export function RewardsPage() {
   const session = useSession();
   const isOwner = session?.staff.role === 'owner';
   const i18n = useI18n();
   const { t } = i18n;
-  const rewards = useRewards(isOwner);
+  const canSee = isOwner || session?.staff.role === 'rewards_viewer';
+  const rewards = useRewards(canSee);
 
   useEffect(() => {
     document.title = t('rewards.pageTitle');
   }, [t]);
 
-  if (session && !isOwner) return <Navigate to="/orders" replace />;
+  if (session && !canSee) return <Navigate to="/orders" replace />;
 
   if (rewards.error && !rewards.data) {
     return (
@@ -78,7 +79,9 @@ export function RewardsPage() {
           <h1 id="rewards-title" className="page-head__title">
             {t('rewards.title')}
           </h1>
-          <p className="page-head__sub">{t('rewards.subtitle')}</p>
+          <p className="page-head__sub">
+            {t(isOwner ? 'rewards.subtitle' : 'rewards.subtitleReadOnly')}
+          </p>
         </div>
       </header>
 
@@ -94,10 +97,11 @@ export function RewardsPage() {
           squareItemName={rewards.data.squareItemName}
           squareItemPending={rewards.data.squareItemPending}
           squareLastSyncAt={rewards.data.squareLastSyncAt}
+          readOnly={!isOwner}
         />
-        <CatalogCard data={rewards.data} />
+        <CatalogCard data={rewards.data} readOnly={!isOwner} />
       </div>
-      <CustomersCard data={rewards.data} />
+      <CustomersCard data={rewards.data} readOnly={!isOwner} />
     </section>
   );
 }
@@ -133,11 +137,11 @@ function Summary({ data }: { data: StaffRewards }) {
   );
 }
 
-function CatalogCard({ data }: { data: StaffRewards }) {
+function CatalogCard({ data, readOnly }: { data: StaffRewards; readOnly: boolean }) {
   const i18n = useI18n();
   const { t, money } = i18n;
   const id = useId();
-  const menu = useStaffMenu();
+  const menu = useStaffMenu(!readOnly);
   const remove = useDeleteReward();
   const [editing, setEditing] = useState<RewardCatalogItem | 'new' | null>(null);
   const [deleting, setDeleting] = useState<RewardCatalogItem | null>(null);
@@ -160,17 +164,19 @@ function CatalogCard({ data }: { data: StaffRewards }) {
           <IconStar size={20} />
         </span>
         <h2 id={`${id}-title`}>{t('rewards.catalog')}</h2>
-        <button
-          type="button"
-          className="btn btn--ghost btn--small rw__add"
-          onClick={() => {
-            setFlash(null);
-            setEditing('new');
-          }}
-        >
-          <IconPlus size={18} />
-          {t('rewards.add')}
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            className="btn btn--ghost btn--small rw__add"
+            onClick={() => {
+              setFlash(null);
+              setEditing('new');
+            }}
+          >
+            <IconPlus size={18} />
+            {t('rewards.add')}
+          </button>
+        )}
       </div>
       <p className="muted">{t('rewards.catalogHint')}</p>
       {flash && (
@@ -180,7 +186,9 @@ function CatalogCard({ data }: { data: StaffRewards }) {
       )}
 
       {data.catalog.length === 0 ? (
-        <p className="rw-empty">{t('rewards.catalogEmpty')}</p>
+        <p className="rw-empty">
+          {t(readOnly ? 'rewards.catalogEmptyReadOnly' : 'rewards.catalogEmpty')}
+        </p>
       ) : (
         <ul className="rw-catalog">
           {sorted.map((reward) => (
@@ -201,30 +209,32 @@ function CatalogCard({ data }: { data: StaffRewards }) {
                   )}
                 </span>
               </span>
-              <span className="rw-catalog__actions">
-                <button
-                  type="button"
-                  className="btn btn--quiet btn--icon"
-                  aria-label={t('rewards.editAria', { name: reward.name })}
-                  onClick={() => {
-                    setFlash(null);
-                    setEditing(reward);
-                  }}
-                >
-                  <IconEdit size={18} />
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--quiet btn--icon btn--danger-text"
-                  aria-label={t('rewards.deleteAria', { name: reward.name })}
-                  onClick={() => {
-                    remove.reset();
-                    setDeleting(reward);
-                  }}
-                >
-                  <IconTrash size={18} />
-                </button>
-              </span>
+              {!readOnly && (
+                <span className="rw-catalog__actions">
+                  <button
+                    type="button"
+                    className="btn btn--quiet btn--icon"
+                    aria-label={t('rewards.editAria', { name: reward.name })}
+                    onClick={() => {
+                      setFlash(null);
+                      setEditing(reward);
+                    }}
+                  >
+                    <IconEdit size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--quiet btn--icon btn--danger-text"
+                    aria-label={t('rewards.deleteAria', { name: reward.name })}
+                    onClick={() => {
+                      remove.reset();
+                      setDeleting(reward);
+                    }}
+                  >
+                    <IconTrash size={18} />
+                  </button>
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -286,7 +296,7 @@ function useDebounced<T>(value: T, ms: number): T {
   return debounced;
 }
 
-function CustomersCard({ data }: { data: StaffRewards }) {
+function CustomersCard({ data, readOnly }: { data: StaffRewards; readOnly: boolean }) {
   const i18n = useI18n();
   const { t, day } = i18n;
   const id = useId();
@@ -311,7 +321,9 @@ function CustomersCard({ data }: { data: StaffRewards }) {
           </span>
         )}
       </div>
-      <p className="muted">{t('rewards.customersHint')}</p>
+      <p className="muted">
+        {t(readOnly ? 'rewards.customersHintReadOnly' : 'rewards.customersHint')}
+      </p>
 
       <div className="search rw-customers__search">
         <span className="search__icon" aria-hidden="true">
@@ -362,7 +374,9 @@ function CustomersCard({ data }: { data: StaffRewards }) {
                   </th>
                   <th scope="col">{t('rewards.colLast')}</th>
                   <th scope="col">
-                    <span className="sr-only">{t('rewards.manage')}</span>
+                    <span className="sr-only">
+                      {t(readOnly ? 'rewards.view' : 'rewards.manage')}
+                    </span>
                   </th>
                 </tr>
               </thead>
@@ -403,10 +417,12 @@ function CustomersCard({ data }: { data: StaffRewards }) {
                         <button
                           type="button"
                           className="btn btn--ghost btn--small"
-                          aria-label={t('rewards.manageAria', { name: label })}
+                          aria-label={t(readOnly ? 'rewards.viewAria' : 'rewards.manageAria', {
+                            name: label,
+                          })}
                           onClick={() => setOpen(customer)}
                         >
-                          {t('rewards.manage')}
+                          {t(readOnly ? 'rewards.view' : 'rewards.manage')}
                         </button>
                       </td>
                     </tr>
@@ -446,6 +462,7 @@ function CustomersCard({ data }: { data: StaffRewards }) {
           customer={open}
           rewards={data.catalog}
           programEnabled={data.program.isEnabled}
+          readOnly={readOnly}
           onClose={() => setOpen(null)}
         />
       )}

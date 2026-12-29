@@ -35,7 +35,7 @@ import {
 } from '@ventea/shared';
 
 import type { StaffPrincipal } from '@/common/auth/auth.context';
-import { CurrentStaff, StaffAuth } from '@/common/decorators/auth.decorators';
+import { CurrentStaff, Roles, StaffAuth } from '@/common/decorators/auth.decorators';
 import { ZodValidationPipe } from '@/common/zod-validation.pipe';
 
 import { StaffRewardsService } from './staff-rewards.service';
@@ -54,7 +54,7 @@ function respond(
 
 /**
  * Programa de puntos desde el panel (TASK-023). Solo el dueño: decide cuánto regala la marca
- * y mueve saldos de clientes.
+ * y mueve saldos de clientes. `rewards_viewer` (TASK-058) solo lee.
  */
 @ApiTags('staff-rewards')
 @StaffAuth('owner')
@@ -63,6 +63,7 @@ export class StaffRewardsController {
   constructor(private readonly rewards: StaffRewardsService) {}
 
   @Get()
+  @Roles('owner', 'rewards_viewer')
   overview(@CurrentStaff() staff: StaffPrincipal): Promise<StaffRewards> {
     return this.rewards.overview(staff.tenantId);
   }
@@ -99,6 +100,7 @@ export class StaffRewardsController {
   }
 
   @Get('customers')
+  @Roles('owner', 'rewards_viewer')
   customers(
     @CurrentStaff() staff: StaffPrincipal,
     @Query(new ZodValidationPipe(rewardCustomersQuerySchema)) query: RewardCustomersQuery,
@@ -107,6 +109,7 @@ export class StaffRewardsController {
   }
 
   @Get('customers/:id')
+  @Roles('owner', 'rewards_viewer')
   customer(
     @CurrentStaff() staff: StaffPrincipal,
     @Param('id', ID) id: string,

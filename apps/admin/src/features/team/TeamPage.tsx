@@ -1,9 +1,9 @@
 import {
   ASSIGNABLE_ROLE,
+  TENANT_ROLE,
   type AssignableRole,
   type TeamInvitation,
   type TeamMember,
-  type TenantRole,
 } from '@ventea/shared';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -21,7 +21,6 @@ import { useInvite, usePasswordReset, useRevokeInvitation, useTeam, useUpdateMem
 import { LinkPanel } from './LinkPanel';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ROLES: readonly TenantRole[] = ['owner', 'manager', 'staff'];
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -382,13 +381,13 @@ export function TeamPage() {
                       disabled={update.isPending}
                       onChange={(event) => changeRole(member, event.target.value as AssignableRole)}
                     >
-                      {ROLES.filter((role) => role !== 'owner' || member.role === 'owner').map(
-                        (role) => (
-                          <option key={role} value={role} disabled={role === 'owner'}>
-                            {t(`role.${role}`)}
-                          </option>
-                        ),
-                      )}
+                      {TENANT_ROLE.filter(
+                        (role) => role !== 'owner' || member.role === 'owner',
+                      ).map((role) => (
+                        <option key={role} value={role} disabled={role === 'owner'}>
+                          {t(`role.${role}`)}
+                        </option>
+                      ))}
                     </select>
                   ) : (
                     <span className="tag tag--muted">{t(`role.${member.role}`)}</span>
@@ -439,7 +438,7 @@ export function TeamPage() {
           })}
         </ul>
         <dl className="team-roles">
-          {ROLES.map((role) => (
+          {TENANT_ROLE.map((role) => (
             <div key={role}>
               <dt>{t(`role.${role}`)}</dt>
               <dd>{t(`roleHelp.${role}`)}</dd>
@@ -481,7 +480,7 @@ export function TeamPage() {
                         kind: 'invite',
                         initial: {
                           email: invitation.email,
-                          role: invitation.role === 'manager' ? 'manager' : 'staff',
+                          role: invitation.role === 'owner' ? 'staff' : invitation.role,
                         },
                       });
                     }}
