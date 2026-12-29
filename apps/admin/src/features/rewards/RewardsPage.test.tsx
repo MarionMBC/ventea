@@ -510,6 +510,8 @@ describe('Puntos', () => {
       screen.queryByRole('button', { name: /Edit|Delete|Add reward|Save|Discard/ }),
     ).toBeNull();
     expect((screen.getByRole('switch') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByLabelText('Sign-up bonus')).toBeTruthy();
+    expect(screen.queryByLabelText('Points for scanning the counter QR')).toBeNull();
     const nav = document.querySelector('.sidebar__nav')!;
     expect([...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
       '/admin/rewards',
