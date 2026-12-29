@@ -498,26 +498,32 @@ describe('Puntos', () => {
     expect(keys()[1]).not.toBe(keys()[0]);
   });
 
-  it('rewards_viewer: solo Puntos, sin ninguna acción, y no pide nada más a la API', async () => {
-    const { api } = renderRewards({ role: 'rewards_viewer' });
-    fireEvent.click(await screen.findByRole('button', { name: 'View points of Ana Pérez' }));
+  it('rewards_manager: gestiona catálogo y saldos, no las reglas ni otra pantalla', async () => {
+    const { api } = renderRewards({ role: 'rewards_manager' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Manage points of Ana Pérez' }));
     const dialog = await screen.findByRole('dialog', { name: 'Ana Pérez' });
     expect(await within(dialog).findByText('+50')).toBeTruthy();
-    expect(within(dialog).queryByRole('button', { name: 'Save adjustment' })).toBeNull();
-    expect(within(dialog).queryByRole('textbox')).toBeNull();
-    expect(within(dialog).queryByRole('combobox')).toBeNull();
-    expect(
-      screen.queryByRole('button', { name: /Edit|Delete|Add reward|Save|Discard/ }),
-    ).toBeNull();
+    fireEvent.change(within(dialog).getByLabelText('Points'), { target: { value: '30' } });
+    fireEvent.change(within(dialog).getByLabelText('Reason'), { target: { value: 'Courtesy' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save adjustment' }));
+    expect(await within(dialog).findByText('Adjustment saved.')).toBeTruthy();
+
+    expect(screen.getByRole('button', { name: 'New reward' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Edit $5 off' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Delete $5 off' })).toBeTruthy();
+
     expect((screen.getByRole('switch') as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByLabelText('Sign-up bonus')).toBeTruthy();
+    expect((screen.getByLabelText('Sign-up bonus') as HTMLInputElement).readOnly).toBe(true);
     expect(screen.queryByLabelText('Points for scanning the counter QR')).toBeNull();
     const nav = document.querySelector('.sidebar__nav')!;
     expect([...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
       '/admin/rewards',
     ]);
     const others = api.calls.filter(
-      (c) => c.path !== '/api/tenant' && !c.path.startsWith('/api/staff/rewards'),
+      (c) =>
+        c.path !== '/api/tenant' &&
+        !c.path.startsWith('/api/staff/rewards') &&
+        !(c.method === 'GET' && c.path === '/api/staff/menu'),
     );
     expect(others).toEqual([]);
 
@@ -528,7 +534,6 @@ describe('Puntos', () => {
       });
       await waitFor(() => expect(window.location.pathname).toBe('/admin/rewards'));
     }
-    expect(api.calls.every((c) => c.method === 'GET')).toBe(true);
   });
 
   it('búsqueda sin resultados', async () => {

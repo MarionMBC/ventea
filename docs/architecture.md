@@ -45,11 +45,13 @@
    `GET /api/orders[/:id]` y `GET /api/me` (el cliente ve sus pedidos en curso).
 3. **Guard de autenticación** valida el JWT. El token incluye el `tenantId`: si no
    coincide con el tenant resuelto, se rechaza. Un token robado de otra marca no sirve.
-4. **Guard de rol** para rutas de staff (`owner` / `manager` / `staff` / `rewards_viewer`).
-   `rewards_viewer` (TASK-058) solo lee `GET /api/staff/rewards`, `…/customers` y `…/customers/:id`;
-   en cualquier otra ruta recibe `403`, también en las que admiten «cualquier staff». El panel no le muestra los puntos por QR.
-   En producción (Carolina) desde 2026-12-28: deploy `b3098b8` (rollback `fd7d15e`); sin los puntos por QR desde `0da2b7c` (rollback `b3098b8`, sin pasos previos). Antes de volver a `fd7d15e`, pasar a
-   `staff` inactivo a los miembros y revocar las invitaciones con ese rol: el código anterior no conoce el valor.
+4. **Guard de rol** para rutas de staff (`owner` / `manager` / `staff` / `rewards_manager`).
+   `rewards_manager` (TASK-059) lee `/api/staff/rewards` y sus clientes, gestiona el catálogo, ajusta saldos y
+   canjea; además lee `GET /api/staff/menu` para elegir el producto de una recompensa. Las reglas
+   (`PUT /api/staff/rewards/program`) son del dueño. En cualquier otra ruta recibe `403`, también en las que
+   admiten «cualquier staff». El panel no le muestra los puntos por QR.
+   Antes se llamaba `rewards_viewer` y era de solo lectura (TASK-058). Para volver a `0da2b7c`, antes:
+   `ALTER TYPE "TenantRole" RENAME VALUE 'rewards_manager' TO 'rewards_viewer';`
 5. **Controlador** valida el body con el schema zod de `packages/shared`.
 6. **Servicio** consulta con `tenantId` explícito en el `where`.
 7. La **extensión del cliente Prisma** verifica que ese filtro exista.

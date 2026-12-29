@@ -116,8 +116,8 @@ export const teamLocationsEn = {
   'roleHelp.owner': 'Everything, including billing, brand and team.',
   'roleHelp.manager': 'Orders, menu and locations.',
   'roleHelp.staff': 'Orders and history. Read-only menu and locations.',
-  'roleHelp.rewards_viewer':
-    'Only sees rewards: rules, customers and points. Cannot change anything.',
+  'roleHelp.rewards_manager':
+    'Only rewards: edits the catalog, adjusts points and redeems for customers.',
   'team.invitations': 'Pending invitations',
   'team.noInvitations': 'No pending invitations.',
   'team.expires': 'Expires {date}',
@@ -290,8 +290,8 @@ export const teamLocationsEs: TeamLocationsMessages = {
   'roleHelp.owner': 'Todo, incluida la facturación, la marca y el equipo.',
   'roleHelp.manager': 'Pedidos, menú y branches.',
   'roleHelp.staff': 'Pedidos e historial. Menú y branches solo lectura.',
-  'roleHelp.rewards_viewer':
-    'Solo ve los puntos: reglas, clientes y saldos. No puede cambiar nada.',
+  'roleHelp.rewards_manager':
+    'Solo puntos: edita el catálogo, ajusta saldos y canjea por el cliente.',
   'team.invitations': 'Invitaciones pendientes',
   'team.noInvitations': 'No hay invitaciones pendientes.',
   'team.expires': 'Vence el {date}',

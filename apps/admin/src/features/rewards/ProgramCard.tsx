@@ -107,7 +107,7 @@ export function ProgramCard({
   squareItemName?: string | null;
   squareItemPending?: boolean;
   squareLastSyncAt?: Date | null;
-  /** Quien mira no edita ni ve las instrucciones de Square ni los puntos por QR (TASK-058). */
+  /** Sin edición, instrucciones de Square ni puntos por QR: quien no es dueño (TASK-058). */
   readOnly?: boolean;
 }) {
   const fromSquare = configSource === 'square';

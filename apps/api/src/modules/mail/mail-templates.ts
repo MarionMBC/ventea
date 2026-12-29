@@ -115,9 +115,9 @@ const ROLE_LABEL = {
     owner: 'dueño',
     manager: 'encargado',
     staff: 'staff',
-    rewards_viewer: 'consulta de puntos',
+    rewards_manager: 'encargado de puntos',
   },
-  en: { owner: 'owner', manager: 'manager', staff: 'staff', rewards_viewer: 'rewards viewer' },
+  en: { owner: 'owner', manager: 'manager', staff: 'staff', rewards_manager: 'rewards manager' },
 } as const;
 
 export type EmailTemplateData = { [K in EmailKind]: z.input<(typeof TEMPLATE_DATA)[K]> };

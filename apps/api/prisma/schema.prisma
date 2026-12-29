@@ -756,8 +756,8 @@ enum TenantRole {
   owner
   manager
   staff
-  /// Solo lee el programa de puntos (TASK-058).
-  rewards_viewer
+  /// Solo puntos: catálogo, ajustes y canjes; las reglas las cambia el dueño (TASK-059).
+  rewards_manager
 }
 
 /// Dispositivo registrado: destino de push y ancla del login biométrico.

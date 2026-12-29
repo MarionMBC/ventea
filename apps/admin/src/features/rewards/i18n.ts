@@ -13,7 +13,8 @@ export const rewardsEn = {
   'rewards.statCustomers': 'Customers',
   'rewards.subtitle':
     'Set up your loyalty program, the rewards customers can redeem and everyone’s points.',
-  'rewards.subtitleReadOnly': 'How the loyalty program works and everyone’s points. View only.',
+  'rewards.subtitleManager':
+    'The rewards customers can redeem and everyone’s points. The program rules are view only.',
   'rewards.loading': 'Loading the loyalty program…',
   'rewards.errorTitle': 'We couldn’t load the loyalty program',
 
@@ -63,7 +64,6 @@ export const rewardsEn = {
   'rewards.catalogHint':
     'Your app shows them to customers. Redeem them at the counter from the customer’s points.',
   'rewards.add': 'New reward',
-  'rewards.catalogEmptyReadOnly': 'No rewards in the catalog yet.',
   'rewards.catalogEmpty': 'No rewards yet. Add a free product or a fixed discount.',
   'rewards.points_one': '{count} point',
   'rewards.points_other': '{count} points',
@@ -96,7 +96,6 @@ export const rewardsEn = {
 
   'rewards.customers': 'Customers',
   'rewards.customersHint': 'Balances change with every order, adjustment and redemption.',
-  'rewards.customersHintReadOnly': 'Open a customer to see where their points came from.',
   'rewards.search': 'Search by name or email',
   'rewards.customersEmpty': 'No customers yet. They appear here when they sign up in your app.',
   'rewards.noMatches': 'No customers match “{q}”.',
@@ -108,8 +107,6 @@ export const rewardsEn = {
   'rewards.colLast': 'Last activity',
   'rewards.manage': 'Manage',
   'rewards.manageAria': 'Manage points of {name}',
-  'rewards.view': 'View',
-  'rewards.viewAria': 'View points of {name}',
   'rewards.pageOf': 'Page {page} of {pages}',
   'rewards.prev': 'Previous',
   'rewards.next': 'Next',
@@ -182,8 +179,8 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.statCustomers': 'Clientes',
   'rewards.subtitle':
     'Configura tu programa de lealtad, las recompensas que tus clientes pueden canjear y sus puntos.',
-  'rewards.subtitleReadOnly':
-    'Cómo funciona el programa de lealtad y los puntos de cada cliente. Solo consulta.',
+  'rewards.subtitleManager':
+    'Las recompensas que se pueden canjear y los puntos de cada cliente. Las reglas son de solo lectura.',
   'rewards.loading': 'Cargando el programa de puntos…',
   'rewards.errorTitle': 'No pudimos cargar el programa de puntos',
 
@@ -235,7 +232,6 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.catalogHint':
     'Tu app se las muestra a los clientes. Se canjean en el local, con los puntos del cliente.',
   'rewards.add': 'Nueva recompensa',
-  'rewards.catalogEmptyReadOnly': 'Todavía no hay recompensas en el catálogo.',
   'rewards.catalogEmpty':
     'Todavía no hay recompensas. Agrega un producto gratis o un descuento fijo.',
   'rewards.points_one': '{count} punto',
@@ -269,7 +265,6 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
 
   'rewards.customers': 'Clientes',
   'rewards.customersHint': 'El saldo cambia con cada pedido, ajuste y canje.',
-  'rewards.customersHintReadOnly': 'Abre un cliente para ver de dónde salieron sus puntos.',
   'rewards.search': 'Buscar por nombre o email',
   'rewards.customersEmpty': 'Todavía no hay clientes. Aparecen aquí cuando se registran en tu app.',
   'rewards.noMatches': 'Ningún cliente coincide con «{q}».',
@@ -281,8 +276,6 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.colLast': 'Último movimiento',
   'rewards.manage': 'Gestionar',
   'rewards.manageAria': 'Gestionar puntos de {name}',
-  'rewards.view': 'Ver',
-  'rewards.viewAria': 'Ver puntos de {name}',
   'rewards.pageOf': 'Página {page} de {pages}',
   'rewards.prev': 'Anterior',
   'rewards.next': 'Siguiente',

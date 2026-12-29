@@ -34,7 +34,7 @@ export const en = {
   'role.owner': 'Owner',
   'role.manager': 'Manager',
   'role.staff': 'Staff',
-  'role.rewards_viewer': 'Rewards viewer',
+  'role.rewards_manager': 'Rewards manager',
 
   'login.pageTitle': 'Sign in · {brand}',
   'login.title': 'Restaurant dashboard',

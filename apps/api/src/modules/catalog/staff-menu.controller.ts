@@ -63,7 +63,8 @@ export class StaffMenuController {
   constructor(private readonly menu: StaffMenuService) {}
 
   @Get()
-  @StaffAuth()
+  // `rewards_manager`: elige el producto de una recompensa (TASK-059).
+  @StaffAuth('owner', 'manager', 'staff', 'rewards_manager')
   tree(@CurrentStaff() staff: StaffPrincipal, @PublicBaseUrl() base: string): Promise<StaffMenu> {
     return this.menu.tree(staff.tenantId, base);
   }
