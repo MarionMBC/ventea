@@ -63,6 +63,7 @@ export const rewardsEn = {
   'rewards.catalogHint':
     'Your app shows them to customers. Redeem them at the counter from the customer’s points.',
   'rewards.add': 'New reward',
+  'rewards.catalogEmptyReadOnly': 'No rewards in the catalog yet.',
   'rewards.catalogEmpty': 'No rewards yet. Add a free product or a fixed discount.',
   'rewards.points_one': '{count} point',
   'rewards.points_other': '{count} points',
@@ -234,6 +235,7 @@ export const rewardsEs: Record<keyof typeof rewardsEn, string> = {
   'rewards.catalogHint':
     'Tu app se las muestra a los clientes. Se canjean en el local, con los puntos del cliente.',
   'rewards.add': 'Nueva recompensa',
+  'rewards.catalogEmptyReadOnly': 'Todavía no hay recompensas en el catálogo.',
   'rewards.catalogEmpty':
     'Todavía no hay recompensas. Agrega un producto gratis o un descuento fijo.',
   'rewards.points_one': '{count} punto',

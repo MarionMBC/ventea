@@ -186,7 +186,9 @@ function CatalogCard({ data, readOnly }: { data: StaffRewards; readOnly: boolean
       )}
 
       {data.catalog.length === 0 ? (
-        <p className="rw-empty">{t('rewards.catalogEmpty')}</p>
+        <p className="rw-empty">
+          {t(readOnly ? 'rewards.catalogEmptyReadOnly' : 'rewards.catalogEmpty')}
+        </p>
       ) : (
         <ul className="rw-catalog">
           {sorted.map((reward) => (
